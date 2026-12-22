@@ -656,15 +656,65 @@ function som(notas,dur,quando=0){if(!audio)return;const t=audio.currentTime+quan
 function golpeSom(forte,defesa){if(!audio)return;const t=audio.currentTime;if(defesa){nota(900,t,.09,.09,'square',0,500);return}
  chiado(t,forte?.18:.09,forte?.4:.25,forte?500:1100);nota(forte?150:220,t,forte?.2:.1,forte?.25:.15,'sine',0,45)}
 function clique(){if(!audio)return;const t=audio.currentTime;nota(520,t,.06,.08,'square');nota(880,t+.05,.09,.07,'square')}
-// música de fundo original: uma para os menus e outra para a luta
-const BAIXO=[55,43.65,49,41.2],MELODIA={menu:[440,0,0,523,0,0,494,0,349,0,0,440,0,0,0,0,392,0,0,494,0,0,440,0,330,0,0,415,0,0,0,0],
- luta:[440,0,523,440,659,0,523,0,349,0,440,349,523,0,440,0,392,0,494,392,587,0,494,0,330,330,0,415,494,0,415,0]};
-function trilha(){if(!audio||audio.state!='running')return;const luta=estado=='luta',dur=luta?.15:.27,agora=audio.currentTime;
-  if(quando_<agora)quando_=agora+.05;
- while(quando_<agora+.15){const k=compasso%32,t=quando_,raiz=BAIXO[k/8|0],m=MELODIA[luta?'luta':'menu'][k];
-  if(luta){nota(raiz*(k%2?2:1),t,dur*.9,.07,'sawtooth',musica);if(k%4==0)nota(130,t,.13,.22,'sine',musica,40);if(k%4==2)chiado(t,.1,.12,1800,musica);chiado(t,.03,.04,7000,musica)}
-  else{if(k%8==0){nota(raiz,t,dur*8,.09,'triangle',musica);nota(raiz*1.5,t,dur*8,.05,'triangle',musica)}if(k%8==0)nota(90,t,.5,.16,'sine',musica,35)}
-  if(m)nota(m,t,dur*(luta?1.4:2.6),luta?.028:.045,luta?'square':'triangle',musica);
+// músicas originais, tocadas por síntese: uma por momento do jogo
+// melodia: nota e oitava (C4, F#5); '.' é pausa. bateria: k bumbo, c caixa, p bumbo+caixa. prato: intervalo do chimbal
+const SEMI={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+const hz=n=>n=='.'?0:440*Math.pow(2,(SEMI[n.slice(0,-1)]+(+n.slice(-1)+1)*12-69)/12);
+const faixa=(dur,baixo,passo,bateria,prato,timbre,vol,mel,segura=1.4,grave='sawtooth')=>({dur,baixo:baixo.split(' ').map(hz),passo,bateria,prato,timbre,vol,segura,grave,mel:mel.trim().split(/\s+/).map(hz)});
+const MUSICAS={
+ menu:faixa(.25,'A1 F1 G1 E1','x.......x.......','k.......k.......',0,'triangle',.045,
+  `A4 . . C5 . . B4 . F4 . . A4 . . . . G4 . . B4 . . A4 . E4 . . G#4 . . . .
+   E5 . . D5 . . C5 . C5 . A4 . . . . . D5 . . C5 . . B4 . G#4 . . B4 . . . .`,2.6,'triangle'),
+ escolha:faixa(.17,'D2 A#1 C2 A1','x..x..x.x..x..o.','k...c...k.k.c...',2,'square',.022,
+  `D5 . F5 . A5 . F5 D5 . . D5 . F5 . . . A#4 . D5 . F5 . D5 A#4 . . A#4 . D5 . . .
+   C5 . E5 . G5 . E5 C5 . . C5 . E5 . . . A4 . C#5 . E5 . A5 . G5 . E5 . C#5 . . .`),
+ feira:faixa(.135,'C2 F1 G1 C2','x..o.x.ox..o.x.o','k..k..c.k..k..c.',1,'square',.024,
+  `E5 . G5 E5 . C5 . . D5 . E5 D5 . . . . F5 . A5 F5 . C5 . . D5 . F5 E5 . . . .
+   G5 . B5 G5 . D5 . . F5 . E5 D5 . . . . E5 . G5 . C6 . G5 . E5 . D5 . C5 . . .`),
+ bar:faixa(.16,'G1 D2 C2 D2','x...5...x...5...','k.c.k.c.k.c.k.c.',0,'triangle',.05,
+  `B4 B4 . D5 . D5 . . G5 . F#5 . E5 . D5 . A4 A4 . D5 . D5 . . F#5 . E5 . D5 . . .
+   C5 C5 . E5 . E5 . . G5 . E5 . D5 . C5 . D5 . F#5 . A5 . F#5 . D5 . C5 . A4 . . .`,1.8),
+ sala:faixa(.125,'E2 C2 D2 B1','x.o.x.o.x.o.x.o.','k...c...k..kc...',2,'square',.022,
+  `E5 G5 B5 . E6 . B5 G5 . . A5 . G5 . E5 . C5 E5 G5 . C6 . G5 E5 . . A5 . G5 . . .
+   D5 F#5 A5 . D6 . A5 F#5 . . B5 . A5 . F#5 . B4 D#5 F#5 . B5 . A5 . F#5 . D#5 . B4 . . .`,1),
+ terras:faixa(.15,'C2 G#1 A#1 G1','x.x.x.x.x.x.x.x.','k..k....k..kc...',4,'sawtooth',.02,
+  `C5 . . . D#5 . D5 . C5 . . . G4 . . . G#4 . . . C5 . . . D#5 . D5 . C5 . . .
+   A#4 . . . D5 . . . F5 . D#5 . D5 . . . G4 . . . B4 . . . D5 . . . G5 . . .`,2.4),
+ caverna:faixa(.19,'F#1 D2 E2 C#2','x......x..x.....','k.....k...c.....',4,'triangle',.05,
+  `F#5 . . . A5 . . C#5 . . . . E5 . . . D5 . . . F#5 . . A5 . . . . . . . .
+   E5 . . . G#5 . . B4 . . . . D5 . . . C#5 . . . F5 . . G#5 . . C#6 . . . . .`,3.5),
+ castelo:faixa(.14,'D2 A#1 F1 C2','x.xxx.x.x.xxx.x.','k..kc..kk.k.c...',2,'sawtooth',.022,
+  `D5 . . A4 . . D5 . F5 . E5 . D5 . . . D5 . . A#4 . . D5 . G5 . F5 . D5 . . .
+   C5 . . A4 . . C5 . F5 . G5 . A5 . . . G5 . . E5 . . C5 . E5 . G5 . A#5 . A5 .`,2),
+ chefe:faixa(.115,'E1 E1 F1 D#1','xxoxxxoxxxoxxxox','k.k.c.k.k.k.c.kk',1,'square',.026,
+  `E5 . . E5 . . F5 . E5 . . . B4 . . . E5 . . E5 . . G5 . F5 . . . E5 . . .
+   F5 . . F5 . . G#5 . F5 . . . C5 . . . D#5 . F#5 . A5 . F#5 . D#5 . B4 . D#5 . . .`),
+ treino:faixa(.18,'A1 D2 G1 C2','x...o...x..x....','k...c...k...c...',2,'triangle',.042,
+  `A4 . C5 . E5 . . . D5 . C5 . . . . . D5 . F5 . A5 . . . G5 . F5 . . . . .
+   G4 . B4 . D5 . . . F5 . D5 . . . . . C5 . E5 . G5 . . . E5 . D5 . C5 . . .`,2),
+ aventura:faixa(.21,'C2 A1 F1 G1','x...x...x...x.x.','k.......k..c....',0,'triangle',.048,
+  `G4 . . . C5 . . . E5 . . D5 C5 . . . A4 . . . C5 . . . E5 . . . . . . .
+   A4 . . . C5 . . . F5 . . E5 D5 . . . B4 . . . D5 . . . G5 . . . . . . .`,3),
+ vilao:faixa(.27,'B1 C2 A#1 F#1','x.......x.....x.','k..............k',0,'sawtooth',.018,
+  `B4 . . . . . C5 . . . . . B4 . . . G4 . . . . . F#4 . . . . . . . . .
+   F4 . . . . . F#4 . . . . . D5 . . . C#5 . . . . . . . . . . . . . . .`,4,'triangle'),
+ vitoria:faixa(.14,'C2 F1 G1 C2','x...x...x..xx...','k...c...k..kc...',2,'square',.026,
+  `C5 . E5 . G5 . C6 . . G5 C6 . . . . . F5 . A5 . C6 . A5 . . . F5 . . . . .
+   G5 . B5 . D6 . B5 . . G5 D5 . . . . . E5 . G5 . C6 . E6 . . . C6 . . . . .`,1.8)};
+const DO_MAPA=['feira','bar','sala','terras','caverna','castelo'];
+function qualMusica(){
+ if(estado=='luta')return treino?'treino':F.some(f=>chefe(f.i))?'chefe':DO_MAPA[arena];
+ if(estado=='historia')return HQ&&(HQ.mapa=='palacio'||HQ.mapa=='corredor')?'vilao':'aventura';
+ const c=menu.classList;return c.contains('vitoria')||c.contains('epilogo')?'vitoria':c.contains('sel')||c.contains('vs')?'escolha':'menu'}
+let tocando='';
+function trilha(){if(!audio||audio.state!='running')return;const nome=qualMusica(),M=MUSICAS[nome],dur=M.dur,agora=audio.currentTime;
+ if(nome!=tocando){tocando=nome;compasso=0}
+ if(quando_<agora)quando_=agora+.05;
+ while(quando_<agora+.15){const k=compasso,t=quando_,p=k%16,raiz=M.baixo[(k/8|0)%4],m=M.mel[k%M.mel.length],b=M.passo[p],d=M.bateria[p];
+  if(b!='.')nota(raiz*(b=='o'?2:b=='5'?1.5:1),t,dur*(M.grave=='triangle'?6:1.6),M.grave=='triangle'?.09:.06,M.grave,musica);
+  if(d=='k'||d=='p')nota(120,t,.14,.2,'sine',musica,38);if(d=='c'||d=='p')chiado(t,.11,.13,1700,musica);
+  if(M.prato&&k%M.prato==0)chiado(t,.03,.035,7500,musica);
+  if(m)nota(m,t,dur*M.segura,M.vol,M.timbre,musica);
   compasso++;quando_+=dur}}
 function alternarSom(){mudo=!mudo;if(mestre)mestre.gain.value=mudo?0:1;}
 addEventListener('pointerdown',ligar,true);
