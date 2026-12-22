@@ -86,7 +86,7 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 @media (max-height:420px){#opcoes{gap:7px;bottom:max(8px,env(safe-area-inset-bottom));width:min(320px,42vw)}#opcoes button{min-height:36px;padding:3px;font-size:13px}#nome{max-height:calc(100% - 140px)!important}}
 .andar{opacity:.65;font-size:.85em}.andar.feito{color:#8fe04a}.andar.agora{opacity:1;color:var(--ouro);font-size:1.15em}
 @media (orientation:landscape){#opcoes{display:grid;grid-template-columns:1fr 1fr;width:min(420px,48vw)}#opcoes #som,#opcoes #conta_{grid-column:auto;width:100%;min-height:32px}}
-#mapas{display:flex;gap:8px;justify-content:center}
+#mapas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:100%}
 #mapas button{min-height:38px;padding:5px 12px;font-size:14px;opacity:.6;border:2px solid transparent}
 #mapas button.ativo{opacity:1;border-color:var(--ouro);background:linear-gradient(#e8323c,#7a0d14)}
 #dica{font-size:11px;color:var(--ouro)}
@@ -674,7 +674,7 @@ for(let x=-240;x<241;x+=20)peca(cidade,'s',['#ff4f8b','#ffc83d','#39ffd0'][(x+24
 [-230,230].forEach(x=>peca(cidade,'c','#4a3048',7,125,7,x,60,-92));
 peca(cidade,'s','#fff3d6',34,34,34,150,150,-280,0);
 // ===== mapas =====
-const MAPAS=[{nome:'Quadra da Feira',ceu:'#6ec3f4',chao:'#1f6fb8'},{nome:'Bar Passos',ceu:'#2a1520',chao:'#6e4a2c'},{nome:'Sala do Gabriel',ceu:'#2c2545',chao:'#8a5a36'}];
+const MAPAS=[{nome:'Quadra da Feira',ceu:'#6ec3f4',chao:'#1f6fb8'},{nome:'Bar Passos',ceu:'#2a1520',chao:'#6e4a2c'},{nome:'Sala do Gabriel',ceu:'#2c2545',chao:'#8a5a36'},{nome:'Terras Destruídas',ceu:'#3a2c3c',chao:'#5a4a40'}];
 const cenarios=MAPAS.map(()=>{const g_=new V.Group();mundo.add(g_);return g_}),figurantes=[];
 function pessoa(pai,x,z,camisa,pele,cabelo,bebado){const p=no(pai,x,0,z);[-4,4].forEach(d=>peca(p,'c','#2b2b3a',6,18,6,d,9,0));
  const t=no(p,0,18,0);peca(t,'c',camisa,16,20,12,0,10,0);peca(t,'s',pele,15,15,14,0,28,0);peca(t,'s',cabelo,16,9,15,0,34,-1);[-3,3].forEach(d=>peca(t,'s','#140b1c',2,2,2,d,29,7,0));
@@ -836,8 +836,8 @@ function render3d(){
   fantasma(f.m,!!f.oculto&&!f.ult);
   if(!!f.velho!=!!f.m.velho){f.m.velho=!!f.velho;const c=mat(P[f.i][4]),cz=mat('#d9d9d9');f.m.traverse(n=>{if(n.material==(f.velho?c:cz)){n.material=f.velho?cz:c}})}
   if(f.velho&&p!='ko')f.m.userData.t.rotation.z=-.45});
- if(ruinas){ruinas.visible=lutaHist&&!troca;casa.visible=bruma.visible=pedras.visible=false;
-  if(lutaHist&&!troca){cenarios.forEach(c=>c.visible=false);mundo.background=new V.Color('#3a2c3c');chao.material=mat('#5a4a40')}}
+ if(arena==3&&!ruinas)montarRuinas();
+ if(ruinas){ruinas.visible=arena==3&&!troca;casa.visible=bruma.visible=pedras.visible=false}
  bichos();rd.render(mundo,cam)}
 function texto(s,x,y,n,k,al){g.font='bold '+n+'px "Russo One",monospace';g.textAlign=al||'center';g.fillStyle='#000';g.fillText(s,x+1,y+1);g.fillStyle=k;g.fillText(s,x,y);g.textAlign='left'}
 function recarga(){ctl.querySelectorAll('.barreira').forEach(b=>{const f=F[b.dataset.p],on=f.janela>0&&!fim;b.style.display=on?'block':'none';if(on)b.style.boxShadow=`0 0 0 ${f.janela/2}px #7fffb066`});ctl.querySelectorAll('.acoes button').forEach(b=>{const f=F[b.dataset.p],k=b.dataset.k;if(!'012U'.includes(k))return;
@@ -976,7 +976,7 @@ const basico=(c,op)=>new V.MeshBasicMaterial({color:c,transparent:op<1,opacity:o
 function solto(pai,geom,c,op,sx,sy,sz,x,y,z){const m=new V.Mesh(geom,basico(c,op));m.scale.set(sx,sy,sz);m.position.set(x,y,z);pai.add(m);return m}
 function montarHQ(){
  if(atores)return;
- montarRuinas();
+ if(!ruinas)montarRuinas();
  atores=no(mundo,0,0,0);efeitos=no(mundo,0,0,0);terra=no(mundo,0,0,0);
  // portal, projeção e onda
  const portal=no(efeitos,0,52,-96),aneis=[['#5a1fb8',50],['#a970ff',42],['#e4ccff',33]].map(([c,r])=>{const m=new V.Mesh(new V.TorusGeometry(r,3.5,8,40),basico(c,1));portal.add(m);return m});
@@ -1242,7 +1242,7 @@ Object.assign(GATILHOS,{
  vs(){$('#hq-vs').style.display='flex';som([262,392,523],.9)}});
 function capitulo1(){abrirHQ(ROTEIRO1,CAPS1,lutaHistoria,lutaHistoria)}
 let lutaHist=false;
-function lutaHistoria(){fecharHQ();montarHQ();torre=null;modo=1;nivel='medio';sel=[1,9];arena=0;lutaHist=true;lutar()}
+function lutaHistoria(){fecharHQ();montarHQ();torre=null;modo=1;nivel='medio';sel=[1,9];arena=3;lutaHist=true;lutar()}
 function fimLutaHist(w){
  const perdeu=w.n==1;lutaHist=false;
  cena(w.i,'festa',perdeu?`<h1>Você perdeu</h1><p>Yan ainda ameaça a vila.</p>${ganho}`:`<h1>Vitória!</h1><p>Gabriel venceu a primeira luta do modo história.</p><h2>CAPÍTULO 1 — CONTINUA...</h2>${ganho}`,
