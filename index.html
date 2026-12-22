@@ -157,6 +157,10 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #hq-vs em{font-size:clamp(24px,8vmin,46px);color:#ff4f8b;text-shadow:3px 3px 0 #000}
 #hq.deitado #hq-vs{justify-content:flex-start;padding-top:44px}
 #hq.deitado #hq-vs b{font-size:clamp(16px,6.5vh,34px)}#hq.deitado #hq-vs em{font-size:clamp(16px,6vh,32px)}
+#menu.abertura{background:#000}
+#menu.abertura .frase-abertura{font-style:italic;font-size:clamp(20px,7vmin,38px);line-height:1.4;max-width:22ch;animation:surgir 2.2s ease-in both}
+#menu.abertura button{animation:surgir 1s 1.4s ease-in both}
+@keyframes surgir{from{opacity:0;transform:translateY(10px)}}
 #menu.epilogo{background:radial-gradient(circle at 50% 35%,#2f6f8f,#0b0620 70%)}
 #menu.epilogo .lema{font-style:italic;font-size:clamp(14px,4.6vmin,20px);max-width:34ch}
 </style></head><body>
@@ -1016,10 +1020,17 @@ const GATILHOS={
  surge(){const c=ator(10);c.some=false;som([523,659,880],.6)},
  serio(){ator(10).cara='t'},
  afasta(){HQ.longe=1;som([262,330,392,523],2.4)}};
+// Modo História: dificuldade → frase de abertura → prólogo → Capítulo 1, sem voltar ao menu
 function historia(){
- montarHQ();lutaHist=false;torre=null;F=[];tiros=[];fx=[];
- tela('<h1>Modo História</h1><p>Siga a jornada do Squad dos Cria.</p>');
- botao('▶ Prólogo · Terra 2020767',prologo);const falta=trancado(10),b=botao(falta?'🔒 Capítulo 1 · conclua o Prólogo':'▶ Capítulo 1 · Terras Desconhecidas',capitulo1);b.disabled=falta;botao('Voltar',inicio)}
+ lutaHist=false;torre=null;F=[];tiros=[];fx=[];
+ tela('<h1>Modo História</h1><p>Escolha a dificuldade das lutas da história.</p>');
+ [['facil','CPU lenta, defende pouco e bate mais fraco.'],['medio','Luta equilibrada.'],['dificil','CPU rápida, defende muito e bate mais forte.']].forEach(([k,txt])=>{
+  const b=botao(NIVEIS[k].nome,()=>{nivel=k;abertura()});b.style.width='min(320px,100%)';
+  const d=document.createElement('small');d.textContent=txt;d.style.cssText='display:block;font:13px system-ui,sans-serif';b.append(d)});
+ botao('Voltar',inicio)}
+function abertura(){
+ ligar();tela('<p class="frase-abertura">Essa história realmente aconteceu, acredite se quiser...</p>');menu.classList.add('abertura');
+ som([98,147,196],2.2);botao('Começar ▶',prologo)}
 function prologo(){abrirHQ(ROTEIRO,CAPITULOS,()=>fimPrologo(true),()=>fimPrologo(false))}
 function abrirHQ(rot,caps,fimCap,pular){
  montarHQ();lutaHist=false;ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
@@ -1147,7 +1158,7 @@ function fecharHQ(){
 function fimPrologo(concluiu){
  fecharHQ();const novo_=concluiu&&libertar(10);
  tela('<h1>TERRA 2020767</h1><p class="lema">“O destino de um universo está nas mãos do Squad dos Cria.”</p><h2>FIM DO PRÓLOGO — CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 MAGO CARMON DESBLOQUEADO!</p>':!concluiu&&trancado(10)?'<p class="premio">Assista até o fim, sem pular, para desbloquear o Carmon.</p>':''));menu.classList.add('epilogo');
- som([196,262,330,392],2);botao('Ver de novo',prologo);botao('Menu principal',inicio)}
+ som([196,262,330,392],2);botao('Continuar ▶ Capítulo 1',capitulo1);botao('Menu principal',inicio)}
 // ===== CAPÍTULO 1: Terras desconhecidas =====
 const CAPS1=['CENA 1 · UM MUNDO DIFERENTE','CENA 2 · A CASA DESTRUÍDA','CENA 3 · O SENHOR DA NEBLINA','CENA 4 · PRIMEIRO COMBATE'];
 const ROTEIRO1=[
@@ -1242,7 +1253,7 @@ Object.assign(GATILHOS,{
  vs(){$('#hq-vs').style.display='flex';som([262,392,523],.9)}});
 function capitulo1(){abrirHQ(ROTEIRO1,CAPS1,lutaHistoria,lutaHistoria)}
 let lutaHist=false;
-function lutaHistoria(){fecharHQ();montarHQ();torre=null;modo=1;nivel='medio';sel=[1,9];arena=3;lutaHist=true;lutar()}
+function lutaHistoria(){fecharHQ();montarHQ();torre=null;modo=1;sel=[1,9];arena=3;lutaHist=true;lutar()}
 function fimLutaHist(w){
  const perdeu=w.n==1;lutaHist=false;
  cena(w.i,'festa',perdeu?`<h1>Você perdeu</h1><p>Yan ainda ameaça a vila.</p>${ganho}`:`<h1>Vitória!</h1><p>Gabriel venceu a primeira luta do modo história.</p><h2>CAPÍTULO 1 — CONTINUA...</h2>${ganho}`,
@@ -1324,7 +1335,7 @@ function pausar(){
 function ajustarPausa(){const d=$('#pausa');if(!d)return;const c=d.querySelector('.colunas');d.style.fontSize='';let n=15;while(n>8&&c.scrollHeight>c.clientHeight+1)d.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarPausa);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausar()});
-function tela(html){continuar();estado='menu';menu.classList.remove('sel','inicio','vitoria','vs','epilogo');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
+function tela(html){continuar();estado='menu';menu.classList.remove('sel','inicio','vitoria','vs','epilogo','abertura');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
 function botao(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;menu.append(b);return b}
 function retrato(i,pai,dir,pose){const c=document.createElement('canvas');c.width=132;c.height=198;const m=modelo(i);posar(m,pose||'idle',dir||1,10);if(pose=='ko')m.position.x=(dir||1)*18;estudio.add(m);rr.render(estudio,cr);c.getContext('2d').drawImage(rr.domElement,0,0);estudio.remove(m);pai.append(c);return c}
 function dificuldade(paraTorre){tela('<h1>Dificuldade</h1>'+(paraTorre===true?'<p>Zere a Torre no Difícil para ganhar o bônus</p>':''));
