@@ -119,11 +119,31 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 .moeda{display:flex;align-items:center;justify-content:center;gap:8px}.moeda .sc{width:3em;height:3em;object-fit:contain}
 .commoedas #barra{padding-right:118px}
 .commoedas #menu.vitoria #resultado{margin-top:30px}
-#opcoes #historia{opacity:.55;filter:grayscale(.8);cursor:default}
+#opcoes #historia{background:linear-gradient(#2f8fb8,#1b3f70)}
 @media (orientation:landscape){#opcoes #historia{grid-column:1/-1}#opcoes #conta_{grid-column:1/-1;width:50%;justify-self:center}}
 @media (max-height:420px){#opcoes{gap:5px}#opcoes #historia,#opcoes #som,#opcoes #conta_{min-height:28px}#nome{max-height:calc(100% - 160px)!important}}
 .lado{position:absolute;top:6px;left:6px;z-index:2;padding:2px 9px;border:2px solid;border-radius:6px;background:#000c;font:13px 'Russo One',monospace;letter-spacing:1px}
 #rolo .comprar .sc{width:1.7em;height:1.7em;vertical-align:middle}
+#hq{position:fixed;inset:0;z-index:5;cursor:pointer;background:transparent}
+#hq-quadro{position:absolute;border:4px solid #fff;outline:3px solid #000;overflow:hidden;pointer-events:none}
+#hq-cap{position:absolute;left:0;top:0;max-width:100%;background:#ffc83d;color:#1b1038;font-size:12px;padding:4px 9px;border-right:3px solid #000;border-bottom:3px solid #000}
+#hq-som{position:absolute;right:8px;bottom:8px;font:italic clamp(26px,8vmin,54px) 'Russo One',monospace;color:#ffe14d;-webkit-text-stroke:2px #000;text-shadow:3px 3px 0 #ff4f8b;transform:rotate(-8deg)}
+#hq-som.pula{animation:pula .45s ease-out}
+@keyframes pula{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.2) rotate(-4deg)}}
+#hq-branco{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .7s}
+#hq-baixo{position:absolute;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;pointer-events:none}
+#hq-balao{position:relative;width:100%;max-width:620px;max-height:100%;background:#fff;color:#140b1c;border:3px solid #000;border-radius:22px;padding:14px 16px 12px;text-align:center}
+#hq-balao b{position:absolute;left:14px;top:-12px;font-weight:400;font-size:13px;padding:2px 10px;border:2px solid #000;border-radius:8px;color:#140b1c}
+#hq-balao p{font:700 clamp(14px,4.4vmin,19px)/1.3 system-ui,sans-serif}
+#hq-balao i{position:absolute;top:-13px;width:18px;height:18px;background:#fff;border-left:3px solid #000;border-top:3px solid #000;transform:translateX(-50%) rotate(45deg) skew(8deg,8deg)}
+#hq-balao.grito{border-width:5px;border-radius:6px;background:#fff6c2}#hq-balao.grito i{background:#fff6c2}
+#hq-balao.pensa{border-style:dashed;border-radius:50px}#hq-balao.pensa i{width:12px;height:12px;border:3px solid #000;border-radius:50%;top:-22px}
+#hq-balao.legenda{background:#fff3d6;border-radius:4px}#hq-balao.legenda b,#hq-balao.legenda i{display:none}#hq-balao.legenda p{font-style:italic;font-weight:600}
+#hq-botoes{position:absolute;top:max(5px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between}
+#hq-botoes button{min-height:32px;padding:3px 12px;font-size:13px}
+#hq-toque{position:absolute;right:12px;bottom:max(4px,env(safe-area-inset-bottom));font-size:10px;color:#fff9;pointer-events:none}
+#menu.epilogo{background:radial-gradient(circle at 50% 35%,#2f6f8f,#0b0620 70%)}
+#menu.epilogo .lema{font-style:italic;font-size:clamp(14px,4.6vmin,20px);max-width:34ch}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -826,11 +846,261 @@ function desenhar(){recarga();
   if(intro>70)texto(1+(n/50|0),W/2,100,58-(n%50)/3,'#ffc83d');else{texto('RESENHA OU MORTE',W/2+(intro>60?Math.random()*4-2:0),88,Math.min(26,W/13),'#ff3b4f')}}
  if(!F[0].ult&&!F[1].ult&&!fim)aviso=''}
 let ant=0,ac=0;
-function loop(t){ac+=Math.min(100,t-ant);ant=t;while(ac>16.6){ac-=16.6;if(estado=='luta'&&!pausado){if(intro)contar();else if(para)para--;else passo()}}
- if(estado=='luta')desenhar();requestAnimationFrame(loop)}
+// ===== MODO HISTÓRIA: prólogo em formato de HQ, com os personagens em 3D =====
+const NOMES_HQ={L:0,G:1,D:2,S:3,I:4,A:5,W:6,J:7,C:10};
+const CAPITULOS=['CENA 1 · UMA NOITE DE RESENHA','CENA 2 · A CHEGADA DO MAGO','CENA 3 · O PEDIDO DE SOCORRO','CENA 4 · A VIAGEM PARA A TERRA 2020767','CENA 5 · BEM-VINDOS À TERRA 2020767'];
+// [quem, fala, expressão] · n = legenda do narrador · go = o que muda na cena · som = onomatopeia
+const ROTEIRO=[
+{go:'c1',n:'Universo original do Squad dos Cria. Os oito estão reunidos na sala, jogando videogame.'},
+['G','VAI, VAI, VAI! NÃO DEIXA ELE PASSAR!','r'],
+['L','Gabriel, toca essa bola! Tu quer resolver tudo sozinho, parece que tá jogando contra mulher!','b'],
+['G','Inveja porque eu sou o craque do Squad!','r'],
+['D','Vocês podem jogar mais devagar? Meu joelho já tá reclamando só de assistir.','t'],
+['S','Alguém pode ganhar logo? Tô com preguiça de continuar essa partida.','d'],
+['A','Rapaz, eu saí do trabalho pra chegar aqui e ainda ter que aguentar vocês...','t'],
+['I','Calma, gente! O Apolo jogaria melhor que vocês.','r'],
+['W','...','n'],
+['J','KKKKKKK! O Walk tá tão concentrado que parece que esqueceu que tem gente na sala.','r'],
+{n:'Lucas faz uma jogada inesperada e vence a partida.',som:'GOOOL!'},
+['L','RESPEITA A AUTORIDADE! Aqui quem manda sou eu!','r'],
+['G','Ah, não! Essa partida foi roubada!','b'],
+['S','Finalmente acabou. Posso dormir?','d'],
+{go:'risos',n:'Todos começam a rir...',som:'KKKKK'},
+{go:'piscar',n:'De repente, as luzes começam a piscar e o videogame desliga sozinho.',som:'BZZT!'},
+{go:'c2',n:'Um vento misterioso atravessa a sala. Uma energia roxa forma um portal dimensional.',som:'FWOOOSH!'},
+['A','Ué... quem desligou o videogame?','s'],
+['D','Rapaz, isso não parece coisa boa não.','t'],
+['G','Se for pegadinha, já aviso que não gostei!','b'],
+{go:'chega',n:'Um homem alto, mais velho, de cabelo preto e roupa cinza de mago atravessa o portal. Na ponta do cajado, uma latinha.',som:'PLIM!'},
+['J','Rapaz... de onde saiu esse senhor?','s'],
+['S','Espero que ele não queira vender nada. Não vou levantar daqui.','d'],
+['L','Ei, você aí! Quem é você e o que tá fazendo na nossa casa?','b'],
+{n:'Carmon observa os oito protagonistas.',foco:'C'},
+['C','Vish, tá doidão...','n'],
+{n:'Isaac reconhece o personagem.',foco:'I'},
+['I','Pera aí... pai?!','s'],
+{go:'olhar',n:'Todos olham imediatamente para Isaac.'},
+['G','PAI?!','s'],
+['D','Como assim, Isaac? Tu nunca falou que teu pai era mago!','s'],
+['I','Eu também não sabia que ele fazia essas coisas!','s'],
+['C','Calma, meu filho. A explicação é longa... e não temos muito tempo.','t'],
+{go:'c3',n:'Carmon apoia o cajado no chão. Uma projeção mágica mostra um universo distante.',som:'VUUUM!'},
+['C','Eu venho de outro universo. Um lugar chamado Terra 2020767.','n'],
+['L','Terra o quê?','s'],
+['C','Terra 2020767. Meu mundo está em perigo. Uma grande ameaça está colocando toda a minha realidade em risco.','t'],
+['A','E o que exatamente você quer com a gente?','t'],
+['C','Eu atravessei dimensões para encontrar vocês. Preciso dos grandes heróis do Squad dos Cria para salvar meu mundo!','b'],
+{n:'Os amigos ficam surpresos.',go:'susto'},
+['G','Pera aí... você atravessou universos só pra chamar a gente?','s'],
+['C','Exatamente.','n'],
+['S','Mas por que a gente? Eu nem terminei minha partida...','d'],
+['D','E como você sabe que somos capazes de salvar um universo inteiro?','t'],
+['C','Porque existe algo especial em vocês. Algo que talvez nem vocês mesmos conheçam.','n'],
+['W','Então... a gente vai ter que lutar?','n'],
+['C','Se necessário, sim.','t'],
+['J','Bom, se tem alguém precisando de ajuda, não vamos simplesmente ignorar.','r'],
+['I','Se meu pai veio de outra dimensão pedir ajuda, acho que devemos pelo menos escutar.','n'],
+['L','Certo! Se esse universo precisa do Squad dos Cria, então vamos mostrar do que somos capazes!','b'],
+{go:'c4',n:'Carmon ergue o cajado. A latinha brilha, o chão treme e um enorme portal roxo se abre.',som:'BOOOM!'},
+['G','Caramba! Isso é muito mais legal que videogame!','r'],
+['D','Espero que essa viagem não piore meu joelho...','t'],
+['S','Tem como colocar um sofá do outro lado?','d'],
+['A','Lá vamos nós arrumar mais trabalho...','t'],
+['W','Finalmente alguma coisa interessante.','r'],
+['J','Todo mundo junto, hein! Ninguém fica para trás!','r'],
+['I','Pai, você tem certeza de que consegue levar todo mundo?','t'],
+['C','Confia no Mago, meu filho!','r'],
+{n:'Lucas dá um passo à frente.',go:'passo',foco:'L'},
+['L','Squad dos Cria, preparados?','b'],
+['T','PREPARADOS!','r'],
+['C','Então segura essa... VISH, TÁ DOIDÃO!','r'],
+{go:'onda',n:'Carmon bate o cajado no chão. Uma onda de energia envolve os oito e os leva pelo portal.',som:'VISH!'},
+{go:'branco',n:''},
+{go:'c5',n:'Os protagonistas começam a acordar em um lugar completamente desconhecido.'},
+['G','Ai, minha cabeça... Que lugar é esse?','t'],
+['D','Acho que estamos longe de casa...','t'],
+['S','Alguém me explica por que eu tô no chão?','d'],
+['A','Carmon! Cadê você?','s'],
+{go:'surge',n:'Carmon aparece perto do grupo, segurando o cajado.',som:'PLIM!',foco:'C'},
+['C','Bem-vindos à Terra 2020767.','n'],
+['L','Certo, Mago. Agora que chegamos, acho bom você começar a explicar o que está acontecendo.','b'],
+{n:'Carmon olha para o horizonte e fica sério.',foco:'C',go:'serio'},
+['C','Rapazes... nossa jornada começa agora.','t'],
+{go:'afasta',n:'A câmera se afasta lentamente, revelando a dimensão desconhecida.'},
+];
+// marcas no chão [x, z, sentado no sofá / no chão / em pé]
+const MARCAS={
+ c1:{0:[-28,-38,'chao'],1:[28,-38,'chao'],2:[-142,-110,'sofa'],3:[-108,-114,'sofa'],5:[-74,-116,'sofa'],4:[74,-116,'sofa'],6:[108,-114,'sofa'],7:[142,-110,'sofa']},
+ c2:{0:[-42,-22],1:[44,-22],2:[-80,-36],3:[-108,-114,'sofa'],5:[-150,-52],4:[82,-32],6:[122,-55],7:[160,-48],10:[0,-55]},
+ c5:{0:[-30,-20,'ko'],1:[30,-24,'ko'],2:[-78,-48,'ko'],3:[-124,-26,'ko'],5:[76,-52,'ko'],4:[124,-28,'ko'],6:[-166,-58,'ko'],7:[168,-60,'ko'],10:[0,-82]}};
+let HQ=null,atores=null,efeitos=null,terra=null;
+const basico=(c,op)=>new V.MeshBasicMaterial({color:c,transparent:op<1,opacity:op,depthWrite:op>=1});
+function solto(pai,geom,c,op,sx,sy,sz,x,y,z){const m=new V.Mesh(geom,basico(c,op));m.scale.set(sx,sy,sz);m.position.set(x,y,z);pai.add(m);return m}
+function montarHQ(){
+ if(atores)return;
+ atores=no(mundo,0,0,0);efeitos=no(mundo,0,0,0);terra=no(mundo,0,0,0);
+ // portal, projeção e onda
+ const portal=no(efeitos,0,52,-96),aneis=[['#5a1fb8',50],['#a970ff',42],['#e4ccff',33]].map(([c,r])=>{const m=new V.Mesh(new V.TorusGeometry(r,3.5,8,40),basico(c,1));portal.add(m);return m});
+ const miolo=solto(portal,geo.s,'#7a3fd0',.6,70,70,3,0,0,-2),faiscas=[];for(let k=0;k<34;k++)faiscas.push(solto(portal,geo.s,k%2?'#e4ccff':'#a970ff',1,3,3,3,0,0,0));
+ const holo=no(efeitos,0,100,-50);solto(holo,geo.s,'#39d0ff',.28,52,52,52,0,0,0);const giro=no(holo,0,0,0);
+ for(let k=0;k<14;k++){const a=k*.45;solto(giro,geo.b,k%3?'#7fe8ff':'#8fe04a',.85,4,7+k*5%12,4,Math.cos(a)*(8+k%3*6),-10+k%4,Math.sin(a)*(8+k%3*6))}
+ const disco=solto(holo,geo.k,'#39d0ff',.6,58,1.5,58,0,-16,0),facho=solto(holo,geo.c,'#39d0ff',.16,56,70,56,0,-50,0);
+ const onda=solto(efeitos,geo.s,'#e4ccff',.55,1,1,1,0,30,-50);
+ // Terra 2020767: torres de cristal, ilhas flutuantes e astros estranhos
+ for(let k=0;k<18;k++){const x=-430+k*50,h=50+k*53%110,c=['#2f7f8f','#4a3f9a','#8a3f8a'][k%3],z=-230-k%4*35;peca(terra,'c',c,24,h,24,x,h/2,z,0).rotation.z=Math.PI;peca(terra,'s',c,24,34,24,x,h,z,0);
+  for(let y=16;y<h-10;y+=18)solto(terra,geo.b,'#9ffff0',1,5,7,1,x,y,z+13)}
+ const ilhas=[[-190,120,-180,70],[150,150,-230,96],[40,185,-300,56]].map(([x,y,z,d])=>{const i=no(terra,x,y,z);peca(i,'c','#5a3f6e',d,d*.6,d,0,-d*.3,0,0);peca(i,'k','#3fbf9a',d,6,d,0,2,0,0);[-.2,.22].forEach(p=>peca(i,'c','#7fe8ff',7,28,7,p*d,18,0,0));i.userData.y=y;return i});
+ solto(terra,geo.s,'#ff9ec4',1,90,90,90,-150,210,-420);solto(terra,geo.s,'#fff3c4',1,44,44,44,190,235,-420);const anel=new V.Mesh(new V.TorusGeometry(64,4,6,50),basico('#ffd0e4',.8));anel.position.set(-150,210,-420);anel.rotation.x=1.2;terra.add(anel);
+ for(let k=0;k<22;k++)peca(terra,'c',k%2?'#39ffd0':'#ff7ad8',7,14+k%4*8,7,-330+k*31,6,-120-k%5*16,0).rotation.z=(k%3-1)*.35;
+ Object.assign(efeitos.userData,{portal,aneis,miolo,faiscas,holo,giro,disco,facho,onda,ilhas})}
+function ator(i){
+ if(HQ.a[i])return HQ.a[i];const m=modelo(i);atores.add(m);
+ const h=m.userData.h,sob=h.children.filter(n=>n.scale.x==1.5&&n.scale.y==1.2&&n.scale.z==5),boca=h.children.find(n=>n.scale.x==1&&n.scale.y==1.2&&n.scale.z==5);
+ // o cajado do Carmon e a boca por cima da barba
+ if(P[i][6]&&boca)boca.position.x=10.6;
+ return HQ.a[i]={i,m,sob,boca,x:0,z:0,ax:0,az:0,modo:'',cara:'n',some:true}}
+function marcar(cena,já){const marcas=MARCAS[cena];for(const i in marcas){const[x,z,modo]=marcas[i],a=ator(+i);a.ax=x;a.az=z;a.modo=modo||'';if(já){a.x=x;a.z=z}a.some=false}}
+const GATILHOS={
+ c1(){HQ.cap=0;HQ.mapa='sala';for(const i in HQ.a)HQ.a[i].some=true;marcar('c1',true);HQ.corte=true},
+ risos(){for(const i in HQ.a)HQ.a[i].cara='r'},
+ piscar(){HQ.luz='pisca';HQ.tvOff=true;som([90,60],.6)},
+ c2(){HQ.cap=1;HQ.luz='roxa';HQ.portal=1;marcar('c2');ator(10).some=true;som([130,196,262],1.2)},
+ chega(){const c=ator(10);c.some=false;c.x=0;c.z=-100;c.ax=0;c.az=-42;som([523,659,880],.8)},
+ olhar(){HQ.olhar=4},
+ c3(){HQ.cap=2;HQ.olhar=null;HQ.portal=0;HQ.holo=1;som([330,495,660],1)},
+ susto(){for(let i=0;i<8;i++)ator(i).cara='s'},
+ c4(){HQ.cap=3;HQ.holo=0;HQ.portal=2.1;HQ.treme=90;HQ.erguer=true;som([55,82,110],1.4)},
+ passo(){ator(0).az=2},
+ onda(){HQ.onda=1;HQ.treme=120;som([220,440,880],1.2)},
+ branco(){HQ.branco=1},
+ c5(){HQ.cap=4;HQ.mapa='terra';HQ.branco=0;HQ.luz='';HQ.portal=0;HQ.onda=0;HQ.erguer=false;marcar('c5',true);ator(10).some=true;HQ.corte=true},
+ surge(){const c=ator(10);c.some=false;som([523,659,880],.6)},
+ serio(){ator(10).cara='t'},
+ afasta(){HQ.longe=1;som([262,330,392,523],2.4)}};
+function historia(){
+ montarHQ();torre=null;F=[];tiros=[];fx=[];
+ tela('<h1>Modo História</h1><p>Siga a jornada do Squad dos Cria.</p>');
+ botao('▶ Prólogo · Terra 2020767',prologo);const b=botao('🔒 Capítulo 1 · em breve',null);b.disabled=true;botao('Voltar',inicio)}
+function prologo(){
+ montarHQ();ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
+ vivos.forEach(f=>mundo.remove(f.m));vivos=[];atores.children.slice().forEach(m=>atores.remove(m));
+ HQ={k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
+ const d=document.createElement('div');d.id='hq';
+ d.innerHTML=`<div id="hq-quadro"><div id="hq-cap"></div><div id="hq-som"></div><div id="hq-branco"></div></div><div id="hq-baixo"><div id="hq-balao"><b></b><p></p><i></i></div></div>
+  <div id="hq-botoes"><button id="hq-sair">Sair</button><button id="hq-pular">Pular ⏭</button></div><div id="hq-toque">toque para continuar ▶</div>`;
+ document.body.append(d);
+ d.onclick=avancarHQ;
+ $('#hq-sair').onclick=e=>{e.stopPropagation();clique();fecharHQ();inicio()};
+ $('#hq-pular').onclick=e=>{e.stopPropagation();clique();fimPrologo()};
+ medirHQ();avancarHQ()}
+function medirHQ(){
+ if(!HQ||estado!='historia')return;
+ const w=innerWidth,h=innerHeight,m=8,topo=46,baixo=Math.max(128,Math.min(230,h*.3));
+ const pw=w-m*2,ph=Math.max(90,Math.min(h-topo-baixo-m,pw/1.15));
+ const sobra=Math.max(0,h-topo-ph-baixo-m),y=topo+sobra/2;
+ HQ.q={x:m,y,w:pw,h:ph};
+ $('#hq-quadro').style.cssText=`left:${m}px;top:${y}px;width:${pw}px;height:${ph}px`;
+ $('#hq-baixo').style.cssText=`left:${m}px;top:${y+ph+4}px;width:${pw}px;height:${h-y-ph-8}px`;
+ const dpr=Math.min(2,devicePixelRatio||1);rd.setSize(pw*dpr,ph*dpr,false);
+ tela3.style.cssText=`left:${m}px;top:${y}px;width:${pw}px;height:${ph}px;right:auto;bottom:auto`;
+ cam.aspect=pw/ph;cam.updateProjectionMatrix()}
+function avancarHQ(){
+ if(!HQ)return;
+ if(HQ.n<HQ.texto.length){HQ.n=HQ.texto.length;escreverHQ();return}
+ if(HQ.branco&&HQ.t<50)return;
+ const s=ROTEIRO[++HQ.k];if(!s)return fimPrologo();
+ const fala=Array.isArray(s);HQ.t=0;HQ.n=0;HQ.quem=null;
+ if(!fala&&s.go&&GATILHOS[s.go])GATILHOS[s.go]();
+ const balao=$('#hq-balao'),nome=balao.querySelector('b'),somE=$('#hq-som');
+ for(const i in HQ.a)HQ.a[i].cara='n';
+ if(!fala&&s.go=='risos')GATILHOS.risos();if(!fala&&s.go=='susto')GATILHOS.susto();if(!fala&&s.go=='serio')GATILHOS.serio();
+ if(fala){const[q,t,cara]=s;HQ.texto=t;HQ.quem=q=='T'?'T':NOMES_HQ[q];
+  if(q=='T'){for(let i=0;i<8;i++)ator(i).cara=cara;nome.textContent='Todos';nome.style.background='#ffc83d'}
+  else{const i=NOMES_HQ[q];ator(i).cara=cara;nome.textContent=P[i][0];nome.style.background=P[i][11]}
+  balao.className=t=='...'?'pensa':/!$/.test(t)&&t==t.toUpperCase()?'grito':''}
+ else{HQ.texto=s.n;if(s.foco)HQ.quem=NOMES_HQ[s.foco];balao.className='legenda';nome.textContent=''}
+ balao.style.display=HQ.texto?'':'none';
+ somE.textContent=(!fala&&s.som)||'';somE.classList.remove('pula');void somE.offsetWidth;if(somE.textContent)somE.classList.add('pula');
+ $('#hq-cap').textContent=CAPITULOS[HQ.cap];
+ if(fala)som([HQ.quem==10?180:320+(HQ.quem|0)*25],.07);
+ escreverHQ()}
+function escreverHQ(){const p=document.querySelector('#hq-balao p');if(p)p.innerHTML='';if(!p)return;p.textContent=HQ.texto.slice(0,HQ.n);
+ const resto=document.createElement('span');resto.textContent=HQ.texto.slice(HQ.n);resto.style.visibility='hidden';p.append(resto)}
+function passoHistoria(){
+ if(!HQ)return;T++;HQ.t++;
+ if(HQ.n<HQ.texto.length){HQ.n++;escreverHQ()}
+ if(HQ.treme)HQ.treme--;
+ if(HQ.onda)HQ.onda++;
+ HQ.p+=(HQ.portal-HQ.p)*.05;
+ for(const i in HQ.a){const a=HQ.a[i],dx=a.ax-a.x,dz=a.az-a.z,d=Math.hypot(dx,dz),v=1.6;a.anda=d>2;if(d<=v){a.x=a.ax;a.z=a.az}else{a.x+=dx/d*v;a.z+=dz/d*v}}}
+function desenharHistoria(){
+ if(!HQ||!HQ.q)return;
+ const s=ROTEIRO[HQ.k]||{},sala=HQ.mapa=='sala',e=efeitos.userData,falando=HQ.n<HQ.texto.length&&Array.isArray(s);
+ g.clearRect(0,0,W,180);
+ cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2);terra.visible=!sala;atores.visible=efeitos.visible=true;
+ for(const t in zoo)zoo[t].forEach(a=>a.visible=false);
+ if(sala){if(!plateia){const antes=arena;arena=2;animarSala();arena=antes}plateia.forEach(p=>p.m.visible=false);
+  pitoco.rabo.rotation.x=Math.sin(T*.3)*.6;tv.material=HQ.tvOff?tvApagada:tvLigada;led.visible=!HQ.tvOff;if(!HQ.tvOff)desenharTV();
+  ratosSala.forEach((r,k)=>r.position.x=r.userData.base+Math.sin(T*.03+k*2)*7)}
+ const pisca=HQ.luz=='pisca'?(T%22<9?.25:1):HQ.luz=='roxa'?.7:1;
+ mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):'#173a52');luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
+ chao.material=mat(sala?MAPAS[2].chao:'#3b2a5e');
+ // atores
+ for(const i in HQ.a){const a=HQ.a[i],m=a.m,quem=HQ.quem==i||HQ.quem=='T'&&i!=10;
+  m.visible=!a.some;if(a.some)continue;
+  let pose=a.anda?'walk':a.modo=='ko'?'ko':a.modo?'sit':'frente';
+  // quem fala em Terra 2020767 se levanta
+  if(a.modo=='ko'&&(quem&&i!=3||a.de_pe)){a.de_pe=true;pose='frente'}
+  if(HQ.mapa=='terra'&&HQ.k>ROTEIRO.findIndex(r=>r.go=='surge'))pose=a.anda?'walk':'frente';
+  if(i==10&&(HQ.erguer||quem&&HQ.cap>1&&falando))pose='cast';
+  if(quem&&HQ.quem=='T')pose='cast';
+  posar(m,pose,1,T);
+  let y=a.modo=='sofa'&&!a.anda?20-9*m.scale.y:0;
+  if(pose!='ko'){m.rotation.y=-Math.PI/2+Math.max(-.45,Math.min(.45,-a.x/260));
+   if(HQ.olhar!=null&&+i!=HQ.olhar&&i!=10){const o=HQ.a[HQ.olhar];m.rotation.y=Math.atan2(-(o.z-a.z),o.x-a.x)}
+   if(a.anda)m.rotation.y=Math.atan2(-(a.az-a.z),a.ax-a.x)}
+  if(a.modo=='sofa'&&!a.anda)m.userData.bracos.forEach((b,n)=>b.rotation.z=1+n*.2);
+  const cara=a.cara;
+  if(cara=='r')y+=Math.abs(Math.sin(T*.22))*3;
+  if(quem&&falando&&pose!='ko'&&HQ.quem!='T')m.userData.bracos[1].rotation.z=.9+Math.sin(T*.14)*.5;
+  m.position.set(a.x,y,a.z);
+  const h=m.userData.h;h.rotation.z=cara=='d'?-.18:cara=='s'?.12:quem&&falando?Math.sin(T*.18)*.05:0;
+  a.sob.forEach(b=>{const lado=b.position.z<0?-1:1;b.position.y=cara=='s'?7:cara=='d'?3.4:4.5;b.rotation.x=cara=='b'?lado*.4:cara=='t'?-lado*.32:0});
+  if(a.boca){const fala_=quem&&falando,abre=fala_?1.2+Math.abs(Math.sin(T*.4))*3.6:cara=='s'?4.5:cara=='r'?3:1.2;
+   a.boca.scale.set(1,abre,cara=='s'&&!fala_?3:cara=='r'?7:cara=='t'?4:5)}}
+ // efeitos
+ e.portal.visible=HQ.p>.05&&sala;e.portal.scale.setScalar(Math.max(.01,HQ.p));e.portal.position.y=52+HQ.p*8;
+ e.aneis.forEach((m,k)=>{m.rotation.z=T*(.02+k*.015)*(k%2?-1:1);m.scale.setScalar(1+Math.sin(T*.1+k*2)*.05)});
+ e.faiscas.forEach((m,k)=>{const a=k*2.4+T*.05,r=8+(k*13+T)%55;m.position.set(Math.cos(a)*r,Math.sin(a)*r,4)});
+ e.holo.visible=!!HQ.holo&&sala;e.giro.rotation.y=T*.02;e.holo.position.y=108+Math.sin(T*.05)*3;
+ e.onda.visible=!!HQ.onda&&sala;if(HQ.onda)e.onda.scale.setScalar(Math.min(520,HQ.onda*7));
+ if(!sala)e.ilhas.forEach((i,k)=>i.position.y=i.userData.y+Math.sin(T*.02+k*2)*6);
+ const br=$('#hq-branco');if(br){br.style.transitionDuration=HQ.branco?'.7s':'1.2s';br.style.opacity=HQ.branco}
+ // câmera: fecha em quem fala e abre nas cenas
+ const asp=HQ.q.w/HQ.q.h,a=typeof HQ.quem=='number'?HQ.a[HQ.quem]:null;let v;
+ if(a&&!a.some){const H=P[a.i][2],sent=a.modo=='sofa'?16:a.modo=='chao'?-13:a.modo=='ko'&&!a.de_pe?-30:0,perto=Array.isArray(s)?(HQ.quem==10&&HQ.holo?340:205):230;
+  v={x:a.ax,y:H*.68+sent+(HQ.holo&&HQ.quem==10?26:0),z:a.az,d:Math.max(perto,86/(.536*asp))}}
+ else v={x:0,y:HQ.holo?62:46,z:-60,d:Math.max(300,350/(.536*asp))};
+ if(HQ.longe){v={x:0,y:90,z:-80,d:Math.min(900,420+HQ.t*1.1)/Math.min(1,asp)}}
+ if(!HQ.cam||HQ.corte){HQ.cam={...v};HQ.corte=false}
+ const c=HQ.cam;for(const k in v)c[k]+=(v[k]-c[k])*.09;
+ const tr=HQ.treme?(Math.random()-.5)*4:0;
+ cam.position.set(c.x+tr,c.y+14+(c.d-200)*.08,c.z+c.d);cam.lookAt(c.x+tr,c.y,c.z);
+ rd.render(mundo,cam);
+ // rabinho do balão aponta para quem fala
+ const rabo=document.querySelector('#hq-balao i');if(rabo){let fx_=.5;if(a&&!a.some)fx_=.5+(a.x-c.x)/(2*(c.z+c.d-a.z)*.268*asp);rabo.style.left=Math.max(8,Math.min(92,fx_*100))+'%'}}
+function fecharHQ(){
+ const d=$('#hq');if(d)d.remove();HQ=null;tela3.style.cssText='';
+ if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false}
+ medir()}
+function fimPrologo(){
+ fecharHQ();tela('<h1>TERRA 2020767</h1><p class="lema">“O destino de um universo está nas mãos do Squad dos Cria.”</p><h2>FIM DO PRÓLOGO — CONTINUA...</h2>');menu.classList.add('epilogo');
+ som([196,262,330,392],2);botao('Ver de novo',prologo);botao('Menu principal',inicio)}
+function loop(t){ac+=Math.min(100,t-ant);ant=t;while(ac>16.6){ac-=16.6;if(estado=='luta'&&!pausado){if(intro)contar();else if(para)para--;else passo()}else if(estado=='historia')passoHistoria()}
+ if(estado=='luta')desenhar();else if(estado=='historia')desenharHistoria();requestAnimationFrame(loop)}
 function medir(){W=Math.round(Math.max(260,Math.min(420,180*innerWidth/innerHeight)));cv.width=W*3;cv.height=540;g.setTransform(3,0,0,3,0,0);
  const k=Math.min(innerWidth/W,innerHeight/180)*Math.min(2,devicePixelRatio||1);rd.setSize(W*k,180*k,false);
- cam.aspect=W/180;cam.position.set(0,75,336);cam.lookAt(0,45,0);cam.updateProjectionMatrix();if(estado=='luta')controles()}
+ cam.aspect=W/180;cam.position.set(0,75,336);cam.lookAt(0,45,0);cam.updateProjectionMatrix();if(estado=='luta')controles();if(estado=='historia')medirHQ()}
 function controles(){
  ctl.innerHTML='';const dois=modo==2;
  if(dois&&innerHeight>innerWidth){ctl.innerHTML='<h1 style="margin-top:55vh;text-align:center">Vire o celular</h1>';return}
@@ -874,7 +1144,7 @@ function pausar(){
 function ajustarPausa(){const d=$('#pausa');if(!d)return;const c=d.querySelector('.colunas');d.style.fontSize='';let n=15;while(n>8&&c.scrollHeight>c.clientHeight+1)d.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarPausa);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausar()});
-function tela(html){continuar();estado='menu';menu.classList.remove('sel','inicio','vitoria','vs');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
+function tela(html){continuar();estado='menu';menu.classList.remove('sel','inicio','vitoria','vs','epilogo');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
 function botao(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;menu.append(b);return b}
 function retrato(i,pai,dir,pose){const c=document.createElement('canvas');c.width=132;c.height=198;const m=modelo(i);posar(m,pose||'idle',dir||1,10);if(pose=='ko')m.position.x=(dir||1)*18;estudio.add(m);rr.render(estudio,cr);c.getContext('2d').drawImage(rr.domElement,0,0);estudio.remove(m);pai.append(c);return c}
 function dificuldade(paraTorre){tela('<h1>Dificuldade</h1>'+(paraTorre===true?'<p>Zere a Torre no Difícil para ganhar o bônus</p>':''));
@@ -920,8 +1190,7 @@ function inicio(){
  menu.classList.add('inicio');masmorra($('#fundo'));
  dupla.forEach((i,n)=>{const d=document.createElement('figure'),t=document.createElement('figcaption');t.textContent=P[i][0];d.append(lutador(i,n?-1:1,'guarda'),t);$('#duelo').append(d)});
  [['Jogar contra a CPU',()=>dificuldade()],['Modo Torre',()=>dificuldade(true)]].forEach(([t,fn])=>$('#opcoes').append(botao(t,fn)));
- // modo história: bloqueado até existir
- const h=botao('🔒 Modo História · em breve',null);h.id='historia';h.disabled=true;$('#opcoes').append(h);
+ const h=botao('📖 Modo História',historia);h.id='historia';$('#opcoes').append(h);
 
  const c=botao('Conta: '+conta,()=>telaContas());c.id='conta_';$('#opcoes').append(c)}
 addEventListener('resize',()=>{if($('#fundo'))masmorra($('#fundo'))});
@@ -960,7 +1229,7 @@ function escolher(){
   pg.firstChild.append(lutador(i,1,'frente'));
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
-  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Modo História · em breve';ok.disabled=true}
+  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Modo História · capítulos futuros';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
   ok.onclick=()=>{sel.push(i);if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
     const rotulo=t=>ok.innerHTML=t+' '+preco+' '+MOEDA_IMG;rotulo('🔒 Comprar por');
