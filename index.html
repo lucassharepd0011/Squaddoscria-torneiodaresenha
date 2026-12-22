@@ -97,6 +97,8 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #mapas button{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0;padding:3px!important;font-size:11px!important;line-height:1.1;border:3px solid #ffffff44;border-radius:10px;background:#160b26;box-shadow:none;opacity:.8}
 #mapas img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000}
 #mapas span{display:block;min-height:2.2em;display:flex;align-items:center;justify-content:center}
+#mapas button.fechado{opacity:.55}
+#mapas button.fechado img{filter:grayscale(1) brightness(.35)}
 #mapas button.ativo{opacity:1;border-color:var(--ouro);background:#7a0d14}
 @media (orientation:portrait){#mapas{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));max-width:460px}#mapas img{aspect-ratio:1.5}#mapas span{min-height:0}#previa{background-size:auto 100%}}
 @media (max-height:420px),(orientation:portrait) and (max-height:760px){#menu.vs #dica{display:none}}
@@ -386,13 +388,13 @@ function mostrarMoedas(){let e=document.getElementById('moedas');
  if(!e){e=document.createElement('div');e.id='moedas';document.body.append(e)}
  const sim=!!conta&&estado=='menu';e.style.display=sim?'flex':'none';document.body.classList.toggle('commoedas',sim);
  e.innerHTML=MOEDA_IMG+(TESTE?'∞':moedas);e.setAttribute('aria-label',(TESTE?'infinitas':moedas)+' Squad Coin')}
-const limpar=d=>({castelo:!!(d&&d.castelo),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
+const limpar=d=>({terras:!!(d&&d.terras),castelo:!!(d&&d.castelo),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
  chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i))});
 const nomeLimpo=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
 function gravar(){try{localStorage.setItem('squad-contas',JSON.stringify({conta,contas}))}catch(e){}}
-function salvar(){if(!conta)return;contas[conta]=limpar({xp,coroados,chefes:livres_,moedas,castelo,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
-function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;dupla=[];gravar()}
+function salvar(){if(!conta)return;contas[conta]=limpar({xp,coroados,chefes:livres_,moedas,castelo,terras,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
+function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;dupla=[];gravar()}
 // a senha nunca é guardada em texto: só um resumo embaralhado com um número sorteado
 function resumo(senha,sal){let a=0x811c9dc5,b=0x01000193;const t=sal+'|'+senha;
  for(let r=0;r<400;r++)for(let k=0;k<t.length;k++){a=Math.imul(a^t.charCodeAt(k),16777619);b=Math.imul(b^(a>>>13),2246822507)}
@@ -408,7 +410,7 @@ function criarConta(nome,senha){
  // a primeira conta herda o que já tinha sido conquistado neste aparelho
  contas[nome]=limpar(primeira?{xp,coroados,chefes:livres_,moedas}:null);if(senha)definirSenha(nome,senha);carregar(nome);
  if(primeira)try{['squad-xp','squad-coroados','squad-chefes','squad-joyce'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
-function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;castelo=false}gravar();telaContas('Conta apagada.')}
+function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;castelo=false;terras=false}gravar();telaContas('Conta apagada.')}
 const erroSenha=(s,s2)=>s.length<4?'A senha precisa de pelo menos 4 caracteres.':s!==s2?'As senhas não são iguais.':'';
 // entrar numa conta; contas antigas, sem senha, criam a sua aqui
 function telaSenha(n){
@@ -1409,11 +1411,16 @@ Object.assign(GATILHOS,{
  r4(){HQ.cap=3;marcar('r4',true);ator(1).vira=-.5;ator(9).vira=Math.PI+.5;HQ.nevoa=2;HQ.corte=true},
  vs(){$('#hq-vs').style.display='flex';som([262,392,523],.9)}});
 function capitulo1(){abrirHQ(ROTEIRO1,CAPS1,lutaHistoria,lutaHistoria)}
-let lutaHist=false,luta2=0,castelo=false;
+let lutaHist=false,luta2=0,castelo=false,terras=false;
+// três mapas vêm abertos; os outros saem do Modo História (na versão de teste, todos abertos)
+const aberto=k=>TESTE||k<3||(k==3?terras||livres_.includes(12):k==4?livres_.includes(12):castelo);
+const abertos=()=>[0,1,2,3,4,5].filter(aberto);
+const COMO_ABRIR={3:'Vença Yan no Cap. 1',4:'Conclua o Cap. 1',5:'Conclua o Cap. 2'};
 function lutaHistoria(){fecharHQ();montarHQ();torre=null;modo=1;sel=[1,9];arena=3;lutaHist=true;lutar()}
 function fimLutaHist(w){
  const perdeu=w.n==1;lutaHist=false;
- cena(w.i,'festa',perdeu?`<h1>Você perdeu</h1><p>Yan ainda ameaça a vila.</p>${ganho}`:`<h1>Vitória!</h1><p>Gabriel venceu o Yan.</p>${ganho}`,
+ let novo_='';if(!perdeu&&!terras){terras=true;salvar();novo_='<p><b>🔓 NOVO MAPA: TERRAS DESTRUÍDAS!</b></p>'}
+ cena(w.i,'festa',perdeu?`<h1>Você perdeu</h1><p>Yan ainda ameaça a vila.</p>${ganho}`:`<h1>Vitória!</h1><p>Gabriel venceu o Yan.</p>${novo_}${ganho}`,
   [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?lutaHistoria:capitulo1b],['Menu principal',inicio]]);
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 // ruínas, casa destruída, névoa e pedras caindo
@@ -1680,8 +1687,8 @@ let lutaKet=false;
 function lutaKetlen(){fecharHQ();torre=null;modo=1;sel=[0,12];arena=4;lutaHist=false;lutaKet=true;lutar()}
 function revelacao(){lutaKet=false;abrirHQ(ROTEIRO3,CAPS3,fimCapitulo1,fimCapitulo1)}
 function fimCapitulo1(){
- fecharHQ();const novo_=libertar(12);
- tela('<h1>CAPÍTULO 1</h1><p class="lema">Terras Desconhecidas</p><h2>CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 KETLEN DESBLOQUEADA!</p>':''));menu.classList.add('epilogo');
+ fecharHQ();const novo_=libertar(12);const mapa_=novo_?'<p class="premio">🔓 NOVO MAPA: CAVERNA DAS LATINHAS!</p>':'';
+ tela('<h1>CAPÍTULO 1</h1><p class="lema">Terras Desconhecidas</p><h2>CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 KETLEN DESBLOQUEADA!</p>':'')+mapa_);menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Continuar ▶ Capítulo 2',capitulo2);botao('Ver a traição de novo',revelacao);botao('Menu principal',inicio)}
 // parede rochosa com a passagem, salão da Rainha dos Mares, aura e o Squad antigo
 let rocha=null,palacio=null,aura=null,antigos=null;
@@ -2284,8 +2291,9 @@ function versus(){tela('<h1>VS</h1>'+(treino?'<p>Treinamento</p>':modo==1?'<p>Di
  const linha=document.createElement('div');linha.id='mapas';menu.append(linha);menu.classList.add('vs');
  const previa=document.createElement('div');previa.id='previa';menu.prepend(previa);
  const mostrar=k=>previa.style.backgroundImage=`linear-gradient(#0d061c99,#0d061c22 45%,#0d061ce6),url(${fotoMapa(k)})`;
- MAPAS.forEach((m,k)=>{if(k==5&&!castelo&&!TESTE)return;const b=botao('',()=>{arena=k;[...linha.children].forEach(c=>c.classList.toggle('ativo',c==b));mostrar(k)});
-  const i=document.createElement('img'),t=document.createElement('span');i.alt='';i.src=fotoMapa(k);t.textContent=m.nome;b.append(i,t);b.classList.toggle('ativo',k==arena);linha.append(b)});
+ if(!aberto(arena))arena=0;
+ MAPAS.forEach((m,k)=>{const b=botao('',()=>{arena=k;[...linha.children].forEach(c=>c.classList.toggle('ativo',c==b));mostrar(k)});
+  const i=document.createElement('img'),t=document.createElement('span');i.alt='';i.src=fotoMapa(k);t.textContent=aberto(k)?m.nome:'🔒 '+COMO_ABRIR[k];b.append(i,t);if(!aberto(k)){b.disabled=true;b.classList.add('fechado')}b.classList.toggle('ativo',k==arena);linha.append(b)});
  mostrar(arena);
  const d=document.createElement('p');d.id='dica';d.textContent='Combos: Leve Leve Leve, Leve Leve Forte ou Leve Forte. No Bar Passos, cuidado com a cerveja; na Sala do Gabriel, com a queda de luz!';menu.append(d);
  botao(treino?'Treinar':'Lutar',lutar)}
@@ -2300,8 +2308,8 @@ function cena(campeao,pose,html,botoes){
 function telaTorre(){
  const {eu,fila,andar}=torre,rival=fila[andar];
  const andares=fila.map((i,k)=>`<p class="andar${k==andar?' agora':k<andar?' feito':''}">${k+1}º ${chefe(i)?'BOSS: ':''}${P[i][0]}${k<andar?' ✔':''}</p>`).reverse().join('');
- cena(rival,'frente',`<h2>Torre: ${NIVEIS[nivel].nome}</h2><p>${P[eu][0]} contra ${P[rival][0]}</p>${chefe(rival)?'<p><b>BOSS: '+P[rival][1]+'</b></p>':''}<p>${MAPAS[andar%(castelo||TESTE?6:5)].nome}</p>${ganho}${andares}`,
-  [['Lutar no '+(andar+1)+'º andar',()=>{sel=[eu,rival];arena=andar%(castelo||TESTE?6:5);lutar()}],['Desistir',inicio]])}
+ cena(rival,'frente',`<h2>Torre: ${NIVEIS[nivel].nome}</h2><p>${P[eu][0]} contra ${P[rival][0]}</p>${chefe(rival)?'<p><b>BOSS: '+P[rival][1]+'</b></p>':''}<p>${MAPAS[abertos()[andar%abertos().length]].nome}</p>${ganho}${andares}`,
+  [['Lutar no '+(andar+1)+'º andar',()=>{sel=[eu,rival];arena=abertos()[andar%abertos().length];lutar()}],['Desistir',inicio]])}
 function fimDaLuta(w){
  const {eu,fila}=torre;
  if(w.n==1){cena(w.i,'festa',`<h1>Você caiu</h1><p>${P[w.i][0]} venceu no ${torre.andar+1}º andar</p>${ganho}`,[['Tentar de novo',telaTorre],['Menu principal',inicio]]);return}
