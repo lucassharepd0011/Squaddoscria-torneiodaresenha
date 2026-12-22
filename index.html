@@ -970,7 +970,7 @@ const ROTEIRO=[
 const MARCAS={
  c1:{0:[-28,-38,'chao'],1:[28,-38,'chao'],2:[-142,-110,'sofa'],3:[-108,-114,'sofa'],5:[-74,-116,'sofa'],4:[74,-116,'sofa'],6:[108,-114,'sofa'],7:[142,-110,'sofa']},
  c2:{0:[-42,-22],1:[44,-22],2:[-80,-36],3:[-108,-114,'sofa'],5:[-150,-52],4:[82,-32],6:[122,-55],7:[160,-48],10:[0,-55]},
- c5:{0:[-30,-20,'ko'],1:[30,-24,'ko'],2:[-78,-48,'ko'],3:[-124,-26,'ko'],5:[76,-52,'ko'],4:[124,-28,'ko'],6:[-166,-58,'ko'],7:[168,-60,'ko'],10:[0,-82]}};
+ c5:{0:[40,-24,'ko'],1:[-40,-24,'ko'],2:[108,-34,'ko'],3:[-108,-34,'ko'],5:[-148,-70,'ko'],4:[73,-72,'ko'],6:[154,-68,'ko'],7:[-72,-72,'ko'],10:[0,-62]}};
 let HQ=null,atores=null,efeitos=null,terra=null;
 const basico=(c,op)=>new V.MeshBasicMaterial({color:c,transparent:op<1,opacity:op,depthWrite:op>=1});
 function solto(pai,geom,c,op,sx,sy,sz,x,y,z){const m=new V.Mesh(geom,basico(c,op));m.scale.set(sx,sy,sz);m.position.set(x,y,z);pai.add(m);return m}
@@ -1012,7 +1012,7 @@ const GATILHOS={
  passo(){ator(0).az=2},
  onda(){HQ.onda=1;HQ.treme=120;som([220,440,880],1.2)},
  branco(){HQ.branco=1},
- c5(){HQ.cap=4;HQ.mapa='terra';HQ.branco=0;HQ.luz='';HQ.portal=0;HQ.onda=0;HQ.erguer=false;marcar('c5',true);ator(10).some=true;HQ.corte=true},
+ c5(){HQ.cap=4;HQ.mapa='ruinas';HQ.branco=0;HQ.luz='';HQ.portal=0;HQ.onda=0;HQ.erguer=false;marcar('c5',true);ator(10).some=true;HQ.corte=true},
  surge(){const c=ator(10);c.some=false;som([523,659,880],.6)},
  serio(){ator(10).cara='t'},
  afasta(){HQ.longe=1;som([262,330,392,523],2.4)}};
