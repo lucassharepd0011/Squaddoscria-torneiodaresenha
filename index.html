@@ -150,6 +150,7 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #hq.deitado #hq-botoes{left:auto;right:max(8px,env(safe-area-inset-right));justify-content:flex-end;gap:8px}
 #hq.deitado #hq-som{right:6%;bottom:auto;top:52px}
 #hq.deitado #hq-toque{bottom:max(2px,env(safe-area-inset-bottom));text-shadow:1px 1px 2px #000}
+#menu.epilogo .premio{color:var(--ouro);font-size:clamp(13px,4.4vmin,20px);max-width:34ch}
 #menu.epilogo{background:radial-gradient(circle at 50% 35%,#2f6f8f,#0b0620 70%)}
 #menu.epilogo .lema{font-style:italic;font-size:clamp(14px,4.6vmin,20px);max-width:34ch}
 </style></head><body>
@@ -177,7 +178,7 @@ const P=[
 const CHEFES=[8];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
 const PRECO={9:1500};
-// liberados somente pelo Modo História (ainda não existe)
+// liberados somente pelo Modo História: o Carmon, ao concluir o prólogo
 const HISTORIA=[10];
 // TESTE: Squad Coin infinita. Fica false no GitHub; só a versão do link do Claude é publicada com true.
 const TESTE=false;
@@ -999,7 +1000,7 @@ function prologo(){
  document.body.append(d);
  d.onclick=avancarHQ;
  $('#hq-sair').onclick=e=>{e.stopPropagation();clique();fecharHQ();inicio()};
- $('#hq-pular').onclick=e=>{e.stopPropagation();clique();fimPrologo()};
+ $('#hq-pular').onclick=e=>{e.stopPropagation();clique();fimPrologo(false)};
  medirHQ();avancarHQ()}
 function medirHQ(){
  if(!HQ||estado!='historia')return;
@@ -1019,7 +1020,7 @@ function avancarHQ(){
  if(!HQ)return;
  if(HQ.n<HQ.texto.length){HQ.n=HQ.texto.length;escreverHQ();return}
  if(HQ.branco&&HQ.t<50)return;
- const s=ROTEIRO[++HQ.k];if(!s)return fimPrologo();
+ const s=ROTEIRO[++HQ.k];if(!s)return fimPrologo(true);
  const fala=Array.isArray(s);HQ.t=0;HQ.n=0;HQ.quem=null;
  if(!fala&&s.go&&GATILHOS[s.go])GATILHOS[s.go]();
  const balao=$('#hq-balao'),nome=balao.querySelector('b'),somE=$('#hq-som');
@@ -1109,8 +1110,10 @@ function fecharHQ(){
  const d=$('#hq');if(d)d.remove();HQ=null;tela3.style.cssText='';chao.scale.z=240;
  if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false}
  medir()}
-function fimPrologo(){
- fecharHQ();tela('<h1>TERRA 2020767</h1><p class="lema">“O destino de um universo está nas mãos do Squad dos Cria.”</p><h2>FIM DO PRÓLOGO — CONTINUA...</h2>');menu.classList.add('epilogo');
+// concluiu = assistiu até o fim; quem pula não desbloqueia o Carmon
+function fimPrologo(concluiu){
+ fecharHQ();const novo_=concluiu&&libertar(10);
+ tela('<h1>TERRA 2020767</h1><p class="lema">“O destino de um universo está nas mãos do Squad dos Cria.”</p><h2>FIM DO PRÓLOGO — CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 MAGO CARMON DESBLOQUEADO!</p>':!concluiu&&trancado(10)?'<p class="premio">Assista até o fim, sem pular, para desbloquear o Carmon.</p>':''));menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Ver de novo',prologo);botao('Menu principal',inicio)}
 function loop(t){ac+=Math.min(100,t-ant);ant=t;while(ac>16.6){ac-=16.6;if(estado=='luta'&&!pausado){if(intro)contar();else if(para)para--;else passo()}else if(estado=='historia')passoHistoria()}
  if(estado=='luta')desenhar();else if(estado=='historia')desenharHistoria();requestAnimationFrame(loop)}
@@ -1245,7 +1248,7 @@ function escolher(){
   pg.firstChild.append(lutador(i,1,'frente'));
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
-  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Modo História · capítulos futuros';ok.disabled=true}
+  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Conclua o Prólogo';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
   ok.onclick=()=>{sel.push(i);if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
     const rotulo=t=>ok.innerHTML=t+' '+preco+' '+MOEDA_IMG;rotulo('🔒 Comprar por');
