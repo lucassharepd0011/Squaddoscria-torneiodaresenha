@@ -90,9 +90,17 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 @media (max-height:420px){#opcoes{gap:7px;bottom:max(8px,env(safe-area-inset-bottom));width:min(320px,42vw)}#opcoes button{min-height:36px;padding:3px;font-size:13px}#nome{max-height:calc(100% - 140px)!important}}
 .andar{opacity:.65;font-size:.85em}.andar.feito{color:#8fe04a}.andar.agora{opacity:1;color:var(--ouro);font-size:1.15em}
 @media (orientation:landscape){#opcoes{display:grid;grid-template-columns:1fr 1fr;width:min(420px,48vw)}#opcoes #som,#opcoes #conta_{grid-column:auto;width:100%;min-height:32px}}
-#mapas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:100%}
-#mapas button{min-height:38px;padding:5px 12px;font-size:14px;opacity:.6;border:2px solid transparent}
-#mapas button.ativo{opacity:1;border-color:var(--ouro);background:linear-gradient(#e8323c,#7a0d14)}
+#previa{position:fixed;inset:0;z-index:0;background:center/cover no-repeat}
+#menu.vs>*:not(#previa){position:relative;z-index:1}
+#menu.vs p,#menu.vs h3{text-shadow:0 1px 3px #000,0 0 6px #000}
+#mapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%;max-width:760px}
+#mapas button{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0;padding:3px!important;font-size:11px!important;line-height:1.1;border:3px solid #ffffff44;border-radius:10px;background:#160b26;box-shadow:none;opacity:.8}
+#mapas img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000}
+#mapas span{display:block;min-height:2.2em;display:flex;align-items:center;justify-content:center}
+#mapas button.ativo{opacity:1;border-color:var(--ouro);background:#7a0d14}
+@media (orientation:portrait){#mapas{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));max-width:460px}#mapas img{aspect-ratio:1.5}#mapas span{min-height:0}#previa{background-size:auto 100%}}
+@media (max-height:420px),(orientation:portrait) and (max-height:760px){#menu.vs #dica{display:none}}
+@media (orientation:portrait) and (max-height:700px){#menu.vs canvas{height:20vh!important}}
 #dica{font-size:11px;color:var(--ouro)}
 #menu.vs{gap:6px}
 #menu.vs button{flex:none}
@@ -2214,9 +2222,21 @@ function escolher(){
 function cartaz(lista){const d=document.createElement('div');d.style.cssText='display:flex;gap:24px;align-items:center';
  lista.forEach(([i,dir,pose])=>{const q=document.createElement('div'),c=retrato(i,q,dir,pose);c.style.height='28vh';
   q.insertAdjacentHTML('beforeend',`<h3>${P[i][0]}</h3><p>${P[i][1]}</p>`);d.append(q)});menu.append(d)}
+// foto de cada mapa, tirada do próprio cenário 3D, para o fundo e as miniaturas da tela de VS
+const fotos={};
+function fotoMapa(k){
+ if(fotos[k])return fotos[k];
+ const antes=arena,lutadores=F,c=document.createElement('canvas');c.width=640;c.height=360;
+ arena=k;F=[];treme=0;religar();rd.setSize(640,360,false);cam.aspect=16/9;cam.position.set(0,75,336);cam.lookAt(0,45,0);cam.updateProjectionMatrix();
+ render3d();c.getContext('2d').drawImage(rd.domElement,0,0,640,360);arena=antes;F=lutadores;medir();
+ const url=c.toDataURL('image/jpeg',.86);if(!rd.getContext().isContextLost())fotos[k]=url;return url}
 function versus(){tela('<h1>VS</h1>'+(treino?'<p>Treinamento</p>':modo==1?'<p>Dificuldade: '+NIVEIS[nivel].nome+'</p>':''));cartaz([[sel[0],1],[sel[1],-1]]);
  const linha=document.createElement('div');linha.id='mapas';menu.append(linha);menu.classList.add('vs');
- MAPAS.forEach((m,k)=>{if(k==5&&!castelo&&!TESTE)return;const b=botao(m.nome,()=>{arena=k;[...linha.children].forEach(c=>c.classList.toggle('ativo',c==b))});b.classList.toggle('ativo',k==arena);linha.append(b)});
+ const previa=document.createElement('div');previa.id='previa';menu.prepend(previa);
+ const mostrar=k=>previa.style.backgroundImage=`linear-gradient(#0d061c99,#0d061c22 45%,#0d061ce6),url(${fotoMapa(k)})`;
+ MAPAS.forEach((m,k)=>{if(k==5&&!castelo&&!TESTE)return;const b=botao('',()=>{arena=k;[...linha.children].forEach(c=>c.classList.toggle('ativo',c==b));mostrar(k)});
+  const i=document.createElement('img'),t=document.createElement('span');i.alt='';i.src=fotoMapa(k);t.textContent=m.nome;b.append(i,t);b.classList.toggle('ativo',k==arena);linha.append(b)});
+ mostrar(arena);
  const d=document.createElement('p');d.id='dica';d.textContent='Combos: Leve Leve Leve, Leve Leve Forte ou Leve Forte. No Bar Passos, cuidado com a cerveja; na Sala do Gabriel, com a queda de luz!';menu.append(d);
  botao(treino?'Treinar':'Lutar',lutar)}
 function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;religar();mostrarMoedas();controles()}
