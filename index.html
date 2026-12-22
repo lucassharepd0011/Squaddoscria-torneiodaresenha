@@ -50,6 +50,10 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 .dados b{color:var(--ouro)}
 .dados b.ult{color:#ff6b7d}
 .dados button{flex:none;min-height:40px;padding:6px;border-radius:4px;text-transform:uppercase;background:linear-gradient(#e8323c,#7a0d14)}
+#abas{display:flex;gap:6px;width:100%;flex:none}
+#abas button{flex:1;min-width:0;min-height:32px;padding:3px 2px;font-size:12px;border:2px solid var(--cor);background:#160b26;color:var(--cor);box-shadow:none}
+#abas button.ativo{background:var(--cor);color:#160b26}
+@media (orientation:landscape) and (max-height:440px){#menu.dif{gap:5px}#menu.dif small{display:none!important}#menu.dif button{min-height:38px;padding:5px}#menu.dif h1{font-size:22px}}
 @media (orientation:portrait){#rolo section{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;font-size:clamp(10.5px,min(1.65vh,3.4vw),16px);background:radial-gradient(ellipse 50% 6% at 50% 46%,var(--cor),transparent 100%),radial-gradient(ellipse 75% 32% at 50% 27%,color-mix(in srgb,var(--cor) 45%,transparent),transparent 100%),linear-gradient(#050208,#17070f)}.dados{padding:0 10px 10px}.dados h3{text-align:center}}
 #ctl .barreira{display:none;position:absolute;top:42%;transform:translate(-50%,-50%);pointer-events:auto;width:min(200px,42vw);height:76px;font-size:22px;background:linear-gradient(#2ee58a,#0d8f52);border:3px solid #fff;border-radius:40px;z-index:2}
 #menu.inicio{display:block;overflow:hidden;padding:0}
@@ -455,7 +459,7 @@ function dano(a,d,v,emp){
  golpeSom(v>8,def);
  para=def?3:v>8?9:6;treme=def?2:v>8?8:4;fx.push({x:d.x-a.d*8,y:105-d.y,vx:0,vy:0,t:14,bum:def?'#8fd8ff':'#fff',v:def?'DEFESA':Math.round(v)});
  if(!def){a.seguidos=d.trava>0&&d.acao=='hit'?(a.seguidos||1)+1:1;if(a.seguidos>1&&!a.ult)fx.push({x:a.n?W-40:40,y:52,vx:0,vy:0,t:40,txt:a.seguidos+' HITS!',c:'#fff'})}
- d.apanhou=true;d.hp=Math.max(0,d.hp-(def?v*.2:v));if(!a.ult){a.en=Math.min(100,a.en+v*.55);d.en=Math.min(100,d.en+v*.4)}
+ d.apanhou=true;d.ferido=T;if(treino&&d.n==1){if(T>dicaDano)somaDano=0;somaDano+=def?v*.2:v;dicaDano=T+90}d.hp=Math.max(treino?1:0,d.hp-(def?v*.2:v));if(!a.ult){a.en=Math.min(100,a.en+v*.55);d.en=Math.min(100,d.en+v*.4)}
  if(!def){d.trava=14;d.acao='hit';d.dur=14;d.x+=a.d*(emp||5)}
  for(let k=0;k<8;k++)fx.push({x:d.x,y:135-d.y-30,vx:Math.random()*4-2,vy:Math.random()*-3,t:18,c:def?'#8fd8ff':P[a.i][11]})}
 let para=0,treme=0;
@@ -547,6 +551,12 @@ const NIVEIS={facil:{nome:'Fácil',t:50,parado:.35,bloq:.1,hab:.07,ult:.2,dano:.
  medio:{nome:'Médio',t:32,parado:0,bloq:.45,hab:.2,ult:.5,dano:1,barra:.15,combo:.3},
  dificil:{nome:'Difícil',t:16,parado:0,bloq:.8,hab:.3,ult:.9,dano:1.2,barra:.3,combo:.65}};
 let nivel='medio';
+let treino=false,boneco=0,dicaDano=0,somaDano=0;
+const BONECO=['parado','defendendo','atacando'];
+function praticar(){
+ F.forEach(f=>{if(!f.ult&&!F[1-f.n].ult&&f.hp<100&&T-(f.ferido||0)>150)f.hp=100;f.cd=f.cd.map(c=>Math.min(c,60))});
+ if(!F[0].ult)F[0].en=Math.min(100,F[0].en+1);
+ if(boneco<2){const f=F[1];f.k={};f.reage=0;if(boneco==1)f.k.b=1;f.en=0}}
 function cpu(f){
  const o=F[0],dx=o.x-f.x,a=Math.abs(dx),N=NIVEIS[nivel],qual=()=>''+(Math.random()*3|0);
  if(T%N.t)return;
@@ -561,9 +571,10 @@ function cpu(f){
 function passo(){
  T++;
  if(fim){if(++fim>150)proximo();}
- else if(T%60==0&&--tempo<=0)acabar();
+ else if(!treino&&T%60==0&&--tempo<=0)acabar();
  faltarLuz();
- if(modo==1&&!fim)cpu(F[1]);
+ if(treino)praticar();
+ if(modo==1&&!fim&&(!treino||boneco==2))cpu(F[1]);
  F.forEach(f=>{
   const o=F[1-f.n],k=f.k;
   f.cd=f.cd.map(c=>c&&c-1);['gcd','confuso','velho','devagar','aco','sentado','guarda','meio','instinto','firme','oculto','redemoinho','cortina','nevoa','some','portal','preso','almoco','frouxo','caixa','festa','coracao','charme','tonto','silencio','contra','esquiva','voltas'].forEach(e=>{if(f[e])f[e]--});
@@ -962,7 +973,8 @@ function desenhar(){recarga();
   texto((f.bonus?'♛ ':'')+P[f.i][0]+' '+'●'.repeat(f.v),f.n?W-6:6,31,9,'#fff3d6',f.n?'right':'left')});
  F.forEach(f=>{if(f.hp>0&&f.hp<=30&&!fim)texto(f.en>=100?'ESPECIAL PRONTO!':'CARREGANDO ESPECIAL',f.n?W-6:6,52,7,T&16?'#ff3b4f':'#fff',f.n?'right':'left')});
  F.forEach(f=>{if(f.nv)texto('★'.repeat(f.nv),f.n?W-6:6,42,11,COR_NIVEL[f.nv-1],f.n?'right':'left')});
- texto(tempo,W/2,17,14,'#fff');
+ texto(treino?'∞':tempo,W/2,17,14,'#fff');
+ if(treino){texto('TREINAMENTO · adversário '+BONECO[boneco],W/2,44,7,'#9fe8ff');if(T<dicaDano)texto('Dano: '+Math.round(somaDano),W-6,62,10,'#ffc83d','right')}
  if(aviso)texto(aviso,W/2,62,14,'#ffc83d');
  if(intro){const n=220-intro;g.fillStyle='#0006';g.fillRect(0,40,W,80);
   if(intro>70)texto(1+(n/50|0),W/2,100,58-(n%50)/3,'#ffc83d');else{texto('RESENHA OU MORTE',W/2+(intro>60?Math.random()*4-2:0),88,Math.min(26,W/13),'#ff3b4f')}}
@@ -1106,7 +1118,7 @@ function historia(){
  lutaHist=false;torre=null;F=[];tiros=[];fx=[];
  tela('<h1>Modo História</h1><p>Escolha a dificuldade das lutas da história.</p>');
  [['facil','CPU lenta, defende pouco e bate mais fraco.'],['medio','Luta equilibrada.'],['dificil','CPU rápida, defende muito e bate mais forte.']].forEach(([k,txt])=>{
-  const b=botao(NIVEIS[k].nome,()=>{nivel=k;abertura()});b.style.width='min(320px,100%)';
+  const b=botao(NIVEIS[k].nome,()=>{treino=false;nivel=k;abertura()});b.style.width='min(320px,100%)';
   const d=document.createElement('small');d.textContent=txt;d.style.cssText='display:block;font:13px system-ui,sans-serif';b.append(d)});
  botao('Voltar',inicio)}
 function abertura(){
@@ -1692,18 +1704,21 @@ function pausar(){
   <p><b>Leve, Leve, Leve</b> Sequência de três golpes</p><p><b>Leve, Leve, Forte</b> Lançador: joga para cima</p><p><b>Leve, Forte</b> Pancada pesada</p></section>
   <section><h3>${p[0]}</h3>${barraXP(i)}${p[12].map((h,k)=>`<p><b>${h.split(':')[0]}</b> ${c[4][k]}</p>`).join('')}<p><b>Ultimate: ${p[13]}</b> ${c[5]}</p></section></div><div class="botoes"></div>`;
  const botoes=d.querySelector('.botoes'),novoBotao=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{clique();fn(b)};botoes.append(b)};
- novoBotao('Continuar',continuar);novoBotao(mudo?'Som desligado':'Som ligado',b=>{alternarSom();b.textContent=mudo?'Som desligado':'Som ligado'});novoBotao('Sair da luta',inicio);
+ novoBotao('Continuar',continuar);novoBotao(mudo?'Som desligado':'Som ligado',b=>{alternarSom();b.textContent=mudo?'Som desligado':'Som ligado'});if(treino){novoBotao('Adversário '+BONECO[boneco],b=>{boneco=(boneco+1)%3;F[1].k={};b.textContent='Adversário '+BONECO[boneco]});novoBotao('Trocar lutadores',()=>{sel=[];escolher()})}
+ novoBotao(treino?'Sair do treino':'Sair da luta',inicio);
  document.body.append(d);ajustarPausa()}
 function ajustarPausa(){const d=$('#pausa');if(!d)return;const c=d.querySelector('.colunas');d.style.fontSize='';let n=15;while(n>8&&c.scrollHeight>c.clientHeight+1)d.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarPausa);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausar()});
-function tela(html){continuar();estado='menu';menu.classList.remove('sel','inicio','vitoria','vs','epilogo','abertura');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
+function tela(html){continuar();estado='menu';menu.classList.remove('sel','inicio','vitoria','vs','epilogo','abertura','dif');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
 function botao(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;menu.append(b);return b}
 function retrato(i,pai,dir,pose){const c=document.createElement('canvas');c.width=132;c.height=198;const m=modelo(i);posar(m,pose||'idle',dir||1,10);if(pose=='ko')m.position.x=(dir||1)*18;estudio.add(m);rr.render(estudio,cr);c.getContext('2d').drawImage(rr.domElement,0,0);estudio.remove(m);pai.append(c);return c}
-function dificuldade(paraTorre){tela('<h1>Dificuldade</h1>'+(paraTorre===true?'<p>Zere a Torre no Difícil para ganhar o bônus</p>':''));
+function dificuldade(paraTorre){tela('<h1>'+(paraTorre===true?'Dificuldade':'Contra a CPU')+'</h1>'+(paraTorre===true?'<p>Zere a Torre no Difícil para ganhar o bônus</p>':''));menu.classList.add('dif');
  [['facil','CPU lenta, defende pouco e bate mais fraco.'],['medio','Luta equilibrada.'],['dificil','CPU rápida, defende muito e bate mais forte.']].forEach(([k,txt])=>{
   const b=botao(NIVEIS[k].nome,()=>{nivel=k;modo=1;sel=[];torre=paraTorre===true?{}:null;escolher()});b.style.width='min(320px,100%)';
   const d=document.createElement('small');d.textContent=txt;d.style.cssText='display:block;font:13px system-ui,sans-serif';b.append(d)});
+ if(paraTorre!==true){const t=botao('🥋 Treinamento',()=>{treino=true;boneco=0;nivel='medio';modo=1;sel=[];torre=null;escolher()});t.style.width='min(320px,100%)';
+  const d=document.createElement('small');d.textContent='Sem tempo e sem derrota, para praticar golpes e combos.';d.style.cssText='display:block;font:13px system-ui,sans-serif';t.append(d)}
  botao('Voltar',inicio)}
 const retratos={};
 function lutador(i,dir=1,pose='idle'){const k=i+'|'+dir+'|'+pose;let o=retratos[k];
@@ -1735,7 +1750,7 @@ function masmorra(c){
  const v=x.createRadialGradient(w/2,h*.55,Math.min(w,h)*.3,w/2,h*.55,Math.max(w,h)*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#000d');r(0,0,w,h,v)}
 let dupla=[];
 function inicio(){
- torre=null;lutaHist=false;lutaKet=false;
+ treino=false;torre=null;lutaHist=false;lutaKet=false;
  // sorteia dois lutadores diferentes dos da última vez
  const livres=P.map((_,i)=>i).filter(i=>!dupla.includes(i)&&!trancado(i)),sortear=()=>livres.splice(Math.random()*livres.length|0,1)[0];
  dupla=[sortear(),sortear()];
@@ -1771,15 +1786,18 @@ function ajustar(){const r=$('#rolo');if(!r)return;const alt=r.clientHeight;r.qu
  while(n>8&&(d.scrollHeight>d.clientHeight+1||p.scrollHeight>p.clientHeight+1))p.style.fontSize=(n-=.5)+'px';
  // última saída em telas muito baixas: tira a frase e o estilo para o botão caber
  if(d.scrollHeight>d.clientHeight+1){p.classList.add('apertado');while(n>7&&d.scrollHeight>d.clientHeight+1)p.style.fontSize=(n-=.5)+'px'}})}
-let escolhido=0;
+let escolhido=0,aba=0;
+const CATEGORIAS=[['Heróis','#3fe070',['HERÓI']],['Vilões','#ff3b4f',['VILÃ']],['Anti-heróis','#b9b9c6',['ANTI-HERÓI']],['Neutros','#4fa8ff',['NEUTRO','NEUTRA']]];
+const daAba=k=>P.map((_,i)=>i).filter(i=>CATEGORIAS[k][2].includes(lado(i)[0]));
 function realinhar(){const r=$('#rolo');if(!r)return;const i=escolhido;ajustar();r.scrollTop=i*r.clientHeight}
 addEventListener('resize',()=>{realinhar();setTimeout(realinhar,300)});
 function escolher(){
  const rival=sel.length>0,titulo=torre?'Seu lutador da Torre':rival?(modo==1?'Escolha o adversário':'Jogador 2, escolha'):'Jogador 1, escolha';
- tela(`<div id="barra"><button id="voltar">Voltar</button><h2>${titulo}</h2><span id="conta"></span></div><div id="rolo"></div>`);
+ tela(`<div id="barra"><button id="voltar">Voltar</button><h2>${titulo}</h2><span id="conta"></span></div><div id="abas"></div><div id="rolo"></div>`);
  menu.classList.add('sel');
- const rolo=$('#rolo');
- P.forEach((p,i)=>{const c=FICHA[i],pg=document.createElement('section');
+ const rolo=$('#rolo'),lista=daAba(aba);
+ CATEGORIAS.forEach(([nome,cor],k)=>{const b=document.createElement('button');b.textContent=nome+' '+daAba(k).length;b.style.setProperty('--cor',cor);b.classList.toggle('ativo',k==aba);b.onclick=()=>{clique();aba=k;escolher()};$('#abas').append(b)});
+ lista.forEach(i=>{const p=P[i],c=FICHA[i],pg=document.createElement('section');
   pg.style.setProperty('--cor',['#ff3b3b','#2ee58a','#a970ff','#ff8a3d','#2ee58a','#ff3b3b','#a970ff','#2ee58a','#3fd8ff','#9a8ab8','#4fa8ff','#e8a04a','#c040e8','#ff2f6d','#8a96d0','#ff9a3c'][i]);
   pg.innerHTML=`<div class="quem"></div><div class="dados"><h3>${p[0]}</h3><p class="apelido">${p[1]}</p>${barraXP(i)}<p class="frase">“${c[3]}”</p>
    <p><b>Força:</b> ${c[0]}<br><b>Estilo:</b> ${c[1]}</p>
@@ -1796,19 +1814,19 @@ function escolher(){
      if(!TESTE)moedas-=preco;libertar(i);mostrarMoedas();som([523,659,784],.6);const onde=rolo.scrollTop;escolher();$('#rolo').scrollTop=onde}}
   pg.lastChild.append(ok);rolo.append(pg)});
  ajustar();document.fonts&&document.fonts.ready.then(ajustar);
- const atual=()=>Math.max(0,Math.min(P.length-1,Math.round(rolo.scrollTop/(rolo.clientHeight||1))));
- const contar=()=>{const i=atual(),el=$('#conta');if(el)el.textContent=(i+1)+' de '+P.length+(i<P.length-1?' ▲ arraste para cima':' ▼ arraste para voltar')};
- rolo.onscroll=()=>{const h=rolo.clientHeight;if(h&&Math.abs(rolo.firstChild.offsetHeight-h)<2)escolhido=atual();contar()};rolo.scrollTop=(rival?(sel[0]+1)%P.length:0)*rolo.clientHeight;escolhido=atual();contar();
+ const atual=()=>Math.max(0,Math.min(lista.length-1,Math.round(rolo.scrollTop/(rolo.clientHeight||1))));
+ const contar=()=>{const i=atual(),el=$('#conta');if(el)el.textContent=(i+1)+' de '+lista.length+(lista.length<2?'':i<lista.length-1?' ▲ arraste para cima':' ▼ arraste para voltar')};
+ rolo.onscroll=()=>{const h=rolo.clientHeight;if(h&&Math.abs(rolo.firstChild.offsetHeight-h)<2)escolhido=atual();contar()};rolo.scrollTop=(rival?(lista.indexOf(sel[0])+1)%lista.length:0)*rolo.clientHeight;escolhido=atual();contar();
  $('#voltar').onclick=()=>{if(sel.length){sel.pop();escolher()}else inicio()}}
 function cartaz(lista){const d=document.createElement('div');d.style.cssText='display:flex;gap:24px;align-items:center';
  lista.forEach(([i,dir,pose])=>{const q=document.createElement('div'),c=retrato(i,q,dir,pose);c.style.height='28vh';
   q.insertAdjacentHTML('beforeend',`<h3>${P[i][0]}</h3><p>${P[i][1]}</p>`);d.append(q)});menu.append(d)}
-function versus(){tela('<h1>VS</h1>'+(modo==1?'<p>Dificuldade: '+NIVEIS[nivel].nome+'</p>':''));cartaz([[sel[0],1],[sel[1],-1]]);
+function versus(){tela('<h1>VS</h1>'+(treino?'<p>Treinamento</p>':modo==1?'<p>Dificuldade: '+NIVEIS[nivel].nome+'</p>':''));cartaz([[sel[0],1],[sel[1],-1]]);
  const linha=document.createElement('div');linha.id='mapas';menu.append(linha);menu.classList.add('vs');
  MAPAS.forEach((m,k)=>{const b=botao(m.nome,()=>{arena=k;[...linha.children].forEach((c,j)=>c.classList.toggle('ativo',j==k))});b.classList.toggle('ativo',k==arena);linha.append(b)});
  const d=document.createElement('p');d.id='dica';d.textContent='Combos: Leve Leve Leve, Leve Leve Forte ou Leve Forte. No Bar Passos, cuidado com a cerveja; na Sala do Gabriel, com a queda de luz!';menu.append(d);
- botao('Lutar',lutar)}
-function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=220;religar();mostrarMoedas();controles()}
+ botao(treino?'Treinar':'Lutar',lutar)}
+function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;religar();mostrarMoedas();controles()}
 function iniciarTorre(eu){
  ganho='';
  const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)&&!trancado(i)).sort(()=>Math.random()-.5);fila.push(...CHEFES.filter(i=>i!=eu));torre={eu,fila,andar:0};telaTorre()}
