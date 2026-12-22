@@ -151,6 +151,12 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #hq.deitado #hq-som{right:6%;bottom:auto;top:52px}
 #hq.deitado #hq-toque{bottom:max(2px,env(safe-area-inset-bottom));text-shadow:1px 1px 2px #000}
 #menu.epilogo .premio{color:var(--ouro);font-size:clamp(13px,4.4vmin,20px);max-width:34ch}
+#hq-vs{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(115deg,#0d5b34ee 49.6%,#ffc83d 50%,#3a1a66ee 50.4%);text-align:center}
+#hq-vs b{font-weight:400;font-size:clamp(20px,7vmin,40px);text-shadow:3px 3px 0 #000}
+#hq-vs small{display:block;font-size:.45em;color:var(--ouro)}
+#hq-vs em{font-size:clamp(24px,8vmin,46px);color:#ff4f8b;text-shadow:3px 3px 0 #000}
+#hq.deitado #hq-vs{justify-content:flex-start;padding-top:44px}
+#hq.deitado #hq-vs b{font-size:clamp(16px,6.5vh,34px)}#hq.deitado #hq-vs em{font-size:clamp(16px,6vh,32px)}
 #menu.epilogo{background:radial-gradient(circle at 50% 35%,#2f6f8f,#0b0620 70%)}
 #menu.epilogo .lema{font-style:italic;font-size:clamp(14px,4.6vmin,20px);max-width:34ch}
 </style></head><body>
@@ -830,6 +836,8 @@ function render3d(){
   fantasma(f.m,!!f.oculto&&!f.ult);
   if(!!f.velho!=!!f.m.velho){f.m.velho=!!f.velho;const c=mat(P[f.i][4]),cz=mat('#d9d9d9');f.m.traverse(n=>{if(n.material==(f.velho?c:cz)){n.material=f.velho?cz:c}})}
   if(f.velho&&p!='ko')f.m.userData.t.rotation.z=-.45});
+ if(ruinas){ruinas.visible=lutaHist&&!troca;casa.visible=bruma.visible=pedras.visible=false;
+  if(lutaHist&&!troca){cenarios.forEach(c=>c.visible=false);mundo.background=new V.Color('#3a2c3c');chao.material=mat('#5a4a40')}}
  bichos();rd.render(mundo,cam)}
 function texto(s,x,y,n,k,al){g.font='bold '+n+'px "Russo One",monospace';g.textAlign=al||'center';g.fillStyle='#000';g.fillText(s,x+1,y+1);g.fillStyle=k;g.fillText(s,x,y);g.textAlign='left'}
 function recarga(){ctl.querySelectorAll('.barreira').forEach(b=>{const f=F[b.dataset.p],on=f.janela>0&&!fim;b.style.display=on?'block':'none';if(on)b.style.boxShadow=`0 0 0 ${f.janela/2}px #7fffb066`});ctl.querySelectorAll('.acoes button').forEach(b=>{const f=F[b.dataset.p],k=b.dataset.k;if(!'012U'.includes(k))return;
@@ -877,7 +885,7 @@ function desenhar(){recarga();
  if(!F[0].ult&&!F[1].ult&&!fim)aviso=''}
 let ant=0,ac=0;
 // ===== MODO HISTÓRIA: prólogo em formato de HQ, com os personagens em 3D =====
-const NOMES_HQ={L:0,G:1,D:2,S:3,I:4,A:5,W:6,J:7,C:10};
+const NOMES_HQ={L:0,G:1,D:2,S:3,I:4,A:5,W:6,J:7,C:10,Y:9,V:11};
 const CAPITULOS=['CENA 1 · UMA NOITE DE RESENHA','CENA 2 · A CHEGADA DO MAGO','CENA 3 · O PEDIDO DE SOCORRO','CENA 4 · A VIAGEM PARA A TERRA 2020767','CENA 5 · BEM-VINDOS À TERRA 2020767'];
 // [quem, fala, expressão] · n = legenda do narrador · go = o que muda na cena · som = onomatopeia
 const ROTEIRO=[
@@ -968,6 +976,7 @@ const basico=(c,op)=>new V.MeshBasicMaterial({color:c,transparent:op<1,opacity:o
 function solto(pai,geom,c,op,sx,sy,sz,x,y,z){const m=new V.Mesh(geom,basico(c,op));m.scale.set(sx,sy,sz);m.position.set(x,y,z);pai.add(m);return m}
 function montarHQ(){
  if(atores)return;
+ montarRuinas();
  atores=no(mundo,0,0,0);efeitos=no(mundo,0,0,0);terra=no(mundo,0,0,0);
  // portal, projeção e onda
  const portal=no(efeitos,0,52,-96),aneis=[['#5a1fb8',50],['#a970ff',42],['#e4ccff',33]].map(([c,r])=>{const m=new V.Mesh(new V.TorusGeometry(r,3.5,8,40),basico(c,1));portal.add(m);return m});
@@ -989,7 +998,7 @@ function ator(i){
  // o cajado do Carmon e a boca por cima da barba
  if(P[i][6]&&boca)boca.position.x=10.6;
  return HQ.a[i]={i,m,sob,boca,x:0,z:0,ax:0,az:0,modo:'',cara:'n',some:true}}
-function marcar(cena,já){const marcas=MARCAS[cena];for(const i in marcas){const[x,z,modo]=marcas[i],a=ator(+i);a.ax=x;a.az=z;a.modo=modo||'';if(já){a.x=x;a.z=z}a.some=false}}
+function marcar(cena,já){const marcas=MARCAS[cena];for(const i in HQ.a)HQ.a[i].vira=null;for(const i in marcas){const[x,z,modo]=marcas[i],a=ator(+i);a.ax=x;a.az=z;a.modo=modo||'';if(já){a.x=x;a.z=z}a.some=false}}
 const GATILHOS={
  c1(){HQ.cap=0;HQ.mapa='sala';for(const i in HQ.a)HQ.a[i].some=true;marcar('c1',true);HQ.corte=true},
  risos(){for(const i in HQ.a)HQ.a[i].cara='r'},
@@ -1008,21 +1017,22 @@ const GATILHOS={
  serio(){ator(10).cara='t'},
  afasta(){HQ.longe=1;som([262,330,392,523],2.4)}};
 function historia(){
- montarHQ();torre=null;F=[];tiros=[];fx=[];
+ montarHQ();lutaHist=false;torre=null;F=[];tiros=[];fx=[];
  tela('<h1>Modo História</h1><p>Siga a jornada do Squad dos Cria.</p>');
- botao('▶ Prólogo · Terra 2020767',prologo);const b=botao('🔒 Capítulo 1 · em breve',null);b.disabled=true;botao('Voltar',inicio)}
-function prologo(){
- montarHQ();ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
+ botao('▶ Prólogo · Terra 2020767',prologo);const falta=trancado(10),b=botao(falta?'🔒 Capítulo 1 · conclua o Prólogo':'▶ Capítulo 1 · Terras Desconhecidas',capitulo1);b.disabled=falta;botao('Voltar',inicio)}
+function prologo(){abrirHQ(ROTEIRO,CAPITULOS,()=>fimPrologo(true),()=>fimPrologo(false))}
+function abrirHQ(rot,caps,fimCap,pular){
+ montarHQ();lutaHist=false;ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
  vivos.forEach(f=>mundo.remove(f.m));vivos=[];atores.children.slice().forEach(m=>atores.remove(m));
- HQ={k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
+ HQ={rot,caps,fimCap,pedras:0,nevoa:0,breu:0,k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
  const d=document.createElement('div');d.id='hq';
- d.innerHTML=`<div id="hq-quadro"><div id="hq-cap"></div><div id="hq-som"></div><div id="hq-branco"></div></div><div id="hq-baixo"><div id="hq-balao"><b></b><p></p><i></i></div></div>
+ d.innerHTML=`<div id="hq-quadro"><div id="hq-cap"></div><div id="hq-som"></div><div id="hq-branco"></div><div id="hq-vs"><b>GABRIEL<small>O DON JUAN</small></b><em>VS.</em><b>YAN<small>O SENHOR DA NEBLINA</small></b></div></div><div id="hq-baixo"><div id="hq-balao"><b></b><p></p><i></i></div></div>
   <div id="hq-botoes"><button id="hq-sair">Sair</button><button id="hq-pular">Pular ⏭</button></div><div id="hq-toque">toque para continuar ▶</div>`;
  document.body.append(d);
  d.onclick=avancarHQ;
  $('#hq-sair').onclick=e=>{e.stopPropagation();clique();fecharHQ();inicio()};
- $('#hq-pular').onclick=e=>{e.stopPropagation();clique();fimPrologo(false)};
- medirHQ();avancarHQ()}
+ $('#hq-pular').onclick=e=>{e.stopPropagation();clique();HQ.pular()};
+ HQ.pular=pular;medirHQ();avancarHQ()}
 function medirHQ(){
  if(!HQ||estado!='historia')return;
  const w=innerWidth,h=innerHeight,m=8,topo=46,baixo=Math.max(128,Math.min(230,h*.3));
@@ -1041,7 +1051,8 @@ function avancarHQ(){
  if(!HQ)return;
  if(HQ.n<HQ.texto.length){HQ.n=HQ.texto.length;escreverHQ();return}
  if(HQ.branco&&HQ.t<50)return;
- const s=ROTEIRO[++HQ.k];if(!s)return fimPrologo(true);
+ const s=HQ.rot[++HQ.k];if(!s)return HQ.fimCap();
+ $('#hq-vs').style.display='none';
  const fala=Array.isArray(s);HQ.t=0;HQ.n=0;HQ.quem=null;
  if(!fala&&s.go&&GATILHOS[s.go])GATILHOS[s.go]();
  const balao=$('#hq-balao'),nome=balao.querySelector('b'),somE=$('#hq-som');
@@ -1054,7 +1065,7 @@ function avancarHQ(){
  else{HQ.texto=s.n;if(s.foco)HQ.quem=NOMES_HQ[s.foco];balao.className='legenda';nome.textContent=''}
  balao.style.display=HQ.texto?'':'none';
  somE.textContent=(!fala&&s.som)||'';somE.classList.remove('pula');void somE.offsetWidth;if(somE.textContent)somE.classList.add('pula');
- $('#hq-cap').textContent=CAPITULOS[HQ.cap];
+ $('#hq-cap').textContent=HQ.caps[HQ.cap];
  if(fala)som([HQ.quem==10?180:320+(HQ.quem|0)*25],.07);
  escreverHQ()}
 function escreverHQ(){const p=document.querySelector('#hq-balao p');if(p)p.innerHTML='';if(!p)return;p.textContent=HQ.texto.slice(0,HQ.n);
@@ -1068,28 +1079,29 @@ function passoHistoria(){
  for(const i in HQ.a){const a=HQ.a[i],dx=a.ax-a.x,dz=a.az-a.z,d=Math.hypot(dx,dz),v=1.6;a.anda=d>2;if(d<=v){a.x=a.ax;a.z=a.az}else{a.x+=dx/d*v;a.z+=dz/d*v}}}
 function desenharHistoria(){
  if(!HQ||!HQ.q)return;
- const s=ROTEIRO[HQ.k]||{},sala=HQ.mapa=='sala',e=efeitos.userData,falando=HQ.n<HQ.texto.length&&Array.isArray(s);
+ const s=HQ.rot[HQ.k]||{},sala=HQ.mapa=='sala',e=efeitos.userData,falando=HQ.n<HQ.texto.length&&Array.isArray(s);
  g.clearRect(0,0,W,180);
- cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2);terra.visible=!sala;atores.visible=efeitos.visible=true;
+ cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2);atores.visible=efeitos.visible=true;
+ terra.visible=HQ.mapa=='terra';cenarioHist();
  for(const t in zoo)zoo[t].forEach(a=>a.visible=false);
  if(sala){if(!plateia){const antes=arena;arena=2;animarSala();arena=antes}plateia.forEach(p=>p.m.visible=false);
   pitoco.rabo.rotation.x=Math.sin(T*.3)*.6;tv.material=HQ.tvOff?tvApagada:tvLigada;led.visible=!HQ.tvOff;if(!HQ.tvOff)desenharTV();
   ratosSala.forEach((r,k)=>r.position.x=r.userData.base+Math.sin(T*.03+k*2)*7)}
  const pisca=HQ.luz=='pisca'?(T%22<9?.25:1):HQ.luz=='roxa'?.7:1;
- mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):'#173a52');luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
- chao.material=mat(sala?MAPAS[2].chao:'#3b2a5e');chao.scale.z=420;
+ mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):HQ.mapa=='terra'?'#173a52':'#3a2c3c');luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
+ chao.material=mat(sala?MAPAS[2].chao:HQ.mapa=='terra'?'#3b2a5e':'#5a4a40');chao.scale.z=420;
  // atores
  for(const i in HQ.a){const a=HQ.a[i],m=a.m,quem=HQ.quem==i||HQ.quem=='T'&&i!=10;
   m.visible=!a.some;if(a.some)continue;
   let pose=a.anda?'walk':a.modo=='ko'?'ko':a.modo?'sit':'frente';
   // quem fala em Terra 2020767 se levanta
   if(a.modo=='ko'&&(quem&&i!=3||a.de_pe)){a.de_pe=true;pose='frente'}
-  if(HQ.mapa=='terra'&&HQ.k>ROTEIRO.findIndex(r=>r.go=='surge'))pose=a.anda?'walk':'frente';
+  if(HQ.mapa=='terra'&&HQ.k>HQ.rot.findIndex(r=>r.go=='surge'))pose=a.anda?'walk':'frente';
   if(i==10&&(HQ.erguer||quem&&HQ.cap>1&&falando))pose='cast';
   if(quem&&HQ.quem=='T')pose='cast';
   posar(m,pose,1,T);
   let y=a.modo=='sofa'&&!a.anda?20-9*m.scale.y:0;
-  if(pose!='ko'){m.rotation.y=-Math.PI/2+Math.max(-.45,Math.min(.45,-a.x/260));
+  if(pose!='ko'){m.rotation.y=a.vira!=null?a.vira:-Math.PI/2+Math.max(-.45,Math.min(.45,-a.x/260));
    if(HQ.olhar!=null&&+i!=HQ.olhar&&i!=10){const o=HQ.a[HQ.olhar];m.rotation.y=Math.atan2(-(o.z-a.z),o.x-a.x)}
    if(a.anda)m.rotation.y=Math.atan2(-(a.az-a.z),a.ax-a.x)}
   if(a.modo=='sofa'&&!a.anda)m.userData.bracos.forEach((b,n)=>b.rotation.z=1+n*.2);
@@ -1107,8 +1119,8 @@ function desenharHistoria(){
  e.faiscas.forEach((m,k)=>{const a=k*2.4+T*.05,r=8+(k*13+T)%55;m.position.set(Math.cos(a)*r,Math.sin(a)*r,4)});
  e.holo.visible=!!HQ.holo&&sala;e.giro.rotation.y=T*.02;e.holo.position.y=108+Math.sin(T*.05)*3;
  e.onda.visible=!!HQ.onda&&sala;if(HQ.onda)e.onda.scale.setScalar(Math.min(520,HQ.onda*7));
- if(!sala)e.ilhas.forEach((i,k)=>i.position.y=i.userData.y+Math.sin(T*.02+k*2)*6);
- const br=$('#hq-branco');if(br){br.style.transitionDuration=HQ.branco?'.7s':'1.2s';br.style.opacity=HQ.branco}
+ if(HQ.mapa=='terra')e.ilhas.forEach((i,k)=>i.position.y=i.userData.y+Math.sin(T*.02+k*2)*6);
+ const br=$('#hq-branco');if(br){br.style.transitionDuration=HQ.branco?'.7s':'1.2s';br.style.opacity=HQ.branco||HQ.breu;br.style.background=HQ.breu?'#000':'#fff'}
  // câmera: fecha em quem fala e abre nas cenas
  const asp=HQ.q.w/HQ.q.h,a=typeof HQ.quem=='number'?HQ.a[HQ.quem]:null;let v;
  if(a&&!a.some){const H=P[a.i][2],sent=a.modo=='sofa'?-2:a.modo=='chao'?-13:a.modo=='ko'&&!a.de_pe?-30:0,perto=Array.isArray(s)?(HQ.quem==10&&HQ.holo?340:205):230;
@@ -1129,13 +1141,141 @@ function desenharHistoria(){
  const rabo=document.querySelector('#hq-balao i');if(rabo){let fx_=.5;if(a&&!a.some)fx_=.5+(a.x-c.x)/(2*(c.z+c.d-a.z)*.268*asp);rabo.style.left=Math.max(8,Math.min(92,fx_*100))+'%'}}
 function fecharHQ(){
  const d=$('#hq');if(d)d.remove();HQ=null;tela3.style.cssText='';chao.scale.z=240;
- if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false}
+ if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false;cenarioHist()}
  medir()}
 // concluiu = assistiu até o fim; quem pula não desbloqueia o Carmon
 function fimPrologo(concluiu){
  fecharHQ();const novo_=concluiu&&libertar(10);
  tela('<h1>TERRA 2020767</h1><p class="lema">“O destino de um universo está nas mãos do Squad dos Cria.”</p><h2>FIM DO PRÓLOGO — CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 MAGO CARMON DESBLOQUEADO!</p>':!concluiu&&trancado(10)?'<p class="premio">Assista até o fim, sem pular, para desbloquear o Carmon.</p>':''));menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Ver de novo',prologo);botao('Menu principal',inicio)}
+// ===== CAPÍTULO 1: Terras desconhecidas =====
+const CAPS1=['CENA 1 · UM MUNDO DIFERENTE','CENA 2 · A CASA DESTRUÍDA','CENA 3 · O SENHOR DA NEBLINA','CENA 4 · PRIMEIRO COMBATE'];
+const ROTEIRO1=[
+{go:'r1',n:'Terra 2020767. Os oito protagonistas e Carmon observam o horizonte: construções danificadas, vegetação irregular e uma atmosfera sombria.'},
+['G','Rapaz... que lugar feio!','s'],
+['S','Pior que tá mesmo. Não tem nem um lugar decente pra sentar.','d'],
+['L','Carmon, tu tem certeza de que trouxe a gente pro lugar certo?','b'],
+['D','Parece que esse mundo passou por uma guerra.','t'],
+['A','Olha o estado dessas construções...','t'],
+['J','Não parece que tem muita gente vivendo por aqui.','t'],
+{n:'Carmon observa o cenário, surpreso.',foco:'C'},
+['C','Meu mundo não era assim...','t'],
+['I','Como assim, pai?','s'],
+['C','Tudo começou quando um ser misterioso apareceu de repente. Ele dizia ser amigo de todos, conquistou a confiança das pessoas e prometeu trazer prosperidade para este mundo.','t'],
+['W','E depois?','n'],
+['C','No final, revelou sua verdadeira identidade. Era um ditador conquistador do mal. Desde então, meu mundo nunca mais foi o mesmo.','b'],
+{n:'Os protagonistas ficam em silêncio, tentando entender a situação.'},
+{go:'tremor',n:'De repente, o chão começa a tremer. Pequenas pedras caem das construções.',som:'BRRRRRRRRMMMM!'},
+['G','OPA! Que foi isso?!','s'],
+['D','Eu sabia que esse lugar não era normal!','s'],
+{n:'Carmon segura o cajado e observa o horizonte.',foco:'C'},
+['C','Eu sinto uma presença maligna...','b'],
+['C','Tá doidão...','t'],
+['L','Então vamos descobrir quem tá causando isso!','b'],
+{go:'corte',n:'TRANSIÇÃO DE CENA.'},
+{go:'r2',n:'Uma pequena vila. Uma das casas está parcialmente destruída. No meio dos destroços há uma mulher assustada: Silvia Guedes.'},
+['J','Ei! Tem alguém ali!','s'],
+['A','Vamos ajudar ela!','b'],
+['G','Senhora, a senhora está bem?','t'],
+{go:'salva',n:'Os protagonistas ajudam Silvia a sair dos destroços. Ao olhar para Gabriel, ela fica completamente surpresa.',foco:'V'},
+['V','G-Gabriel?!','s'],
+['G','Oi? Como assim? A senhora me conhece?','s'],
+['V','Não... não pode ser...','s'],
+{go:'entreolham',n:'Os outros protagonistas se entreolham.'},
+['L','Pera aí. Vocês dois se conhecem?','s'],
+['G','Eu nunca vi essa mulher na minha vida!','s'],
+{n:'Silvia percebe que falou demais e tenta disfarçar.',foco:'V'},
+['V','Ah... me desculpem. É que você me lembra uma pessoa muito querida.','t'],
+['G','Entendi... Mas a senhora está bem? O que aconteceu aqui?','t'],
+['V','Minha vila está em perigo. Alguém está destruindo tudo por aqui...','t'],
+['I','Quem está fazendo isso?','b'],
+{go:'r3',n:'Antes que Silvia responda, uma névoa toma conta da rua. Uma figura caminha tranquilamente em direção ao grupo: Yan, o Senhor da Neblina.',som:'FSSSHHH!'},
+['Y','Pelo visto, chegaram bem na hora...','n'],
+['L','Quem é você?','b'],
+{go:'passos',n:'Yan dá alguns passos à frente.',foco:'Y'},
+['Y','Meu nome é Yan. Fui contratado pela Rainha dos Mares para destruir esta vila.','n'],
+{go:'susto',n:'Todos ficam surpresos.'},
+['J','Como assim destruir a vila? Tem pessoas morando aqui!','b'],
+['A','Você está trabalhando para quem?','b'],
+['Y','Para quem paga. Não tenho nada contra vocês, então recomendo que não se metam no meu caminho.','n'],
+{n:'Gabriel fica indignado ao ouvir aquele nome.',foco:'G'},
+['G','YAN?!','s'],
+['Y','A gente se conhece?','s'],
+['G','Como assim se a gente se conhece?! É sério que você tá fazendo isso?!','b'],
+['Y','Não sei quem você pensa que eu sou, mas acho que está me confundindo com alguém.','n'],
+['G','Você é meu irmão, cara!','b'],
+{go:'susto',n:'Os outros protagonistas ficam surpresos.'},
+['D','Irmão?!','s'],
+['S','Pera aí... desde quando?','d'],
+['L','Gabriel, explica isso direito!','b'],
+['G','No meu universo, o Yan é meu irmão! Ele nunca faria uma coisa dessas!','t'],
+{n:'Yan fica em silêncio por alguns segundos.',foco:'Y'},
+['Y','Então acho que você veio de um universo onde não me conhece de verdade.','n'],
+{n:'Gabriel fecha os punhos, indignado.',foco:'G'},
+['G','Eu não vou deixar você destruir essa vila!','b'],
+{go:'nevoa',n:'Yan começa a liberar a névoa ao redor do corpo.',foco:'Y',som:'FWOOSH!'},
+['Y','Então vai ter que me impedir.','b'],
+['C','Vish... isso vai dar problema.','t'],
+{go:'r4',n:'A névoa começa a cobrir a arena improvisada.'},
+{go:'vs',n:'PRIMEIRA LUTA DO MODO HISTÓRIA!',som:'VS!'},
+['G','Eu não sei o que aconteceu com você neste universo... mas vou fazer você parar!','b'],
+{n:'Yan inclina a cabeça e prepara a névoa.',foco:'Y'},
+['Y','Quero ver se você é tão bom quanto fala.','n'],
+{n:'ROUND 1 — FIGHT!',som:'FIGHT!'},
+];
+Object.assign(MARCAS,{
+ r1:{0:[40,-24],1:[-40,-24],2:[108,-34],3:[-108,-34],5:[-148,-70],4:[73,-72],6:[154,-68],7:[-72,-72],10:[0,-62]},
+ r2:{11:[0,-66,'chao'],1:[-36,-34],0:[72,-28],7:[-86,-30],5:[108,-48],2:[-132,-58],4:[30,-80],3:[-162,-32],6:[150,-70],10:[-62,-86]},
+ r3:{11:[-58,-84],1:[4,-24],0:[-40,-20],7:[-72,-28],5:[-134,-36],2:[-166,-56],3:[-103,-72],4:[-26,-70],6:[-142,-84],10:[34,-84],9:[118,-34]},
+ r4:{1:[-44,-18],9:[44,-18],11:[-86,-92],10:[86,-92],0:[-126,-86],2:[-164,-92],3:[-148,-60],4:[126,-86],5:[164,-92],6:[148,-60],7:[-112,-64]}});
+Object.assign(GATILHOS,{
+ r1(){HQ.cap=0;HQ.mapa='ruinas';marcar('r1',true);HQ.corte=true},
+ tremor(){HQ.treme=200;HQ.pedras=240;som([45,60,38],1.6)},
+ corte(){HQ.breu=1},
+ r2(){HQ.cap=1;HQ.mapa='vila';HQ.breu=0;HQ.pedras=0;for(const i in HQ.a)HQ.a[i].some=true;marcar('r2',true);HQ.corte=true},
+ salva(){const a=ator(11);a.modo='';a.az=-44;som([392,523,659],.6)},
+ entreolham(){for(let i=0;i<8;i++)ator(i).cara='s'},
+ r3(){HQ.cap=2;marcar('r3');const y=ator(9);y.x=190;y.z=-60;HQ.nevoa=1;som([140,110,90],1.4)},
+ passos(){ator(9).ax=74;ator(9).az=-24},
+ nevoa(){HQ.nevoa=2;som([160,120],.8)},
+ r4(){HQ.cap=3;marcar('r4',true);ator(1).vira=-.5;ator(9).vira=Math.PI+.5;HQ.nevoa=2;HQ.corte=true},
+ vs(){$('#hq-vs').style.display='flex';som([262,392,523],.9)}});
+function capitulo1(){abrirHQ(ROTEIRO1,CAPS1,lutaHistoria,lutaHistoria)}
+let lutaHist=false;
+function lutaHistoria(){fecharHQ();montarHQ();torre=null;modo=1;nivel='medio';sel=[1,9];arena=0;lutaHist=true;lutar()}
+function fimLutaHist(w){
+ const perdeu=w.n==1;lutaHist=false;
+ cena(w.i,'festa',perdeu?`<h1>Você perdeu</h1><p>Yan ainda ameaça a vila.</p>${ganho}`:`<h1>Vitória!</h1><p>Gabriel venceu a primeira luta do modo história.</p><h2>CAPÍTULO 1 — CONTINUA...</h2>${ganho}`,
+  [[perdeu?'Tentar de novo':'Lutar de novo',lutaHistoria],['Menu principal',inicio]]);
+ som([262,330,392],.3);som([392,523,659],.8,.3)}
+// ruínas, casa destruída, névoa e pedras caindo
+let ruinas=null,casa=null,bruma=null,pedras=null;
+function montarRuinas(){
+ ruinas=no(mundo,0,0,0);casa=no(mundo,0,0,0);bruma=no(mundo,0,0,0);pedras=no(mundo,0,0,0);
+ for(let k=0;k<13;k++){const x=-390+k*65,z=-210-k%3*30,h=45+k*43%80,c=['#5a5560','#6a5a52','#4c4a58'][k%3];
+  peca(ruinas,'b',c,40,h,26,x,h/2,z,0);peca(ruinas,'b',c,16,26,26,x-12,h+8,z,0).rotation.z=.18;peca(ruinas,'b',c,11,14,26,x+13,h+3,z,0).rotation.z=-.4;
+  for(let y=14;y<h-8;y+=20)[-9,9].forEach(d=>peca(ruinas,'b','#17131f',9,11,1,x+d,y,z+14,0));
+  peca(ruinas,'b','#3a3038',52,4,4,x+28,h*.6,z+16,0).rotation.z=(k%2?1:-1)*.7}
+ for(let k=0;k<60;k++){const x=-330+(k*97)%660,z=k%3?-122-(k*13)%60:-104;peca(ruinas,k%2?'b':'s',['#6e6660','#55505a','#7a6a5c'][k%3],6+k%5*3,4+k%4*2,7+k%3*3,x,2+k%3,z,0).rotation.set(k,k*2,k*.5)}
+ [-250,-168,176,262].forEach((x,k)=>{const t=no(ruinas,x,0,-126-k%2*24);peca(t,'c','#3a2a24',7,60,7,0,30,0,0).rotation.z=k%2?.12:-.1;[[-12,48,.9],[11,58,-.8],[-7,64,.5]].forEach(([a,y,r])=>peca(t,'c','#3a2a24',3,26,3,a,y,0,0).rotation.z=r)});
+ for(let k=0;k<30;k++){const x=-300+(k*71)%600;peca(ruinas,'c',k%2?'#4f6a3a':'#6a6a2e',5,8+k%5*4,5,x,4,-92-(k*29)%80,0).rotation.z=(k%3-1)*.6}
+ solto(ruinas,geo.s,'#c97a5a',1,56,56,56,170,215,-420);
+ // a casa da Silvia, meio de pé
+ peca(casa,'b','#c9a878',66,62,8,-42,31,-132);peca(casa,'b','#c9a878',24,34,8,24,17,-132);peca(casa,'b','#c9a878',18,18,8,48,9,-132).rotation.z=-.25;
+ peca(casa,'b','#4a2a1a',17,30,2,-52,15,-127);peca(casa,'b','#ffd98a',15,15,2,-24,36,-127);
+ peca(casa,'b','#8a3a2a',62,9,16,-55,70,-130).rotation.z=.55;peca(casa,'b','#8a3a2a',52,9,16,-8,62,-128).rotation.z=-.85;
+ [[18,6,-96,.7],[-16,5,-92,-.5],[40,10,-104,1.2],[-2,4,-108,.2],[62,5,-90,-.9]].forEach(([x,y,z,r])=>peca(casa,'b','#7a4a2a',34,5,6,x,y,z,0).rotation.z=r*.4);
+ for(let k=0;k<14;k++)peca(casa,'b','#b86a4a',7,5,9,-30+(k*23)%90,3,-100+(k*11)%20,0).rotation.set(k,k,0);
+ // névoa e pedras
+ for(let k=0;k<26;k++){const m=solto(bruma,geo.s,k%2?'#8a5ad8':'#8a849c',.17,34+k%4*9,24+k%3*7,30,0,0,0);m.userData={a:k*2.4,r:14+(k*13)%58,y:6+(k*7)%34}}
+ for(let k=0;k<20;k++){const m=peca(pedras,'b','#8a8078',5+k%3*2,5,5,-180+(k*73)%360,0,-110+(k*19)%90,0);m.userData.f=(k*37)%110}
+ ruinas.visible=casa.visible=bruma.visible=pedras.visible=false}
+function cenarioHist(){
+ if(!ruinas)return;
+ const vila=HQ&&HQ.mapa=='vila',hist=!!HQ&&(HQ.mapa=='ruinas'||vila);
+ ruinas.visible=hist;casa.visible=vila;pedras.visible=hist&&HQ.pedras>0;bruma.visible=hist&&!!HQ.nevoa;
+ if(pedras.visible)pedras.children.forEach(m=>{m.position.y=Math.max(3,120-((T*3+m.userData.f*3)%150));m.rotation.x=T*.1})
+ if(bruma.visible){const y=HQ.a[9],forte=HQ.nevoa==2;bruma.children.forEach((m,k)=>{const u=m.userData,a=u.a+T*.008,r=forte&&k<12?u.r*.6:u.r*2.6;m.position.set((forte&&k<12&&y?y.x:y?y.x*.4:0)+Math.cos(a)*r,u.y*(forte&&k<12?1.4:.4),(y?y.z:-60)+Math.sin(a)*r*.5-(k<12?14:30))})}}
 function loop(t){ac+=Math.min(100,t-ant);ant=t;while(ac>16.6){ac-=16.6;if(estado=='luta'&&!pausado){if(intro)contar();else if(para)para--;else passo()}else if(estado=='historia')passoHistoria()}
  if(estado=='luta')desenhar();else if(estado=='historia')desenharHistoria();requestAnimationFrame(loop)}
 function medir(){W=Math.round(Math.max(260,Math.min(420,180*innerWidth/innerHeight)));cv.width=W*3;cv.height=540;g.setTransform(3,0,0,3,0,0);
@@ -1222,7 +1362,7 @@ function masmorra(c){
  const v=x.createRadialGradient(w/2,h*.55,Math.min(w,h)*.3,w/2,h*.55,Math.max(w,h)*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#000d');r(0,0,w,h,v)}
 let dupla=[];
 function inicio(){
- torre=null;
+ torre=null;lutaHist=false;
  // sorteia dois lutadores diferentes dos da última vez
  const livres=P.map((_,i)=>i).filter(i=>!dupla.includes(i)&&!trancado(i)),sortear=()=>livres.splice(Math.random()*livres.length|0,1)[0];
  dupla=[sortear(),sortear()];
@@ -1317,6 +1457,7 @@ function ajustarVitoria(){const r=$('#resultado');if(!r)return;r.style.fontSize=
 addEventListener('resize',ajustarVitoria);
 function vitoria(w){
  ganho='';const meu=F[0];if(modo==1)ganharXP(meu.i,w.n==0,F[1].v==0,!!meu.perfeito);
+ if(lutaHist)return fimLutaHist(w);
  if(torre&&torre.fila)return fimDaLuta(w);
  const l=F[1-w.n],perdeu=modo==1&&w.n==1,titulo=modo==2?'Jogador '+(w.n+1)+' venceu':perdeu?'Você perdeu':'Vitória!';
  tela(`<canvas id="fundo"></canvas><div id="confete"></div><div id="campeao"></div><div id="resultado">
