@@ -190,7 +190,7 @@ const P=[
 const CHEFES=[8];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
 const PRECO={9:1500,11:2000};
-// liberados somente pelo Modo História: o Carmon, ao concluir o prólogo; a Ketlen, ao vencer o Capítulo 1
+// liberados somente pelo Modo História: o Carmon, ao concluir o prólogo; a Ketlen, ao concluir o Capítulo 1
 const HISTORIA=[10,12];
 // TESTE: Squad Coin infinita. Fica false no GitHub; só a versão do link do Claude é publicada com true.
 const TESTE=false;
@@ -581,11 +581,13 @@ function passo(){
    if(o.hp<hp){if(s.j||s.t=='rato')o.devagar=240;if(s.t=='sopro')o.vx=Math.sign(s.vx)*13;if(s.t=='mare')o.vx=Math.sign(s.vx)*12;if(s.t=='faxina')o.vx=Math.sign(s.vx)*12;if(s.t=='copo'){o.frouxo=300;fx.push({x:o.x,y:135-o.y-P[o.i][2]-8,vx:0,vy:-.3,t:50,txt:'DEFESA BAIXA!',c:'#e08aff'})}if(s.t=='roupa'&&!o.k.b){o.trava=o.dur=o.preso=70;o.acao='hit'}if(s.t=='carro'&&!o.k.b){o.vy=5;o.vx=Math.sign(s.vx)*8}if(s.t=='bass'&&!o.k.b){o.trava=o.dur=45;o.acao='hit'}}return false}
   return s.b>0||s.x>-40&&s.x<W+40});
  fx=fx.filter(p=>{p.x+=p.vx;p.y+=p.vy;return --p.t>0});
- if(!fim&&F.some(f=>f.hp<=0))acabar()}
+ if(!fim&&F.some(f=>f.hp<=(lutaKet?25:0)))acabar()}
 function acabar(){
+ if(lutaKet){fim=1;aviso='A luta foi interrompida!';return} // o roteiro não define vencedor
  fim=1;const [a,b]=F,w=a.hp==b.hp?null:a.hp>b.hp?a:b;
  if(w){w.v++;if(!w.apanhou)w.perfeito=true}aviso=w?P[w.i][0]+' levou o round':'Empate'}
 function proximo(){
+ if(lutaKet)return revelacao();
  const w=F.find(f=>f.v>=2);
  if(w)return vitoria(w);
  F=F.map(f=>Object.assign(novo(f.i,f.n),{v:f.v,perfeito:f.perfeito,en:Math.max(f.en,energiaInicial(f)),k:f.k}));tiros=[];fx=[];fim=0;tempo=99;aviso='';intro=220;religar()}
@@ -693,7 +695,7 @@ for(let x=-240;x<241;x+=20)peca(cidade,'s',['#ff4f8b','#ffc83d','#39ffd0'][(x+24
 [-230,230].forEach(x=>peca(cidade,'c','#4a3048',7,125,7,x,60,-92));
 peca(cidade,'s','#fff3d6',34,34,34,150,150,-280,0);
 // ===== mapas =====
-const MAPAS=[{nome:'Quadra da Feira',ceu:'#6ec3f4',chao:'#1f6fb8'},{nome:'Bar Passos',ceu:'#2a1520',chao:'#6e4a2c'},{nome:'Sala do Gabriel',ceu:'#2c2545',chao:'#8a5a36'},{nome:'Terras Destruídas',ceu:'#3a2c3c',chao:'#5a4a40'}];
+const MAPAS=[{nome:'Quadra da Feira',ceu:'#6ec3f4',chao:'#1f6fb8'},{nome:'Bar Passos',ceu:'#2a1520',chao:'#6e4a2c'},{nome:'Sala do Gabriel',ceu:'#2c2545',chao:'#8a5a36'},{nome:'Terras Destruídas',ceu:'#3a2c3c',chao:'#5a4a40'},{nome:'Caverna das Latinhas',ceu:'#14101f',chao:'#3a3250'}];
 const cenarios=MAPAS.map(()=>{const g_=new V.Group();mundo.add(g_);return g_}),figurantes=[];
 function pessoa(pai,x,z,camisa,pele,cabelo,bebado){const p=no(pai,x,0,z);[-4,4].forEach(d=>peca(p,'c','#2b2b3a',6,18,6,d,9,0));
  const t=no(p,0,18,0);peca(t,'c',camisa,16,20,12,0,10,0);peca(t,'s',pele,15,15,14,0,28,0);peca(t,'s',cabelo,16,9,15,0,34,-1);[-3,3].forEach(d=>peca(t,'s','#140b1c',2,2,2,d,29,7,0));
@@ -909,7 +911,7 @@ function desenhar(){recarga();
  if(!F[0].ult&&!F[1].ult&&!fim)aviso=''}
 let ant=0,ac=0;
 // ===== MODO HISTÓRIA: prólogo em formato de HQ, com os personagens em 3D =====
-const NOMES_HQ={L:0,G:1,D:2,S:3,I:4,A:5,W:6,J:7,C:10,Y:9,V:11};
+const NOMES_HQ={L:0,G:1,D:2,S:3,I:4,A:5,W:6,J:7,C:10,Y:9,V:11,K:12,M:8};
 const CAPITULOS=['CENA 1 · UMA NOITE DE RESENHA','CENA 2 · A CHEGADA DO MAGO','CENA 3 · O PEDIDO DE SOCORRO','CENA 4 · A VIAGEM PARA A TERRA 2020767','CENA 5 · BEM-VINDOS À TERRA 2020767'];
 // [quem, fala, expressão] · n = legenda do narrador · go = o que muda na cena · som = onomatopeia
 const ROTEIRO=[
@@ -1001,6 +1003,7 @@ function solto(pai,geom,c,op,sx,sy,sz,x,y,z){const m=new V.Mesh(geom,basico(c,op
 function montarHQ(){
  if(atores)return;
  if(!ruinas)montarRuinas();
+ if(!rocha)montarCenas2();
  atores=no(mundo,0,0,0);efeitos=no(mundo,0,0,0);terra=no(mundo,0,0,0);
  // portal, projeção e onda
  const portal=no(efeitos,0,52,-96),aneis=[['#5a1fb8',50],['#a970ff',42],['#e4ccff',33]].map(([c,r])=>{const m=new V.Mesh(new V.TorusGeometry(r,3.5,8,40),basico(c,1));portal.add(m);return m});
@@ -1053,7 +1056,7 @@ function abertura(){
  som([98,147,196],2.2);botao('Começar ▶',prologo)}
 function prologo(){abrirHQ(ROTEIRO,CAPITULOS,()=>fimPrologo(true),()=>fimPrologo(false))}
 function abrirHQ(rot,caps,fimCap,pular){
- montarHQ();lutaHist=false;ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
+ montarHQ();lutaHist=false;lutaKet=false;ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
  vivos.forEach(f=>mundo.remove(f.m));vivos=[];atores.children.slice().forEach(m=>atores.remove(m));
  HQ={rot,caps,fimCap,pedras:0,nevoa:0,breu:0,k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
  const d=document.createElement('div');d.id='hq';
@@ -1084,7 +1087,7 @@ function avancarHQ(){
  if(HQ.branco&&HQ.t<50)return;
  const s=HQ.rot[++HQ.k];if(!s)return HQ.fimCap();
  $('#hq-vs').style.display='none';
- const fala=Array.isArray(s);HQ.t=0;HQ.n=0;HQ.quem=null;
+ const fala=Array.isArray(s);HQ.t=0;HQ.n=0;HQ.quem=null;HQ.zoom=Array.isArray(s)?!!s[3]:!!s.zoom;
  if(!fala&&s.go&&GATILHOS[s.go])GATILHOS[s.go]();
  const balao=$('#hq-balao'),nome=balao.querySelector('b'),somE=$('#hq-som');
  for(const i in HQ.a)HQ.a[i].cara='n';
@@ -1112,15 +1115,16 @@ function desenharHistoria(){
  if(!HQ||!HQ.q)return;
  const s=HQ.rot[HQ.k]||{},sala=HQ.mapa=='sala',e=efeitos.userData,falando=HQ.n<HQ.texto.length&&Array.isArray(s);
  g.clearRect(0,0,W,180);
- cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2);atores.visible=efeitos.visible=true;
- terra.visible=HQ.mapa=='terra';cenarioHist();
+ cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2||HQ.mapa=='caverna'&&k==4);atores.visible=efeitos.visible=true;
+ terra.visible=HQ.mapa=='terra';cenarioHist();cenarioHist2();
  for(const t in zoo)zoo[t].forEach(a=>a.visible=false);
  if(sala){if(!plateia){const antes=arena;arena=2;animarSala();arena=antes}plateia.forEach(p=>p.m.visible=false);
   pitoco.rabo.rotation.x=Math.sin(T*.3)*.6;tv.material=HQ.tvOff?tvApagada:tvLigada;led.visible=!HQ.tvOff;if(!HQ.tvOff)desenharTV();
   ratosSala.forEach((r,k)=>r.position.x=r.userData.base+Math.sin(T*.03+k*2)*7)}
  const pisca=HQ.luz=='pisca'?(T%22<9?.25:1):HQ.luz=='roxa'?.7:1;
- mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):HQ.mapa=='terra'?'#173a52':'#3a2c3c');luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
- chao.material=mat(sala?MAPAS[2].chao:HQ.mapa=='terra'?'#3b2a5e':'#5a4a40');chao.scale.z=420;
+ const LUGAR={ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a']}[HQ.mapa];
+ mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):LUGAR[0]);luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
+ chao.material=mat(sala?MAPAS[2].chao:LUGAR[1]);chao.scale.z=420;
  // atores
  for(const i in HQ.a){const a=HQ.a[i],m=a.m,quem=HQ.quem==i||HQ.quem=='T'&&i!=10;
   m.visible=!a.some;if(a.some)continue;
@@ -1140,6 +1144,10 @@ function desenharHistoria(){
   if(cara=='r')y+=Math.abs(Math.sin(T*.22))*3;
   if(quem&&falando&&pose!='ko'&&HQ.quem!='T')m.userData.bracos[1].rotation.z=.9+Math.sin(T*.14)*.5;
   m.position.set(a.x,y,a.z);
+  // quem está na frente de quem fala fica transparente
+  const f_=typeof HQ.quem=='number'&&+i!=HQ.quem?HQ.a[HQ.quem]:null,cz=HQ.cam?HQ.cam.z+HQ.cam.d:0;
+  const tapa=!!f_&&!f_.some&&a.z>f_.z+8&&cz>a.z&&Math.abs(a.x-f_.x)*(cz-f_.z)/(cz-a.z)<20;
+  fantasma(m,!!a.vulto||tapa);
   const h=m.userData.h;h.rotation.z=cara=='d'?-.18:cara=='s'?.12:quem&&falando?Math.sin(T*.18)*.05:0;
   a.sob.forEach(b=>{const lado=b.position.z<0?-1:1;b.position.y=cara=='s'?7:cara=='d'?3.4:4.5;b.rotation.x=cara=='b'?lado*.4:cara=='t'?-lado*.32:0});
   if(a.boca){const fala_=quem&&falando,abre=fala_?1.2+Math.abs(Math.sin(T*.4))*3.6:cara=='s'?4.5:cara=='r'?3:1.2;
@@ -1155,12 +1163,12 @@ function desenharHistoria(){
  // câmera: fecha em quem fala e abre nas cenas
  const asp=HQ.q.w/HQ.q.h,a=typeof HQ.quem=='number'?HQ.a[HQ.quem]:null;let v;
  if(a&&!a.some){const H=P[a.i][2],sent=a.modo=='sofa'?-2:a.modo=='chao'?-13:a.modo=='ko'&&!a.de_pe?-30:0,perto=Array.isArray(s)?(HQ.quem==10&&HQ.holo?340:205):230;
-  v={x:a.ax,y:H*.68+sent+(HQ.holo&&HQ.quem==10?26:0),z:a.az,d:Math.max(perto,86/(.536*asp))}}
- else v={x:0,y:HQ.holo?62:46,z:-60,d:Math.max(300,350/(.536*asp))};
+  v={x:a.ax,y:H*.68+sent+(HQ.holo&&HQ.quem==10?26:0),z:a.az,d:Math.max(perto,86/(.536*asp))*(HQ.zoom?.7:1)}}
+ else v={x:0,y:HQ.holo||HQ.antigos?62:46,z:-60,d:Math.max(300,350/(.536*asp))};
  // deitado: a cabeça fica no alto da tela e os pés acima do balão
  if(HQ.deitado){const sent=a&&!a.some?(a.modo=='sofa'?-2:a.modo=='chao'?-13:0):0;
-  let alto;if(a&&!a.some){alto=a.modo=='ko'&&!a.de_pe?36:P[a.i][2]+12+sent;v.d=215;if(HQ.holo&&HQ.quem==10){alto=136;v.d=330}}
-  else{alto=HQ.holo?136:70;v.d=Math.max(300,350/(.536*asp))}
+  let alto;if(a&&!a.some){alto=a.modo=='ko'&&!a.de_pe?36:P[a.i][2]+12+sent;v.d=HQ.zoom?150:215;if(HQ.holo&&HQ.quem==10){alto=136;v.d=330}}
+  else{alto=HQ.holo||HQ.antigos?136:70;v.d=Math.max(300,350/(.536*asp))}
   v.y=alto-.34*.536*v.d}
  if(HQ.longe){v={x:0,y:HQ.deitado?60:90,z:-80,d:Math.min(900,(HQ.deitado?330:420)+HQ.t*1.1)/Math.min(1,asp)}}
  if(!HQ.cam||HQ.corte){HQ.cam={...v};HQ.corte=false}
@@ -1172,7 +1180,7 @@ function desenharHistoria(){
  const rabo=document.querySelector('#hq-balao i');if(rabo){let fx_=.5;if(a&&!a.some)fx_=.5+(a.x-c.x)/(2*(c.z+c.d-a.z)*.268*asp);rabo.style.left=Math.max(8,Math.min(92,fx_*100))+'%'}}
 function fecharHQ(){
  const d=$('#hq');if(d)d.remove();HQ=null;tela3.style.cssText='';chao.scale.z=240;
- if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false;cenarioHist()}
+ if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false;cenarioHist();cenarioHist2()}
  medir()}
 // concluiu = assistiu até o fim; quem pula não desbloqueia o Carmon
 function fimPrologo(concluiu){
@@ -1276,9 +1284,8 @@ let lutaHist=false;
 function lutaHistoria(){fecharHQ();montarHQ();torre=null;modo=1;sel=[1,9];arena=3;lutaHist=true;lutar()}
 function fimLutaHist(w){
  const perdeu=w.n==1;lutaHist=false;
- const nova=!perdeu&&libertar(12);
- cena(w.i,'festa',perdeu?`<h1>Você perdeu</h1><p>Yan ainda ameaça a vila.</p>${ganho}`:`<h1>Vitória!</h1><p>Gabriel venceu a primeira luta do modo história.</p><h2>CAPÍTULO 1 — CONTINUA...</h2>${nova?'<p><b>🔓 KETLEN DESBLOQUEADA!</b></p>':''}${ganho}`,
-  [[perdeu?'Tentar de novo':'Lutar de novo',lutaHistoria],['Menu principal',inicio]]);
+ cena(w.i,'festa',perdeu?`<h1>Você perdeu</h1><p>Yan ainda ameaça a vila.</p>${ganho}`:`<h1>Vitória!</h1><p>Gabriel venceu o Yan.</p>${ganho}`,
+  [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?lutaHistoria:capitulo1b],['Menu principal',inicio]]);
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 // ruínas, casa destruída, névoa e pedras caindo
 let ruinas=null,casa=null,bruma=null,pedras=null;
@@ -1305,9 +1312,285 @@ function montarRuinas(){
 function cenarioHist(){
  if(!ruinas)return;
  const vila=HQ&&HQ.mapa=='vila',hist=!!HQ&&(HQ.mapa=='ruinas'||vila);
- ruinas.visible=hist;casa.visible=vila;pedras.visible=hist&&HQ.pedras>0;bruma.visible=hist&&!!HQ.nevoa;
+ ruinas.visible=hist;casa.visible=vila;pedras.visible=hist&&HQ.pedras>0;bruma.visible=!!HQ&&!!HQ.nevoa;
  if(pedras.visible)pedras.children.forEach(m=>{m.position.y=Math.max(3,120-((T*3+m.userData.f*3)%150));m.rotation.x=T*.1})
  if(bruma.visible){const y=HQ.a[9],forte=HQ.nevoa==2;bruma.children.forEach((m,k)=>{const u=m.userData,a=u.a+T*.008,r=forte&&k<12?u.r*.6:u.r*2.6;m.position.set((forte&&k<12&&y?y.x:y?y.x*.4:0)+Math.cos(a)*r,u.y*(forte&&k<12?1.4:.4),(y?y.z:-60)+Math.sin(a)*r*.5-(k<12?14:30))})}}
+// ===== CAPÍTULO 1, parte 2: depois da luta contra o Yan =====
+const CAPS2={5:'CENA 5 · A DERROTA DE YAN',6:'CENA 6 · UMA REALIDADE ALTERNATIVA',7:'CENA 7 · O ESCONDERIJO',8:'CENA 8 · A HISTÓRIA DO VAZIO',9:'CENA 9 · O POTENCIAL PERDIDO',10:'CENA 10 · A CHEGADA DE KETLEN',11:'CENA 11 · O RETORNO DE YAN',12:'CENA 12 · O TREINAMENTO COMEÇA',13:'CENA 13 · A PROVA DOS OITO',14:'CENA 14 · LUCAS VS. KETLEN',15:'CENA 15 · A TRAIÇÃO'};
+const ROTEIRO2=[
+{n:'Derrotado na primeira luta, Yan se levanta e começa a debochar do Squad dos Cria.',go:'y5'},
+['G','E aí, Yan? Vai continuar trabalhando para essa tal Rainha dos Mares?','b'],
+['Y','KKKKK! Vocês realmente acham que venceram alguma coisa?','r'],
+['L','Rapaz, perdeu e ainda quer dar palestra?','b'],
+['Y','Aproveitem enquanto podem. Vocês não fazem ideia do que está acontecendo neste mundo.','n'],
+{n:'Yan começa a desaparecer em meio à névoa.',go:'sumindo',foco:'Y',som:'FSSSHHH!'},
+['G','EI! VOLTA AQUI!','s'],
+['Y','A gente se encontra novamente, irmãozinho...','r'],
+{n:'Yan desaparece completamente.',go:'sumiu'},
+{n:'Os protagonistas conversam sobre o que acabou de acontecer.',go:'y6'},
+['G','Cara... aquele era realmente o Yan?','s'],
+['I','Pelo visto, existem outras versões das pessoas neste universo.','t'],
+['D','Então quer dizer que existem versões alternativas de todos nós?','s'],
+['J','Espera... se existem outras versões nossas, onde elas estão?','s'],
+{n:'Carmon fica em silêncio por alguns segundos.',foco:'C'},
+['C','É exatamente isso que vocês precisam entender. Neste universo, o Squad dos Cria era conhecido e respeitado. Mas vocês desapareceram.','t'],
+['A','Como assim desaparecemos?','s'],
+['C','As versões de vocês desta realidade sumiram. Ninguém sabe exatamente o que aconteceu.','t'],
+{n:'Lucas começa a se exibir.',foco:'L'},
+['L','Pera aí... então somos famosos até em outro universo?','r'],
+['G','KKKKK! O homem é conhecido em todas as dimensões!','r'],
+['S','Finalmente reconheceram nosso talento.','r'],
+['W','Que moral em?','r'],
+['L','Deixa a gente aproveitar, afinal oque seria do mundo sem a gente!','r'],
+{n:'Carmon interrompe a conversa.',go:'susto',foco:'C'},
+['C','Vocês não têm tempo para brincar! Meu mundo está sendo destruído!','b'],
+{n:'Todos ficam em silêncio.'},
+['J','Certo, certo. Qual é o próximo passo?','n'],
+['C','Precisamos ir para um lugar seguro. Venham comigo.','n'],
+{n:'Carmon leva o grupo até uma região rochosa. Ele aproxima o cajado da parede e uma passagem secreta se abre.',go:'y7',som:'KRRRRUM!'},
+['C','Sejam bem-vindos ao meu esconderijo.','r'],
+{n:'O grupo atravessa a passagem.',go:'entra'},
+['S','Finalmente! Espero que tenha alguma coisa pra comer.','r'],
+['G','Que lugar é esse?','s'],
+['C','A Caverna das Latinhas!','r'],
+{n:'NOVO MAPA: CAVERNA DAS LATINHAS',som:'PLIM!'},
+{n:'No interior da caverna, Carmon e Silvia explicam o que aconteceu neste universo.',go:'y8'},
+['V','Tudo começou quando uma pessoa misteriosa apareceu em nosso mundo.','t'],
+['A','Quem era?','s'],
+['C','Ele se apresentava como Vazio. Dizia que queria ajudar, prometia paz, prosperidade e um futuro melhor para todos.','t'],
+['V','No começo, muita gente acreditou nele. Parecia uma pessoa boa. Mas tudo era uma mentira.','t'],
+['C','Quando conseguiu conquistar a confiança das pessoas, revelou suas verdadeiras intenções. Dominou territórios, destruiu cidades e acabou com a paz deste universo.','s'],
+{n:'A câmera aproxima-se lentamente do rosto de Lucas.',foco:'L',zoom:1},
+{n:'Uma pausa dramática...',foco:'L',som:'...',zoom:1},
+['L','Pera, um cara com nome de Vazio chegou dizendo que era bonzinho e vocês acreditaram? Meu Deus, que roteiro fraco o desse jogo!','b',1],
+['G','KKKKKKK! Pior que o Lucas tem um ponto!','r'],
+['D','Vocês estão levando isso a sério?','b'],
+['V','Meninos, por favor! A situação é muito séria!','b'],
+['J','Certo, Silvia. Vamos prestar atenção.','n'],
+{n:'Carmon projeta imagens antigas do Squad dos Cria daquela realidade: os oito juntos, com poderes extraordinários.',go:'y9',foco:'C',som:'VUUUM!'},
+['C','O Squad dos Cria deste universo era diferente. Vocês eram respeitados e extremamente poderosos.','n'],
+['I','Mais poderosos do que somos agora?','s'],
+['C','Muito mais. Cada integrante havia desbloqueado seu verdadeiro potencial.','n'],
+['G','E o que aconteceu com eles?','s'],
+['C','Não sabemos. Mas uma coisa é certa: para enfrentar Vazio, vocês precisarão despertar o potencial que existe dentro de cada um.','t'],
+['A','E como fazemos isso?','t'],
+['C','Essa é justamente a parte que ainda não descobrimos.','t'],
+['S','Então trouxeram a gente para outro universo, mas não sabem como vamos ficar fortes?','s'],
+['L','Samuel, pela primeira vez, tenta ajudar em vez de reclamar!','r'],
+['S','Tô tentando entender o planejamento, chefe.','n'],
+['V','Calma, meus filhos. Vamos encontrar uma solução.','r'],
+{n:'Enquanto conversam, algo se move no fundo da caverna.',go:'y10'},
+['W','Tem alguém ali.','n'],
+{n:'Todos olham para a entrada escura.',go:'olharK'},
+['G','Quem tá aí?','b'],
+{n:'Uma figura sai lentamente das sombras.',go:'chegaK',foco:'K'},
+['K','Calma! Não precisam se assustar. Eu vim ajudar.','r'],
+['L','E você é...?','s'],
+['K','Meu nome é Ketlen. Eu conheci o Squad dos Cria desta realidade. E sei que vocês podem derrotar Vazio.','r'],
+['C','Ketlen?! Como conseguiu nos encontrar?','s'],
+['K','Eu estava procurando vocês. E tenho uma maneira de ajudá-los.','r'],
+['J','Você sabe como desbloquear nosso potencial?','s'],
+['K','Sei que existe um caminho. Mas vocês precisam entender uma coisa: não importa o quanto cada um seja poderoso individualmente. Somente juntos o Squad dos Cria poderá derrotar Vazio.','n'],
+{n:'Os protagonistas observam Ketlen.'},
+['L','Então acho que temos uma nova integrante nessa história.','r'],
+['K','Antes de qualquer coisa, vocês precisam conhecer o verdadeiro significado de trabalhar em equipe.','r'],
+{n:'Palácio da Rainha dos Mares. A névoa surge no salão e Yan caminha até o trono de Joyce.',go:'y11'},
+['M','Finalmente resolveu aparecer, Yan.','b'],
+['Y','Tenho notícias sobre a vila.','n'],
+['M','E então? Conseguiu destruí-la?','b'],
+['Y','Não exatamente. Apareceram oito sujeitos dizendo ser o Squad dos Cria.','n'],
+{n:'Joyce muda de expressão e se levanta lentamente.',go:'levanta',foco:'M'},
+['M','O Squad dos Cria?','s'],
+['Y','Sim. Eles são de outra realidade. Carmon está com eles.','n'],
+['M','Interessante... Então Carmon conseguiu encontrar outros oito.','n'],
+['Y','Eles estão escondidos na Caverna das Latinhas. Também estão com Silvia Guedes.','n'],
+['M','E quem mais está com eles?','n'],
+['Y','Ketlen.','n'],
+{n:'Joyce começa a sorrir.',go:'sorri',foco:'M'},
+['M','Então ela conseguiu se aproximar deles...','r'],
+['Y','Pelo visto, sim.','n'],
+{n:'Joyce caminha até uma enorme janela que mostra o oceano.',go:'janela',foco:'M'},
+['M','Está na hora de colocar nosso plano em prática.','n'],
+['Y','O que deseja que eu faça?','n'],
+['M','Nada por enquanto. Está na hora de a Ketlen destruir eles. Quero que o Squad dos Cria desapareça de uma vez por todas.','b'],
+{n:'Yan olha para Joyce, curioso.',foco:'Y'},
+['Y','E se ela falhar?','n'],
+['M','Ela sabe muito bem o que acontece quando alguém falha comigo.','b'],
+{n:'A câmera aproxima-se do rosto de Joyce.',foco:'M',zoom:1},
+['M','Que comece a diversão...','r',1],
+{n:'CORTE DE CENA.',go:'corte'},
+{n:'Caverna das Latinhas. Ketlen está no centro de uma área de treinamento improvisada.',go:'y12'},
+['L','Então, Ketlen, como vamos desbloquear nossos poderes?','n'],
+['K','Primeiro, preciso descobrir do que vocês são capazes.','n'],
+['G','Fácil! Eu sou provavelmente o melhor daqui.','r'],
+['D','Você não consegue nem ganhar uma discussão sem falar de futebol.','r'],
+['S','Eu só quero saber se esse treinamento vai demorar muito.','d'],
+['A','Pelo amor de Deus, vamos começar logo. Ainda tenho muita coisa para fazer.','b'],
+['I','E como você pretende testar todo mundo?','s'],
+['K','Simples. Vou enfrentar cada um de vocês.','r'],
+['J','Todos contra você?','s'],
+['K','Um de cada vez.','r'],
+{n:'Walk observa Ketlen em silêncio.',foco:'W'},
+['W','Corajosa.','n'],
+['K','Ou vocês estão subestimando alguém.','b'],
+{n:'Lucas cruza os braços.',foco:'L'},
+['L','Gostei. Vamos ver se você aguenta o Squad dos Cria.','r'],
+{n:'Ketlen assume posição de combate. Os protagonistas decidem enfrentá-la um de cada vez.',go:'y13'},
+{n:'CONFRONTO: GABRIEL',go:'d1'},
+['G','Pode vir! Você está diante do craque!','r'],
+{n:'Gabriel tenta surpreender com velocidade, mas Ketlen antecipa os movimentos e vence.',go:'vence',som:'POW!'},
+['K','Próximo!','r'],
+['G','Tá, essa foi sorte...','t'],
+{n:'CONFRONTO: DAVID',go:'d2'},
+['D','Cuidado. Eu controlo o tempo!','b'],
+{n:'David usa suas habilidades temporais, mas Ketlen escapa e vence mais uma vez.',go:'vence',som:'TIC... BUM!'},
+['D','Isso não estava no meu planejamento...','t'],
+{n:'CONFRONTO: SAMUEL',go:'d3'},
+['S','Vamos resolver isso rapidinho. Tenho coisas importantes para fazer.','d'],
+{n:'Samuel tenta sua defesa especial, mas Ketlen encontra uma abertura e vence.',go:'vence',som:'PAF!'},
+['K','Você tem potencial, mas precisa se esforçar mais!','r'],
+['S','Eu sabia que deveria ter ficado sentado...','d'],
+{n:'CONFRONTO: ISAAC',go:'d4'},
+['I','Quero ver você enfrentar minhas feras!','b'],
+{n:'Isaac convoca seus animais. Ketlen supera as investidas e vence.',go:'vence',som:'AU AU! POW!'},
+['I','Apolo, precisamos treinar mais!','t'],
+{n:'CONFRONTO: ARTHUR',go:'d5'},
+['A','Vamos acabar logo com isso. Estou ficando cansado só de olhar.','t'],
+{n:'Arthur usa suas habilidades de trabalhador, mas Ketlen vence novamente.',go:'vence',som:'BAM!'},
+['A','Mais uma tarefa para minha lista...','t'],
+{n:'CONFRONTO: WALK',go:'d6'},
+{n:'Walk desaparece em uma movimentação rápida.',go:'vulto',foco:'W',som:'ZZZT!'},
+['W','Vamos ver se consegue me encontrar.','r'],
+{n:'Ketlen antecipa o movimento. Depois de uma disputa equilibrada, Walk também é derrotado.',go:'vence',som:'CRASH!'},
+['W','...Interessante.','n'],
+{n:'CONFRONTO: JOÃO',go:'d7'},
+['J','Eu não vou deixar meus amigos serem os únicos a perder!','b'],
+{n:'João usa suas habilidades defensivas, mas Ketlen supera a defesa.',go:'vence',som:'KABUM!'},
+['J','Pelo menos tentei!','t'],
+{n:'Os sete estão fora de combate, descansando nas laterais da arena.',go:'laterais'},
+['G','Cara... ela derrotou todo mundo!','s'],
+['D','Como alguém consegue fazer isso?','s'],
+['S','Eu avisei que esse treinamento não ia prestar...','d'],
+{n:'Agora só resta Lucas. Ele observa os amigos e depois olha para Ketlen.',go:'y14',foco:'L'},
+['L','Muito bem. Você conseguiu derrotar todo mundo.','n'],
+['K','E agora só falta você.','r'],
+{n:'Lucas caminha até o centro da arena e cruza os braços.',go:'centro',foco:'L'},
+['L','Mas pera aí...','n'],
+{n:'Ele observa a altura de Ketlen e começa a rir.',foco:'L'},
+['L','Tu é menor que eu KKKKKKK! E tá achando que vai me derrotar?','r'],
+{n:'Os outros começam a rir nas laterais.',go:'risos',som:'KKKKK'},
+['G','KKKKK! Lucas já começou provocando!','r'],
+['K','Engraçado. Você fala bastante para alguém que ainda nem lutou.','n'],
+['L','Calma, baixinha. Vou pegar leve.','r'],
+['K','Você vai se arrepender de ter falado isso.','b'],
+{n:'Ketlen assume posição de combate.',go:'posK',foco:'K'},
+['L','Então vem! Aqui quem manda sou eu!','b'],
+{n:'Uma energia começa a surgir ao redor de Lucas.',go:'aura',foco:'L',som:'VRUUUM!'},
+{n:'SEGUNDA LUTA DO MODO HISTÓRIA!',go:'vsK',som:'VS!'},
+['L','Aqui quem manda sou eu!','b'],
+['K','Vamos descobrir, grandão!','r'],
+{n:'ROUND 1 — FIGHT!',som:'FIGHT!'},
+];
+// Cena 15: a ficha não traz falas; estas são curtas, com os bordões da Ketlen, e não dizem quem venceu
+const ROTEIRO3=[
+{go:'y15',n:'A luta é interrompida antes de ter um vencedor. Ketlen se afasta, rindo.'},
+['K','Veiiiii... vocês acreditaram mesmo que eu vim ajudar?','r',1],
+['L','Como é que é?','s'],
+['K','Se toca, menino. Eu me aproximei de vocês de propósito. Tudo planejado, juro.','r'],
+['C','Ketlen... você trabalha para quem?','s'],
+['K','Para a Joyce, a Rainha dos Mares. E a minha missão é destruir o Squad dos Cria.','b',1],
+{go:'susto',n:'A aliada era uma armadilha. Ketlen trabalhava para Joyce desde o começo.',som:'TCHAN!'},
+['K','Só mais uma...','r',1],
+];
+const CAPS3={15:CAPS2[15]};
+// onde cada um fica: [x, z, sentado]
+const RODA={0:[-40,-20],1:[4,-24],2:[-160,-50],3:[-110,-62],4:[-26,-72],5:[-132,-30],6:[-150,-88],7:[-82,-28],10:[44,-78],11:[90,-62]};
+const PLATEIA_K={1:[-130,-40],2:[-158,-66],3:[-112,-84],4:[-76,-96],5:[132,-40],6:[160,-66],7:[112,-84],10:[62,-100],11:[-30,-104]};
+const DUELISTAS=[1,2,3,4,5,6,7];
+function cena_(n,mapa,marcas){HQ.cap=n;HQ.mapa=mapa;HQ.breu=0;HQ.nevoa=0;HQ.olhar=null;HQ.antigos=0;HQ.aura=0;HQ.porta=0;HQ.corte=true;
+ for(const i in HQ.a){const a=HQ.a[i];a.some=true;a.vulto=false;a.vira=null}
+ for(const i in marcas){const[x,z,modo]=marcas[i],a=ator(+i);a.x=a.ax=x;a.z=a.az=z;a.modo=modo||'';a.some=false;a.vulto=false;a.vira=null}}
+const encarar=(e,d)=>{ator(e).vira=-.45;ator(d).vira=Math.PI+.45};
+const irPara=(i,x,z,modo)=>{const a=ator(i);a.ax=x;a.az=z;a.modo=modo||'';a.vira=null;a.some=false};
+// o desafiante anterior vai sentar na lateral e o próximo entra
+function duelo(i){
+ const k=DUELISTAS.indexOf(i);
+ if(k>0){const p=DUELISTAS[k-1];irPara(p,...PLATEIA_K[p],'chao')}
+ irPara(i,-38,-24);irPara(12,38,-24);HQ.duelista=i;encarar(i,12);som([220,330,440],.4)}
+Object.assign(GATILHOS,{
+ y5(){cena_(5,'ruinas',{...RODA,9:[92,-30,'chao']});HQ.nevoa=1;setTimeout(()=>{},0);ator(9).modo=''},
+ sumindo(){HQ.nevoa=2;ator(9).vulto=true;som([160,120,90],1)},
+ sumiu(){ator(9).some=true;HQ.nevoa=1},
+ y6(){cena_(6,'ruinas',RODA)},
+ y7(){cena_(7,'rocha',{10:[0,-58],0:[-66,-24],1:[-40,-40],3:[52,-34],2:[-108,-32],4:[-140,-56],5:[88,-48],6:[124,-30],7:[154,-62],11:[-86,-66]});HQ.porta=1;som([50,70,45],1.6)},
+ entra(){cena_(7,'caverna',RODA);HQ.porta=1},
+ y8(){cena_(8,'caverna',{10:[-24,-60],11:[30,-60],0:[-54,-20],1:[52,-22],2:[-112,-40],3:[108,-34],4:[-148,-70],5:[148,-66],6:[-84,-78],7:[88,-80]})},
+ y9(){cena_(9,'caverna',{10:[0,-58],11:[84,-66],0:[-52,-20],1:[50,-22],2:[-104,-34],3:[108,-30],4:[-70,-62],5:[-148,-60],6:[146,-64],7:[-128,-28]});HQ.antigos=1},
+ y10(){cena_(10,'caverna',{10:[34,-68],11:[76,-84],0:[-30,-22],1:[-74,-30],2:[-118,-40],3:[-154,-62],4:[-52,-72],5:[-100,-78],6:[6,-42],7:[-136,-92]})},
+ olharK(){const k=ator(12);k.x=k.ax=128;k.z=k.az=-150;k.some=false;k.vulto=true;HQ.olhar=12},
+ chegaK(){const k=ator(12);k.vulto=false;k.ax=62;k.az=-28;som([392,494,587],.7)},
+ y11(){cena_(11,'palacio',{8:[62,-72,'sofa']});const y=ator(9);y.some=false;y.x=-190;y.z=-30;y.ax=-34;y.az=-30;y.modo='';HQ.nevoa=1;y.vira=null;som([98,130,98],1.6)},
+ levanta(){const j=ator(8);j.modo='';j.az=-52},
+ sorri(){ator(8).cara='r'},
+ janela(){irPara(8,30,-108);irPara(9,-34,-60)},
+ y12(){cena_(12,'caverna',{12:[0,-34],0:[-52,-20],1:[52,-22],2:[-102,-38],3:[104,-36],4:[-70,-72],5:[140,-68],6:[-146,-66],7:[72,-76],10:[-30,-92],11:[30,-94]})},
+ y13(){cena_(13,'caverna',{12:[38,-24],0:[-150,-20],1:[-120,-52],2:[-150,-76],3:[-104,-84],4:[-70,-94],5:[120,-60],6:[150,-84],7:[104,-92],10:[62,-102],11:[-30,-106]})},
+ d1(){duelo(1)},d2(){duelo(2)},d3(){duelo(3)},d4(){duelo(4)},d5(){duelo(5)},d6(){duelo(6)},d7(){duelo(7)},
+ vulto(){const a=ator(6);a.vulto=true;a.ax=8;a.az=-70},
+ vence(){const i=HQ.duelista,a=ator(i);a.vulto=false;a.modo='chao';a.ax=-56;a.az=-24;a.vira=-.45;ator(12).cara='r';HQ.treme=26;golpeSom(true)},
+ laterais(){HQ.duelista=null;irPara(7,...PLATEIA_K[7],'chao');ator(12).vira=null},
+ y14(){cena_(14,'caverna',{12:[46,-24],0:[-92,-20],...Object.fromEntries(DUELISTAS.map(i=>[i,[...PLATEIA_K[i],'chao']])),10:PLATEIA_K[10],11:PLATEIA_K[11]})},
+ centro(){irPara(0,-44,-24);encarar(0,12)},
+ posK(){ator(12).ax=40},
+ aura(){HQ.aura=1;som([110,165,220],1.2)},
+ vsK(){cartazVS('LUCAS','O DITADOR SERTANEJO','KETLEN','A RAINHA DA CURTIÇÃO')},
+ y15(){cena_(15,'caverna',{12:[52,-24],0:[-42,-24],10:[-100,-44],11:[-140,-70],1:[-78,-70],2:[-150,-30],3:[-112,-92],4:[110,-92],5:[150,-72],6:[-40,-98],7:[36,-100]});HQ.aura=0}});
+function cartazVS(a,ta,b,tb){const v=$('#hq-vs');v.innerHTML=`<b>${a}<small>${ta}</small></b><em>VS.</em><b>${b}<small>${tb}</small></b>`;v.style.display='flex';som([262,392,523],.9)}
+function capitulo1b(){abrirHQ(ROTEIRO2,CAPS2,lutaKetlen,lutaKetlen)}
+let lutaKet=false;
+function lutaKetlen(){fecharHQ();torre=null;modo=1;sel=[0,12];arena=4;lutaHist=false;lutaKet=true;lutar()}
+function revelacao(){lutaKet=false;abrirHQ(ROTEIRO3,CAPS3,fimCapitulo1,fimCapitulo1)}
+function fimCapitulo1(){
+ fecharHQ();const novo_=libertar(12);
+ tela('<h1>CAPÍTULO 1</h1><p class="lema">Terras Desconhecidas</p><h2>CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 KETLEN DESBLOQUEADA!</p>':''));menu.classList.add('epilogo');
+ som([196,262,330,392],2);botao('Ver a traição de novo',revelacao);botao('Menu principal',inicio)}
+// parede rochosa com a passagem, salão da Rainha dos Mares, aura e o Squad antigo
+let rocha=null,palacio=null,aura=null,antigos=null;
+function montarCenas2(){
+ rocha=no(mundo,0,0,0);palacio=no(mundo,0,0,0);antigos=no(mundo,0,0,0);
+ for(let k=0;k<70;k++){const x=-420+(k*53)%840,y=(k*37)%180;if(Math.abs(x)<52&&y<100)continue;peca(rocha,'s',['#6a5f58','#5a524e','#756a60'][k%3],60+k%4*18,46+k%3*16,30,x,y,-150-k%3*6,0)}
+ solto(rocha,geo.b,'#2a1148',1,104,104,2,0,52,-168);solto(rocha,geo.s,'#8a4ae0',.5,60,70,4,0,46,-164);
+ rocha.userData.folhas=[-1,1].map(l=>{const f=peca(rocha,'b','#655a54',52,104,14,l*26,52,-132,0);peca(f,'s','#a970ff',.12,.08,.6,-l*.3,0,.6,0);f.userData.l=l;return f});
+ solto(palacio,geo.b,'#061a3a',1,900,300,2,0,100,-215);
+ for(let k=-1;k<=1;k++){const x=k*58;solto(palacio,geo.b,k?'#0f4f8a':'#1560a0',1,52,120,2,x,78,-195);for(let n=0;n<5;n++)solto(palacio,geo.b,'#6fd8ff',.55,40,2,1,x+(n%2?5:-5),32+n*15,-193);peca(palacio,'b','#d8b85a',4,128,5,x-29,78,-192,0)}
+ peca(palacio,'b','#d8b85a',180,6,6,0,142,-192,0);solto(palacio,geo.s,'#eafaff',1,22,22,2,40,118,-193);
+ [-240,-160,-105,135,190,260].forEach(x=>{peca(palacio,'c','#2a7a8a',24,190,24,x,95,-160,0);[8,180].forEach(y=>peca(palacio,'b','#d8b85a',34,10,34,x,y,-160,0))});
+ peca(palacio,'b','#7a1f5a',230,1,44,-60,.6,-40,0);
+ peca(palacio,'b','#d8a830',42,18,28,62,9,-80);peca(palacio,'b','#b0306a',34,6,26,62,20,-78,0);peca(palacio,'b','#d8a830',46,66,7,62,46,-95);
+ [-22,22].forEach(x=>{peca(palacio,'b','#d8a830',7,16,28,62+x,26,-80);peca(palacio,'s','#3fe0d0',10,10,10,62+x,82,-95)});peca(palacio,'s','#ffd24a',18,14,8,62,82,-95);
+ aura=no(mundo,0,0,0);solto(aura,geo.s,'#ffc83d',.2,40,66,40,0,30,0);for(let k=0;k<10;k++)solto(aura,geo.s,'#ffe9a0',.8,4,9,4,0,0,0);
+ for(let i=0;i<8;i++){const m=modelo(i);posar(m,'frente',1,0);m.scale.multiplyScalar(.5);m.position.set((i-3.5)*19,96+(i%2)*3,-64);fantasma(m,true);m.traverse(n=>{if(n.isMesh&&n.material.opacity>0)n.material.opacity=.62});antigos.add(m)}
+ solto(antigos,geo.k,'#39d0ff',.3,170,2,34,0,93,-64);
+ rocha.visible=palacio.visible=aura.visible=antigos.visible=false}
+function cenarioHist2(){
+ if(!rocha)return;
+ const h=HQ;rocha.visible=!!h&&h.mapa=='rocha';palacio.visible=!!h&&h.mapa=='palacio';antigos.visible=!!h&&!!h.antigos;aura.visible=!!h&&!!h.aura;
+ if(rocha.visible){h.porta=Math.min(150,h.porta+1);const k=Math.max(0,h.porta-50)/100;rocha.userData.folhas.forEach(f=>f.position.x=f.userData.l*(26+k*50))}
+ if(aura.visible){const a=h.a[0];aura.position.set(a.x,0,a.z);aura.children.forEach((m,k)=>{if(!k)m.scale.set(40+Math.sin(T*.2)*5,66+Math.sin(T*.25)*7,40);else m.position.set(Math.cos(k*.7+T*.08)*24,(T*1.6+k*17)%68,Math.sin(k*.7+T*.08)*24)})}
+ if(antigos.visible)antigos.position.y=Math.sin(T*.05)*2}
+// Caverna das Latinhas: estoques, bancadas, experimentos e área de treino
+(()=>{const q=cenarios[4],lata=(x,y,z,k)=>{peca(q,'k',['#c9ced6','#39e07a','#a970ff','#e8323c'][k%4],6,9,6,x,y,z,0);peca(q,'k','#8a9098',6.2,1.4,6.2,x,y+4,z,0)};
+ solto(q,geo.b,'#14101f',1,900,300,2,0,100,-225);
+ for(let k=0;k<64;k++){const x=-410+(k*67)%820,y=(k*41)%170;peca(q,'s',['#3d3650','#4a4460','#332d45'][k%3],70+k%4*16,48+k%3*18,34,x,y,-205+k%3*4,0)}
+ for(let k=0;k<24;k++){const x=-330+(k*59)%660;peca(q,'c','#4a4460',12+k%3*6,26+k%4*11,12+k%3*6,x,172-(k%4)*5,-165+k%2*14,0).rotation.z=0}
+ [-190,190].forEach(cx=>{[22,48,74].forEach((y,n)=>{peca(q,'b','#5a3f2c',96,3,16,cx,y-6,-150);for(let k=0;k<11;k++)lata(cx-42+k*8.4,y,-150,k+n)});[-46,46].forEach(d=>peca(q,'b','#3a2a20',4,84,14,cx+d,40,-150,0))});
+ for(let l=0;l<5;l++)for(let k=0;k<5-l;k++)lata(-118+k*7+l*3.5,5+l*9,-118,k+l);
+ [-74,74].forEach((cx,n)=>{peca(q,'b','#6b4a30',56,5,20,cx,26,-160);[-24,24].forEach(d=>peca(q,'b','#4a3020',5,24,16,cx+d,12,-160,0));
+  [['#8a4ae0',-18],['#39e07a',-2],['#39d0ff',15]].forEach(([c,d],k)=>{solto(q,geo.s,c,.85,11,11+k*2,11,cx+d,36,-160);peca(q,'c','#dfe6ea',3,9,3,cx+d,45,-160,0)})});
+ peca(q,'k','#24202c',36,22,36,0,11,-168);solto(q,geo.k,'#39e07a',1,30,2,30,0,23,-168);for(let k=0;k<7;k++)solto(q,geo.s,'#8affb0',.45,6+k%3*3,6+k%3*3,6,-10+k*3.5,30+(k*13)%34,-168);
+ peca(q,'k','#4a3a72',240,.8,150,0,.4,-52,0);peca(q,'k','#8a6ac0',190,.9,118,0,.5,-52,0);peca(q,'k','#4a3a72',176,1,108,0,.6,-52,0);
+ [-228,228].forEach(x=>{peca(q,'c','#8a6a48',9,34,9,x,17,-104);peca(q,'c','#c29a6a',22,30,22,x,48,-104);peca(q,'s','#c29a6a',16,16,16,x,70,-104);peca(q,'k','#e8323c',23,3,23,x,50,-104,0)});
+ [-288,-140,140,288].forEach((x,k)=>{[[0,0,34],[9,4,22],[-9,3,24]].forEach(([dx,dz,h])=>solto(q,geo.c,k%2?'#b06aff':'#c9ced6',.85,8,h,8,x+dx,h/2,-128+dz).rotation.z=dx*.03)})})();
 function loop(t){ac+=Math.min(100,t-ant);ant=t;while(ac>16.6){ac-=16.6;if(estado=='luta'&&!pausado){if(intro)contar();else if(para)para--;else passo()}else if(estado=='historia')passoHistoria()}
  if(estado=='luta')desenhar();else if(estado=='historia')desenharHistoria();requestAnimationFrame(loop)}
 function medir(){W=Math.round(Math.max(260,Math.min(420,180*innerWidth/innerHeight)));cv.width=W*3;cv.height=540;g.setTransform(3,0,0,3,0,0);
@@ -1394,7 +1677,7 @@ function masmorra(c){
  const v=x.createRadialGradient(w/2,h*.55,Math.min(w,h)*.3,w/2,h*.55,Math.max(w,h)*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#000d');r(0,0,w,h,v)}
 let dupla=[];
 function inicio(){
- torre=null;lutaHist=false;
+ torre=null;lutaHist=false;lutaKet=false;
  // sorteia dois lutadores diferentes dos da última vez
  const livres=P.map((_,i)=>i).filter(i=>!dupla.includes(i)&&!trancado(i)),sortear=()=>livres.splice(Math.random()*livres.length|0,1)[0];
  dupla=[sortear(),sortear()];
@@ -1443,7 +1726,7 @@ function escolher(){
   pg.firstChild.append(lutador(i,1,'frente'));
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
-  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==12?'🔒 Vença o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
+  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==12?'🔒 Conclua o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
   ok.onclick=()=>{sel.push(i);if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
     const rotulo=t=>ok.innerHTML=t+' '+preco+' '+MOEDA_IMG;rotulo('🔒 Comprar por');
