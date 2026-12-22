@@ -142,6 +142,14 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #hq-botoes{position:absolute;top:max(5px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between}
 #hq-botoes button{min-height:32px;padding:3px 12px;font-size:13px}
 #hq-toque{position:absolute;right:12px;bottom:max(4px,env(safe-area-inset-bottom));font-size:10px;color:#fff9;pointer-events:none}
+#hq.deitado #hq-quadro{inset:0;border:0;outline:0}
+#hq.deitado #hq-baixo{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));align-items:flex-end;padding:0}
+#hq.deitado #hq-balao{max-width:640px;padding:11px 16px 9px;box-shadow:0 4px 14px #0008}
+#hq.deitado #hq-balao p{font-size:clamp(13px,4.2vh,19px)}
+#hq.deitado #hq-cap{left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));border:2px solid #000;border-radius:6px}
+#hq.deitado #hq-botoes{left:auto;right:max(8px,env(safe-area-inset-right));justify-content:flex-end;gap:8px}
+#hq.deitado #hq-som{right:6%;bottom:auto;top:52px}
+#hq.deitado #hq-toque{bottom:max(2px,env(safe-area-inset-bottom));text-shadow:1px 1px 2px #000}
 #menu.epilogo{background:radial-gradient(circle at 50% 35%,#2f6f8f,#0b0620 70%)}
 #menu.epilogo .lema{font-style:italic;font-size:clamp(14px,4.6vmin,20px);max-width:34ch}
 </style></head><body>
@@ -996,6 +1004,9 @@ function prologo(){
 function medirHQ(){
  if(!HQ||estado!='historia')return;
  const w=innerWidth,h=innerHeight,m=8,topo=46,baixo=Math.max(128,Math.min(230,h*.3));
+ const deitado=HQ.deitado=w>h;$('#hq').classList.toggle('deitado',deitado);HQ.corte=true;
+ if(deitado){HQ.q={x:0,y:0,w,h};$('#hq-quadro').style.cssText='';$('#hq-baixo').style.cssText='';
+  const k=Math.min(2,devicePixelRatio||1);rd.setSize(w*k,h*k,false);tela3.style.cssText=`left:0;top:0;width:${w}px;height:${h}px;right:auto;bottom:auto`;cam.aspect=w/h;cam.updateProjectionMatrix();return}
  const pw=w-m*2,ph=Math.max(90,Math.min(h-topo-baixo-m,pw/1.15));
  const sobra=Math.max(0,h-topo-ph-baixo-m),y=topo+sobra/2;
  HQ.q={x:m,y,w:pw,h:ph};
@@ -1044,7 +1055,7 @@ function desenharHistoria(){
   ratosSala.forEach((r,k)=>r.position.x=r.userData.base+Math.sin(T*.03+k*2)*7)}
  const pisca=HQ.luz=='pisca'?(T%22<9?.25:1):HQ.luz=='roxa'?.7:1;
  mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):'#173a52');luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
- chao.material=mat(sala?MAPAS[2].chao:'#3b2a5e');
+ chao.material=mat(sala?MAPAS[2].chao:'#3b2a5e');chao.scale.z=420;
  // atores
  for(const i in HQ.a){const a=HQ.a[i],m=a.m,quem=HQ.quem==i||HQ.quem=='T'&&i!=10;
   m.visible=!a.some;if(a.some)continue;
@@ -1078,10 +1089,15 @@ function desenharHistoria(){
  const br=$('#hq-branco');if(br){br.style.transitionDuration=HQ.branco?'.7s':'1.2s';br.style.opacity=HQ.branco}
  // câmera: fecha em quem fala e abre nas cenas
  const asp=HQ.q.w/HQ.q.h,a=typeof HQ.quem=='number'?HQ.a[HQ.quem]:null;let v;
- if(a&&!a.some){const H=P[a.i][2],sent=a.modo=='sofa'?16:a.modo=='chao'?-13:a.modo=='ko'&&!a.de_pe?-30:0,perto=Array.isArray(s)?(HQ.quem==10&&HQ.holo?340:205):230;
+ if(a&&!a.some){const H=P[a.i][2],sent=a.modo=='sofa'?-2:a.modo=='chao'?-13:a.modo=='ko'&&!a.de_pe?-30:0,perto=Array.isArray(s)?(HQ.quem==10&&HQ.holo?340:205):230;
   v={x:a.ax,y:H*.68+sent+(HQ.holo&&HQ.quem==10?26:0),z:a.az,d:Math.max(perto,86/(.536*asp))}}
  else v={x:0,y:HQ.holo?62:46,z:-60,d:Math.max(300,350/(.536*asp))};
- if(HQ.longe){v={x:0,y:90,z:-80,d:Math.min(900,420+HQ.t*1.1)/Math.min(1,asp)}}
+ // deitado: a cabeça fica no alto da tela e os pés acima do balão
+ if(HQ.deitado){const sent=a&&!a.some?(a.modo=='sofa'?-2:a.modo=='chao'?-13:0):0;
+  let alto;if(a&&!a.some){alto=a.modo=='ko'&&!a.de_pe?36:P[a.i][2]+12+sent;v.d=215;if(HQ.holo&&HQ.quem==10){alto=136;v.d=330}}
+  else{alto=HQ.holo?136:70;v.d=Math.max(300,350/(.536*asp))}
+  v.y=alto-.34*.536*v.d}
+ if(HQ.longe){v={x:0,y:HQ.deitado?60:90,z:-80,d:Math.min(900,(HQ.deitado?330:420)+HQ.t*1.1)/Math.min(1,asp)}}
  if(!HQ.cam||HQ.corte){HQ.cam={...v};HQ.corte=false}
  const c=HQ.cam;for(const k in v)c[k]+=(v[k]-c[k])*.09;
  const tr=HQ.treme?(Math.random()-.5)*4:0;
@@ -1090,7 +1106,7 @@ function desenharHistoria(){
  // rabinho do balão aponta para quem fala
  const rabo=document.querySelector('#hq-balao i');if(rabo){let fx_=.5;if(a&&!a.some)fx_=.5+(a.x-c.x)/(2*(c.z+c.d-a.z)*.268*asp);rabo.style.left=Math.max(8,Math.min(92,fx_*100))+'%'}}
 function fecharHQ(){
- const d=$('#hq');if(d)d.remove();HQ=null;tela3.style.cssText='';
+ const d=$('#hq');if(d)d.remove();HQ=null;tela3.style.cssText='';chao.scale.z=240;
  if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false}
  medir()}
 function fimPrologo(){
