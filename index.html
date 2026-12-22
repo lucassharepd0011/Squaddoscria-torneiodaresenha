@@ -148,6 +148,8 @@ const P=[
 const CHEFES=[8];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
 const PRECO={9:1500};
+// TESTE: Squad Coin infinita. Fica false no GitHub; só a versão do link do Claude é publicada com true.
+const TESTE=false;
 const lado=i=>i==8?['VILÃ','#ff3b4f']:i==9?['ANTI-HERÓI','#b9b9c6']:['HERÓI','#3fe070'];
 try{const v=JSON.parse(localStorage.getItem('squad-chefes'));if(Array.isArray(v))livres_=v;if(localStorage.getItem('squad-joyce')=='1'&&!livres_.includes(8))livres_.push(8)}catch(e){}
 const chefe=i=>CHEFES.includes(i),trancado=i=>(chefe(i)||!!PRECO[i])&&!livres_.includes(i);
@@ -297,7 +299,7 @@ const MOEDA_IMG='<img class="sc" alt="Squad Coin" src="data:image/png;base64,iVB
 function mostrarMoedas(){let e=document.getElementById('moedas');
  if(!e){e=document.createElement('div');e.id='moedas';document.body.append(e)}
  const sim=!!conta&&estado=='menu';e.style.display=sim?'flex':'none';document.body.classList.toggle('commoedas',sim);
- e.innerHTML=MOEDA_IMG+moedas;e.setAttribute('aria-label',moedas+' Squad Coin')}
+ e.innerHTML=MOEDA_IMG+(TESTE?'∞':moedas);e.setAttribute('aria-label',(TESTE?'infinitas':moedas)+' Squad Coin')}
 const limpar=d=>({visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
  chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>CHEFES.includes(i)||!!PRECO[i])});
@@ -935,11 +937,11 @@ function escolher(){
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
-  ok.onclick=()=>{sel.push(i);if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';
+  ok.onclick=()=>{sel.push(i);if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
     const rotulo=t=>ok.innerHTML=t+' '+preco+' '+MOEDA_IMG;rotulo('🔒 Comprar por');
-    ok.onclick=()=>{clique();if(moedas<preco){ok.textContent='Faltam '+(preco-moedas)+' Squad Coin';delete ok.dataset.ok;return}
+    ok.onclick=()=>{clique();if(!TESTE&&moedas<preco){ok.textContent='Faltam '+(preco-moedas)+' Squad Coin';delete ok.dataset.ok;return}
      if(!ok.dataset.ok){ok.dataset.ok=1;rotulo('Confirmar compra:');return}
-     moedas-=preco;libertar(i);mostrarMoedas();som([523,659,784],.6);const onde=rolo.scrollTop;escolher();$('#rolo').scrollTop=onde}}
+     if(!TESTE)moedas-=preco;libertar(i);mostrarMoedas();som([523,659,784],.6);const onde=rolo.scrollTop;escolher();$('#rolo').scrollTop=onde}}
   pg.lastChild.append(ok);rolo.append(pg)});
  ajustar();document.fonts&&document.fonts.ready.then(ajustar);
  const atual=()=>Math.max(0,Math.min(P.length-1,Math.round(rolo.scrollTop/(rolo.clientHeight||1))));
@@ -957,7 +959,7 @@ function versus(){tela('<h1>VS</h1>'+(modo==1?'<p>Dificuldade: '+NIVEIS[nivel].n
 function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=220;religar();mostrarMoedas();controles()}
 function iniciarTorre(eu){
  ganho='';
- const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)).sort(()=>Math.random()-.5);fila.push(...CHEFES.filter(i=>i!=eu));torre={eu,fila,andar:0};telaTorre()}
+ const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)&&!trancado(i)).sort(()=>Math.random()-.5);fila.push(...CHEFES.filter(i=>i!=eu));torre={eu,fila,andar:0};telaTorre()}
 function cena(campeao,pose,html,botoes){
  tela(`<canvas id="fundo"></canvas><div id="confete"></div><div id="campeao"></div><div id="resultado">${html}</div><div id="acoesv"></div>`);
  menu.classList.add('vitoria');masmorra($('#fundo'));$('#campeao').append(lutador(campeao,1,pose));
