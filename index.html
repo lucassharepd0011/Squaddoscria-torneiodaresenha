@@ -581,15 +581,14 @@ function passo(){
    if(o.hp<hp){if(s.j||s.t=='rato')o.devagar=240;if(s.t=='sopro')o.vx=Math.sign(s.vx)*13;if(s.t=='mare')o.vx=Math.sign(s.vx)*12;if(s.t=='faxina')o.vx=Math.sign(s.vx)*12;if(s.t=='copo'){o.frouxo=300;fx.push({x:o.x,y:135-o.y-P[o.i][2]-8,vx:0,vy:-.3,t:50,txt:'DEFESA BAIXA!',c:'#e08aff'})}if(s.t=='roupa'&&!o.k.b){o.trava=o.dur=o.preso=70;o.acao='hit'}if(s.t=='carro'&&!o.k.b){o.vy=5;o.vx=Math.sign(s.vx)*8}if(s.t=='bass'&&!o.k.b){o.trava=o.dur=45;o.acao='hit'}}return false}
   return s.b>0||s.x>-40&&s.x<W+40});
  fx=fx.filter(p=>{p.x+=p.vx;p.y+=p.vy;return --p.t>0});
- if(!fim&&F.some(f=>f.hp<=(lutaKet?25:0)))acabar()}
+ if(!fim&&F.some(f=>f.hp<=0))acabar()}
 function acabar(){
- if(lutaKet){fim=1;aviso='A luta foi interrompida!';return} // o roteiro não define vencedor
  fim=1;const [a,b]=F,w=a.hp==b.hp?null:a.hp>b.hp?a:b;
  if(w){w.v++;if(!w.apanhou)w.perfeito=true}aviso=w?P[w.i][0]+' levou o round':'Empate'}
 function proximo(){
- if(lutaKet)return revelacao();
  const w=F.find(f=>f.v>=2);
- if(w)return vitoria(w);
+ // luta contra a Ketlen: melhor de três normal; no fim entra a traição, sem a história declarar vencedor
+ if(w)return lutaKet?revelacao():vitoria(w);
  F=F.map(f=>Object.assign(novo(f.i,f.n),{v:f.v,perfeito:f.perfeito,en:Math.max(f.en,energiaInicial(f)),k:f.k}));tiros=[];fx=[];fim=0;tempo=99;aviso='';intro=220;religar()}
 let audio,mestre,musica,ruido,mudo=false,compasso=0,quando_=0;
 function ligar(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -1493,7 +1492,7 @@ const ROTEIRO2=[
 ];
 // Cena 15: a ficha não traz falas; estas são curtas, com os bordões da Ketlen, e não dizem quem venceu
 const ROTEIRO3=[
-{go:'y15',n:'A luta é interrompida antes de ter um vencedor. Ketlen se afasta, rindo.'},
+{go:'y15',n:'Antes que alguém comemore, Ketlen se afasta, rindo.'},
 ['K','Veiiiii... vocês acreditaram mesmo que eu vim ajudar?','r',1],
 ['L','Como é que é?','s'],
 ['K','Se toca, menino. Eu me aproximei de vocês de propósito. Tudo planejado, juro.','r'],
