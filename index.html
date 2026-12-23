@@ -3323,10 +3323,51 @@ function fimDaLuta(w){
  if(w.n==1){cena(w.i,'festa',`<h1>Você caiu</h1><p>${P[w.i][0]} venceu no ${torre.andar+1}º andar</p>${ganho}`,[['Tentar de novo',telaTorre],['Menu principal',inicio]]);return}
  const rival=fila[torre.andar];if(chefe(rival)&&libertar(rival))torre.novo=rival;
  const aviso_=torre.novo!=null?'<p><b>Novo personagem: '+P[torre.novo][0]+'!</b></p>':'';
- if(++torre.andar<fila.length){telaTorre();som([330,392,523],.5);return}
+ if(++torre.andar<fila.length){subirTorre(()=>{telaTorre();som([330,392,523],.5)});return}
  const dificil=nivel=='dificil';if(dificil)coroar(eu);
- cena(eu,'festa',`<h1>Torre zerada!</h1><h2>${P[eu][0]}</h2><p>${dificil?'♛ Bônus desbloqueado: '+BONUS:'Zere no Difícil para ganhar o bônus'}</p>${aviso_}${ganho}`,[['Menu principal',inicio]]);
- som([262,330,392],.3);som([392,523,659],.8,.3)}
+ subirTorre(()=>{cena(eu,'festa',`<h1>Torre zerada!</h1><h2>${P[eu][0]}</h2><p>${dificil?'♛ Bônus desbloqueado: '+BONUS:'Zere no Difícil para ganhar o bônus'}</p>${aviso_}${ganho}`,[['Menu principal',inicio]]);
+ som([262,330,392],.3);som([392,523,659],.8,.3)})}
+// animação entre os andares: o derrotado cai, o campeão sobe e o próximo rival aparece (tocar na tela pula)
+function subirTorre(depois){
+ const {eu,fila,andar}=torre,n=fila.length,topo=andar>=n,boss=!topo&&chefe(fila[andar]);
+ tela('<canvas id="subida" style="position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer"></canvas>');
+ const c=$('#subida'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight;
+ const eu_=lutador(eu,1,'idle'),festa=lutador(eu,1,'festa'),caiu=lutador(fila[andar-1],-1,'hit'),prox=topo?null:lutador(fila[andar],-1,'idle');
+ const fh=Math.max(96,Math.min(190,h*.27)),tw=Math.min(w*.92,440),x0=(w-tw)/2,base=h*.7,sh=fh*1.08,sw=sh*.8;
+ const suave=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},ret=(a,b,l,a_,k)=>{x.fillStyle=k;x.fillRect(a,b,l,a_)};
+ const escrito=(t,cx,cy,px,k)=>{x.font='900 '+px+'px Bungee,system-ui,sans-serif';while(px>9&&x.measureText(t).width>w-20)x.font='900 '+(--px)+'px Bungee,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=px/4;x.lineJoin='round';x.strokeStyle='#160b26';x.strokeText(t,cx,cy);x.fillStyle=k;x.fillText(t,cx,cy)};
+ const boneco=(img,cx,pe,gira=0,alfa=1)=>{x.save();x.globalAlpha=alfa;x.translate(cx,pe-sh*.4);x.rotate(gira);x.drawImage(img,-sw/2,-sh*.5,sw,sh);x.restore()};
+ let ini=0,fim_=false,passo_=0;const dur=topo?3.6:3.2;
+ const acabar=()=>{if(fim_)return;fim_=true;if(c.isConnected)depois()};
+ const toque=performance.now();c.onpointerdown=()=>{if(performance.now()-toque>350)acabar()};
+ const quadro=agora=>{if(fim_||!c.isConnected)return;if(!ini)ini=agora;const s=(agora-ini)/1000;
+  const sobe=suave((s-.8)/1.1),pos=andar-1+sobe,tela_y=k=>base-(k-pos)*fh;
+  ret(0,0,w,h,'#140c26');for(let k=0;k<50;k++)ret((k*97)%w,((k*53+pos*fh*.25)%h),2,2,k%3?'#6a5a9a':'#ffe7a0');
+  // torre: um bloco de pedra por andar
+  for(let k=0;k<n;k++){const y=tela_y(k);if(y<-10||y-fh>h)continue;const feito=k<andar-1||(k==andar-1&&s>.55);
+   ret(x0,y-fh,tw,fh,feito?'#5a4426':chefe(fila[k])?'#4a1a2a':'#3a3150');
+   for(let l=0;l*22<fh;l++)for(let m=-1;m*56<tw;m++){const bx=Math.max(x0,x0+m*56+(l%2)*28),bl=Math.min(x0+tw,x0+m*56+(l%2)*28+54)-bx;if(bl>0)ret(bx,y-fh+l*22,bl,20,'#ffffff0c')}
+   [.3,.7].forEach(f=>{const jx=x0+tw*f;x.fillStyle='#0d0814';x.beginPath();x.arc(jx,y-fh*.6,15,Math.PI,0);x.lineTo(jx+15,y-fh*.3);x.lineTo(jx-15,y-fh*.3);x.fill()});
+   [14,tw-14].forEach(dx=>{ret(x0+dx-2,y-fh*.55,4,16,'#6b4a2a');x.fillStyle=Math.sin(s*18+dx+k)>0?'#ffb02a':'#ff7a1a';x.beginPath();x.ellipse(x0+dx,y-fh*.62,5,9,0,0,7);x.fill()});
+   ret(x0-9,y-9,tw+18,12,feito?'#ffc83d':'#8a7fb0');
+   escrito((k+1)+'º'+(feito?' ✔':chefe(fila[k])?' BOSS':''),x0+tw/2,y-fh+18,14,feito?'#ffc83d':'#e8e0ff')}
+  const yr=tela_y(n);if(yr>-10){ret(x0-9,yr-9,tw+18,12,'#ffc83d');for(let m=0;m<8;m++)ret(x0+m*tw/7.6,yr-28,tw/15,20,'#6a5a9a');escrito('👑',x0+tw*.5,yr-fh*.95,34,'#ffc83d')}
+  const ex=x0+tw*.27,dx_=x0+tw*.73;
+  // o derrotado voa para fora da torre
+  if(s<1.5){const q=Math.max(0,s-.35);boneco(caiu,dx_+q*w*.75,tela_y(andar-1)-6-q*fh*2.2+q*q*fh*2.4,q*9,1-suave((s-1.1)/.4))}
+  if(s<.55)escrito(s<.3?'POW!':'K.O.!',dx_,tela_y(andar-1)-sh*.6,Math.round(26+Math.sin(s*20)*4),'#ff5a3c');
+  if(prox&&s>1.9){const q=suave((s-1.9)/.4);boneco(prox,dx_+(1-q)*w*.5,tela_y(andar)-6,0,q)}
+  // o campeão pula para o andar de cima
+  const pulo=Math.sin(Math.PI*sobe)*fh*.45;
+  boneco(s>2.1&&topo?festa:eu_,ex+(topo?sobe*tw*.23:0),tela_y(pos)-6-pulo-(topo&&s>2.1?Math.abs(Math.sin(s*7))*14:0));
+  const t_=Math.max(34,h*.09);
+  escrito(topo?'TOPO DA TORRE!':s<1.9?andar+'º andar vencido!':(boss?'⚠ CHEFE: '+P[fila[andar]][0]:'Próximo: '+P[fila[andar]][0]),w/2,t_,24,s>1.9&&boss?'#ff4f6d':'#ffc83d');
+  if(!topo&&s>2.2)escrito('VS',w/2,tela_y(andar)-sh*.45,Math.round(30+14*(1-suave((s-2.2)/.25))),boss?'#ff4f6d':'#fff');
+  if(topo&&s>2)for(let k=0;k<60;k++)ret((k*61+s*30*(k%3))%w,((k*47+(s-2)*(120+k%5*40))%h),5,8,['#ffc83d','#ff4f8b','#39d0ff','#8fe04a'][k%4]);
+  escrito('toque para pular',w/2,h-18,11,'#c9bfe8');
+  if(passo_==0){passo_=1;som([140,90],.2)}if(passo_==1&&s>.8){passo_=2;som([262,330,392,523],.6)}if(passo_==2&&s>1.95){passo_=3;boss?som([110,82,65],.6):som([523,659],.2)}
+  if(s>=dur)return acabar();requestAnimationFrame(quadro)};
+ requestAnimationFrame(quadro)}
 function ajustarVitoria(){const r=$('#resultado');if(!r)return;r.style.fontSize='';let n=18;while(n>7&&r.scrollHeight>r.clientHeight+1)r.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarVitoria);
 function vitoria(w){
