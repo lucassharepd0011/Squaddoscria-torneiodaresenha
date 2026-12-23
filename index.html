@@ -204,6 +204,7 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 }
 @media (orientation:landscape) and (max-height:320px){#menu.vs{gap:2px}#menu.vs canvas{height:18vh!important}#menu.vs h1{font-size:19px}#mapas img{aspect-ratio:2}#menu.vs button.forte{min-height:30px}}
 
+.classe{line-height:1.25}.classe b,#rolo .classe b,#pausa .classe b{display:inline-block;padding:0 8px;border:2px solid var(--c);border-radius:20px;color:var(--c);text-transform:uppercase;margin-right:4px}
 .lado{position:absolute;top:6px;left:6px;z-index:2;padding:2px 9px;border:2px solid;border-radius:6px;background:#000c;font:13px 'Russo One',monospace;letter-spacing:1px}
 #rolo .comprar .sc{width:1.7em;height:1.7em;vertical-align:middle}
 #hq{position:fixed;inset:0;z-index:5;cursor:pointer;background:transparent}
@@ -455,6 +456,22 @@ function ganharXP(i,venceu,invicto,perfeito){
  const n=nivelDe(i);
  ganho=`<p class="moeda">${MOEDA_IMG}<b>+${pr.total} Squad Coin</b></p>${pr.motivo?`<p>Bônus de ${pr.total-pr.base}: ${pr.motivo}</p>`:''}<p><b>+${q} XP</b> para ${P[i][0]}</p>${barraXP(i)}${n>antes?`<p><b>Subiu de nível!</b> ${GANHO_NIVEL[n-1]}</p>`:''}`}
 const energiaInicial=f=>f.bonus?30:f.nv==3?15:0;
+// ===== classes: cada uma muda a luta, sem mexer nas animações =====
+// vel: velocidade; dano: golpes e habilidades; golpe/hab: só um dos dois; defesa: quanto do dano recebe;
+// recarga: rapidez das habilidades; energia: rapidez do especial; regen: vida por quadro depois de 3s sem apanhar
+const CLASSES={
+ tanque:{nome:'Tanque',icone:'🛡️',cor:'#6fa8dc',texto:'Recebe 18% menos dano, mas anda mais devagar.',defesa:.82,vel:.88},
+ lutador:{nome:'Lutador',icone:'👊',cor:'#ff8a3d',texto:'Golpes 15% mais fortes e um pouco mais resistente.',golpe:1.15,defesa:.95},
+ assassino:{nome:'Assassino',icone:'🗡️',cor:'#ff4f6d',texto:'Anda 18% mais rápido e bate mais forte, mas apanha mais.',vel:1.18,golpe:1.1,defesa:1.06},
+ controlador:{nome:'Controlador',icone:'🌀',cor:'#a970ff',texto:'Habilidades recarregam 25% mais rápido.',recarga:1.25},
+ mago:{nome:'Mago',icone:'🔮',cor:'#d36bff',texto:'Habilidades 20% mais fortes, mas apanha um pouco mais.',hab:1.2,defesa:1.08},
+ suporte:{nome:'Suporte',icone:'💚',cor:'#3fe070',texto:'Recupera vida aos poucos quando fica sem apanhar.',regen:.015},
+ trapaceiro:{nome:'Trapaceiro',icone:'🃏',cor:'#ffd21a',texto:'O especial carrega 30% mais rápido.',energia:1.3},
+ invocador:{nome:'Invocador',icone:'🐾',cor:'#8fe04a',texto:'Habilidades 12% mais fortes e recarregam mais rápido.',hab:1.12,recarga:1.12}};
+// na ordem dos personagens
+const CLASSE_DE=['controlador','assassino','suporte','tanque','invocador','lutador','assassino','tanque','mago','controlador','mago','suporte','trapaceiro','assassino','controlador','mago','trapaceiro','trapaceiro','lutador'];
+const classe=i=>({vel:1,golpe:1,hab:1,defesa:1,recarga:1,energia:1,regen:0,...CLASSES[CLASSE_DE[i]]});
+const seloClasse=i=>{const c=classe(i);return `<p class="classe" style="--c:${c.cor}"><b>${c.icone} ${c.nome}</b> ${c.texto}</p>`};
 const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n==0||modo==2),i,n,x:n?W-70:70,y:0,vx:0,vy:0,d:n?-1:1,hp:100,en:n==0||modo==2?(coroados.includes(i)?30:nivelDe(i)==3?15:0):0,acao:'',dur:0,trava:0,cd:[0,0,0],v:0,k:{},tap:0,corre:0});
 // lutadores que já zeraram a Torre no Difícil (fica salvo no aparelho)
 let torre=null,coroados=[];
@@ -549,7 +566,7 @@ function telaContas(msg){
  const ex=$('#extras');
  botaoVer($('#criar').parentNode);
  if(conta){acao(ex,'Ver minha senha',b=>{const ver=!b.dataset.ok;b.dataset.ok=ver?'1':'';b.textContent=ver?'Ocultar minha senha':'Ver minha senha';diz(ver?'Sua senha: '+lerSenha(conta):'O progresso fica salvo neste aparelho.')});acao(ex,mudo?'Som desligado':'Som ligado',b=>{alternarSom();b.textContent=mudo?'Som desligado':'Som ligado'});acao(ex,'Voltar',inicio)}}
-function dano(a,d,v,emp){
+function dano(a,d,v,emp,basico){
  if(d.hp<=0||fim)return;
  const def=d.k.b&&!d.trava&&d.y==0&&d.d!=a.d;
  if(a.ult&&d.barrado)return;
@@ -557,6 +574,8 @@ function dano(a,d,v,emp){
  if(modo==1&&a.n==1)v*=NIVEIS[nivel].dano;
  if(torre&&torre.fila){if(chefe(a.i)&&a.n==1)v*=1.15;if(chefe(d.i)&&d.n==1)v*=.8}
  if(d.confuso)v*=1.4;if(d.frouxo)v*=1.3;
+ // o especial não muda com a classe de quem ataca; a defesa de quem recebe vale sempre
+ const ca=classe(a.i),cd_=classe(d.i);if(!a.ult)v*=basico?ca.golpe:ca.hab;v*=cd_.defesa;
  const bloqueou=t=>fx.push({x:d.x,y:135-d.y-P[d.i][2]-8,vx:0,vy:-.5,t:30,txt:t,c:'#8fd8ff'});
  if(!a.ult&&d.esquiva){bloqueou('ESQUIVOU!');return}
  if(!a.ult&&d.contra){d.contra=0;bloqueou(d.i==18?'LIÇÃO!':'DEBOCHE!');d.d=a.x>d.x?1:-1;d.x=Math.max(16,Math.min(W-16,a.x-d.d*30));d.trava=0;d.acao='atk';d.dur=26;d.golpe=18;d.forca=13;d.acertou=0;som([700,350],.25);return}
@@ -565,7 +584,7 @@ function dano(a,d,v,emp){
  golpeSom(v>8,def);
  para=def?3:v>8?9:6;treme=def?2:v>8?8:4;fx.push({x:d.x-a.d*8,y:105-d.y,vx:0,vy:0,t:14,bum:def?'#8fd8ff':'#fff',v:def?'DEFESA':Math.round(v)});
  if(!def){a.seguidos=d.trava>0&&d.acao=='hit'?(a.seguidos||1)+1:1;if(a.seguidos>1&&!a.ult)fx.push({x:a.n?W-40:40,y:52,vx:0,vy:0,t:40,txt:a.seguidos+' HITS!',c:'#fff'})}
- d.apanhou=true;d.ferido=T;if(treino&&d.n==1){if(T>dicaDano)somaDano=0;somaDano+=def?v*.2:v;dicaDano=T+90}d.hp=Math.max(treino?1:0,d.hp-(def?v*.2:v));if(!a.ult){a.en=Math.min(100,a.en+v*.55);d.en=Math.min(100,d.en+v*.4)}
+ d.apanhou=true;d.ferido=T;if(treino&&d.n==1){if(T>dicaDano)somaDano=0;somaDano+=def?v*.2:v;dicaDano=T+90}d.hp=Math.max(treino?1:0,d.hp-(def?v*.2:v));if(!a.ult){a.en=Math.min(100,a.en+v*.55*ca.energia);d.en=Math.min(100,d.en+v*.4*cd_.energia)}
  if(!def){d.trava=14;d.acao='hit';d.dur=14;d.x+=a.d*(emp||5)}
  for(let k=0;k<8;k++)fx.push({x:d.x,y:135-d.y-30,vx:Math.random()*4-2,vy:Math.random()*-3,t:18,c:def?'#8fd8ff':P[a.i][11]})}
 let para=0,treme=0;
@@ -692,7 +711,9 @@ function passo(){
  if(modo==1&&!fim&&(!treino||boneco==2))cpu(F[1]);
  F.forEach(f=>{
   const o=F[1-f.n],k=f.k;
-  f.cd=f.cd.map(c=>c&&c-1);['gcd','confuso','velho','devagar','aco','sentado','guarda','meio','instinto','firme','oculto','redemoinho','cortina','nevoa','some','portal','preso','almoco','frouxo','caixa','festa','coracao','charme','tonto','silencio','contra','esquiva','voltas'].forEach(e=>{if(f[e])f[e]--});
+  const cl=classe(f.i);f.cd=f.cd.map(c=>c&&Math.max(0,c-cl.recarga));
+  if(cl.regen&&f.hp>0&&f.hp<100&&!fim&&!f.ult&&T-(f.ferido||0)>180)f.hp=Math.min(100,f.hp+cl.regen);
+  ['gcd','confuso','velho','devagar','aco','sentado','guarda','meio','instinto','firme','oculto','redemoinho','cortina','nevoa','some','portal','preso','almoco','frouxo','caixa','festa','coracao','charme','tonto','silencio','contra','esquiva','voltas'].forEach(e=>{if(f[e])f[e]--});
   f.hist=f.hist||[];if(T%6==0){f.hist.push(f.x);if(f.hist.length>30)f.hist.shift()}if(f.dur)f.dur--;else f.acao='';if(f.trava)f.trava--;
   if(!f.dur&&!f.y)f.d=o.x>f.x?1:-1;
   const livre=!f.trava&&!f.dur&&f.hp>0&&!fim;
@@ -705,11 +726,11 @@ function passo(){
   if(f.sentado)f.en=Math.min(100,f.en+.1);
   if(f.carga){if(f.acao=='hit')f.carga=0;else if(!--f.carga){f.acao='atk';f.dur=28;f.golpe=20;f.forca=19;f.acertou=0;f.vx=f.d*7}}
   if(f.zona&&!--f.zona.t)f.zona=0;const dentro=f.zona&&Math.abs(f.x-f.zona.x)<55&&!f.firme,mudez=dentro&&f.zona.k=='silencio';if(mudez)f.silencio=Math.max(f.silencio||0,2);const lento=dentro?mudez?.6:.35:1;
-  f.x+=m*(f.corre?2.4:1.2)*lento*((f.velho||f.devagar)&&!f.firme?.5:1)*(f.tonto?.6:1)*(f.festa?1.45:1)+f.vx;f.vx*=.75;f.andando=m;
+  f.x+=m*(f.corre?2.4:1.2)*cl.vel*lento*((f.velho||f.devagar)&&!f.firme?.5:1)*(f.tonto?.6:1)*(f.festa?1.45:1)+f.vx;f.vx*=.75;f.andando=m;
   if(livre&&k.u&&!f.y)f.vy=lento<1?3.8:6.2;
   f.y+=f.vy;if(f.y>0)f.vy-=.34;if(f.y<=0){f.y=0;f.vy=0}
   f.x=Math.max(16,Math.min(W-16,f.x));
-  if(f.acao=='atk'&&!f.acertou&&f.dur<=f.golpe&&f.dur>f.golpe-7){const dx=(o.x-f.x)*f.d;if(dx>-12&&dx<48&&Math.abs(o.y-f.y)<38&&!(o.k.d&&!o.y&&f.y>12)){f.acertou=1;dano(f,o,f.forca,f.forca>8?14:7);if(f.cadeia=='LLH'&&!o.k.b)o.vy=4.5;
+  if(f.acao=='atk'&&!f.acertou&&f.dur<=f.golpe&&f.dur>f.golpe-7){const dx=(o.x-f.x)*f.d;if(dx>-12&&dx<48&&Math.abs(o.y-f.y)<38&&!(o.k.d&&!o.y&&f.y>12)){f.acertou=1;dano(f,o,f.forca,f.forca>8?14:7,true);if(f.cadeia=='LLH'&&!o.k.b)o.vy=4.5;
    if(modo==1&&f.n==1&&(f.cadeia=='L'||f.cadeia=='LL')&&Math.random()<NIVEIS[nivel].combo)f.fila=Math.random()<.6?'L':'H'}}
   if(f.acao!='atk'){f.cadeia='';f.fila=''}else if(f.fila&&f.dur<=f.golpe-2){const prox=f.fila;f.fila='';agir(f,prox)}
   if(f.onda)f.onda--;
@@ -2286,7 +2307,7 @@ function pausar(){
  const i=F[0].i,p=P[i],c=FICHA[i],d=document.createElement('div');d.id='pausa';
  d.innerHTML=`<h2>Jogo pausado</h2><div class="colunas"><section><h3>Combos</h3>
   <p><b>Leve, Leve, Leve</b> Sequência de três golpes</p><p><b>Leve, Leve, Forte</b> Lançador: joga para cima</p><p><b>Leve, Forte</b> Pancada pesada</p></section>
-  <section><h3>${p[0]}</h3>${barraXP(i)}${p[12].map((h,k)=>`<p><b>${h.split(':')[0]}</b> ${c[4][k]}</p>`).join('')}<p><b>Ultimate: ${p[13]}</b> ${c[5]}</p></section></div><div class="botoes"></div>`;
+  <section><h3>${p[0]}</h3>${seloClasse(i)}${barraXP(i)}${p[12].map((h,k)=>`<p><b>${h.split(':')[0]}</b> ${c[4][k]}</p>`).join('')}<p><b>Ultimate: ${p[13]}</b> ${c[5]}</p></section></div><div class="botoes"></div>`;
  const botoes=d.querySelector('.botoes'),novoBotao=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{clique();fn(b)};botoes.append(b)};
  novoBotao('Continuar',continuar);novoBotao(mudo?'Som desligado':'Som ligado',b=>{alternarSom();b.textContent=mudo?'Som desligado':'Som ligado'});if(treino){novoBotao('Adversário '+BONECO[boneco],b=>{boneco=(boneco+1)%3;F[1].k={};b.textContent='Adversário '+BONECO[boneco]});novoBotao('Trocar lutadores',()=>{sel=[];escolher()})}
  novoBotao(treino?'Sair do treino':'Sair da luta',inicio);
@@ -2383,7 +2404,7 @@ function escolher(){
  CATEGORIAS.forEach(([nome,cor],k)=>{const b=document.createElement('button');b.textContent=nome+' '+daAba(k).length;b.style.setProperty('--cor',cor);b.classList.toggle('ativo',k==aba);b.onclick=()=>{clique();aba=k;escolher()};$('#abas').append(b)});
  lista.forEach(i=>{const p=P[i],c=FICHA[i],pg=document.createElement('section');
   pg.style.setProperty('--cor',['#ff3b3b','#2ee58a','#a970ff','#ff8a3d','#2ee58a','#ff3b3b','#a970ff','#2ee58a','#3fd8ff','#9a8ab8','#4fa8ff','#e8a04a','#c040e8','#ff2f6d','#8a96d0','#ff9a3c','#b9b9c6','#9fd8f0','#3fe070'][i]);
-  pg.innerHTML=`<div class="quem"></div><div class="dados"><h3>${p[0]}</h3><p class="apelido">${p[1]}</p>${barraXP(i)}<p class="frase">“${c[3]}”</p>
+  pg.innerHTML=`<div class="quem"></div><div class="dados"><h3>${p[0]}</h3><p class="apelido">${p[1]}</p>${seloClasse(i)}${barraXP(i)}<p class="frase">“${c[3]}”</p>
    <ul>${p[12].map((h,k)=>`<li><b>${h.split(':')[2]||h.split(':')[0]}</b> ${RESUMO[i][k]}</li>`).join('')}</ul><p><b class="ult">Ultimate:</b> ${p[13]}</p>${coroados.includes(i)?`<p><b>♛ Bônus da Torre:</b> ${BONUS}</p>`:''}</div>`;
   pg.firstChild.append(lutador(i,1,'frente'));
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
