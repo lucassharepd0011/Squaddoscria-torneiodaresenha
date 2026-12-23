@@ -524,6 +524,7 @@ function criarConta(nome,senha){
  contas[nome]=limpar(primeira?{xp,coroados,chefes:livres_,moedas}:null);if(senha)definirSenha(nome,senha);carregar(nome);
  if(primeira)try{['squad-xp','squad-coroados','squad-chefes','squad-joyce'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
 function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;castelo=false;terras=false}gravar();telaContas('Conta apagada.')}
+function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;castelo=false;terras=false;gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
 const erroSenha=(s,s2)=>s.length<4?'A senha precisa de pelo menos 4 caracteres.':s!==s2?'As senhas não são iguais.':'';
 // entrar numa conta; contas antigas, sem senha, criam a sua aqui
 function telaSenha(n){
@@ -565,7 +566,7 @@ function telaContas(msg){
   criarConta(n,v);inicio()};
  const ex=$('#extras');
  botaoVer($('#criar').parentNode);
- if(conta){acao(ex,'Ver minha senha',b=>{const ver=!b.dataset.ok;b.dataset.ok=ver?'1':'';b.textContent=ver?'Ocultar minha senha':'Ver minha senha';diz(ver?'Sua senha: '+lerSenha(conta):'O progresso fica salvo neste aparelho.')});acao(ex,mudo?'Som desligado':'Som ligado',b=>{alternarSom();b.textContent=mudo?'Som desligado':'Som ligado'});acao(ex,'Voltar',inicio)}}
+ if(conta){acao(ex,'Ver minha senha',b=>{const ver=!b.dataset.ok;b.dataset.ok=ver?'1':'';b.textContent=ver?'Ocultar minha senha':'Ver minha senha';diz(ver?'Sua senha: '+lerSenha(conta):'O progresso fica salvo neste aparelho.')});acao(ex,mudo?'Som desligado':'Som ligado',b=>{alternarSom();b.textContent=mudo?'Som desligado':'Som ligado'});acao(ex,'Sair da conta',sairDaConta);acao(ex,'Voltar',inicio)}}
 function dano(a,d,v,emp,basico){
  if(d.hp<=0||fim)return;
  const def=d.k.b&&!d.trava&&d.y==0&&d.d!=a.d;
@@ -2483,6 +2484,7 @@ function vitoria(w){
 addEventListener('resize',medir);addEventListener('contextmenu',e=>e.preventDefault());
 let ultima='';
 try{const v=JSON.parse(localStorage.getItem('squad-contas'));if(v&&v.contas){for(const n in v.contas)if(nomeLimpo(n)==n&&n!='__proto__')contas[n]=limpar(v.contas[n]);if(contas.hasOwnProperty(v.conta))ultima=v.conta}}catch(e){}
-medir();ultima?telaSenha(ultima):telaContas();requestAnimationFrame(loop);
+// a senha é pedida uma vez: quem já entrou neste aparelho vai direto para o menu, até tocar em "Sair da conta"
+medir();if(ultima&&contas[ultima].senha){carregar(ultima);inicio()}else ultima?telaSenha(ultima):telaContas();requestAnimationFrame(loop);
 const espera=document.querySelector('#carregando');if(espera)espera.remove();
 </script></body></html>
