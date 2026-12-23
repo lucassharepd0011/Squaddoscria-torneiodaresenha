@@ -367,7 +367,7 @@ function modelo(i,sk=vestida[i]){
   for(let z=-6;z<=6;z+=3)for(let k=0;k<6;k++){const x=6-k*3;peca(h,'s',cab,3.6,3.6,2.9,x,11.6-Math.abs(x+1)*.22-Math.abs(z)*.16+(k&1)*.5,z)}
   // cavanhaque, bigode, sorriso e risco na sobrancelha
   peca(h,'s',cab,4.6,5.4,6.4,7.8,-8.8,0,0);peca(h,'b',cab,1,1,6.6,9.9,-3.9,0,0);peca(h,'b','#ffffff',1.2,1.3,4.4,9.5,-5.3,0,0);peca(h,'b',pele,1.7,2,.8,9.7,4.5,5,0)}
- else if(i==0){capa=no(t,-7,18,0);peca(capa,'b','#1e9e45',1.5,34,22,0,-17,0);peca(h,'k','#c89456',29,1.5,29,0,9,0);peca(h,'k','#c89456',17,8,17,0,13,0);peca(h,'k',det,17.6,2,17.6,0,10.5,0,0);
+ else if(i==0){capa=no(t,-7,18,0);peca(capa,'b','#1e9e45',1.5,34,22,0,-17,0);
   extra('#c92a2a',2,4,9,7,17,0);extra(det,2,4,5,6,1,0);const m=no(bracos[1],0,-17,0);peca(m,'c','#b8860b',3,9,3,4,0,0).rotation.z=-1.57;peca(m,'s',det,7,7,7,10,0,0)}
  if(i==1){extra('#fff',1,17,3,6.6,9,0);const bola=peca(c,'s','#fff',9,9,9,14,4.5,5);peca(bola,'s','#222',.4,.4,.4,.3,.2,.3,0)}
  if(i==2){extra('#7b4fb5',1,16,7,6.5,9,0);extra(det,1.5,3,3,7.2,5,3);peca(h,'k','#3c2a55',19,1.5,19,-1,12,0);peca(h,'k','#3c2a55',12,11,12,-1,18,0);peca(h,'k',det,12.5,2,12.5,-1,14,0,0);peca(bracos[1],'k',det,8,2,8,3,-18,0).rotation.x=1.57;peca(q,'b',top,2,16,16,-6,-6,0)}
