@@ -1200,7 +1200,9 @@ const palco=new V.Group();mundo.add(palco);
 peca(palco,'b','#6b3f22',132,24,50,0,-12,0);peca(palco,'b','#ffc83d',134,3,52,0,0,0);
 [-58,58].forEach(x=>{peca(palco,'b','#22202c',16,36,16,x,18,-12);[10,27].forEach(y=>peca(palco,'s','#888',10,10,4,x,y,-4))});
 let vivos=[];
-const zoo={apolo:[],preta:[],rato:[],mulher:[]},usados={};
+const zoo={apolo:[],preta:[],rato:[],mulher:[],homem:[]},usados={};
+// quem é mulher: o Charme Irresistível do Gabriel chama homens quando o rival é uma delas
+const MULHERES=[8,11,12,13,14,15,19];
 function mulher(n){const a=new V.Group(),pele=['#f2c7a5','#a86b43','#d9a070'][n%3],cab=['#2a160e','#e0b040','#8a2f1c'][n%3],roupa=['#ff4f8b','#8a4fd0','#e8323c'][n%3];
  [-3,3].forEach(z=>{peca(a,'c',pele,4,20,4,0,10,z);peca(a,'s','#222',7,4,5,1,2,z)});
  peca(a,'c',roupa,13,14,13,0,24,0).rotation.z=Math.PI;peca(a,'c',roupa,10,13,11,0,35,0);
@@ -1208,16 +1210,24 @@ function mulher(n){const a=new V.Group(),pele=['#f2c7a5','#a86b43','#d9a070'][n%
  peca(a,'s',pele,14,15,13,0,49,0);peca(a,'s',cab,15,9,15,-1,55,0);peca(a,'b',cab,6,20,14,-6,46,0);
  [-3,3].forEach(z=>peca(a,'s','#140b1c',1.5,2,1.8,6.6,50,z,0));peca(a,'b','#c0304a',1,1.2,4,6.8,45,0,0);
  a.userData.patas=[];mundo.add(a);return a}
+function homem(n){const a=new V.Group(),pele=['#e0a878','#8a5a3a','#f2c7a5'][n%3],cab=['#1c100a','#2a160e','#c89a40'][n%3],camisa=['#2456c8','#1f9a6a','#f4f4f4'][n%3];
+ [-3.6,3.6].forEach(z=>{peca(a,'c','#2b2b3a',5.6,20,5.6,0,10,z);peca(a,'s','#14101a',9,5,6,1.4,2,z)});
+ peca(a,'c',camisa,12,18,16,0,29,0).rotation.z=Math.PI;peca(a,'b','#14101a',11,2.6,13,0,20,0,0);
+ [-10,10].forEach(z=>{const b=no(a,0,37,z);b.rotation.x=z>0?-.22:.22;peca(b,'c',camisa,5.6,8,5.6,0,-3,0);peca(b,'c',pele,4.8,10,4.8,0,-11,0)});
+ peca(a,'s',pele,14,15,14,0,49,0);peca(a,'s',cab,15,8,15,-.6,55.5,0);peca(a,'s',cab,8,4,10,4,58,0,0);
+ if(n%3!=2)peca(a,'s',cab,4,5,11,5,44.5,0,0);
+ [-3,3].forEach(z=>{peca(a,'s','#140b1c',1.5,2,1.8,6.8,50,z,0);peca(a,'b',cab,1,1,3.6,6.8,52.6,z,0)});peca(a,'b','#8a3a3a',1,1.1,4,7,45.6,0,0);
+ a.userData.patas=[];mundo.add(a);return a}
 function animal(t){const a=new V.Group(),rato=t=='rato',cor=rato?'#9a9aa8':t=='preta'?'#2b2630':'#d9983f';
  peca(a,'s',cor,20,11,11,0,11,0);peca(a,'s',cor,11,11,11,11,17,0);peca(a,'s',rato?'#ffb0c0':cor,7,5,6,17,15,0);peca(a,'s','#111',2,2,2,20,16,0,0);
  [-3,3].forEach(z=>{peca(a,'s',rato?'#ffb0c0':cor,rato?7:4,rato?7:8,3,9,23,z*1.6);peca(a,'s','#fff',1.5,2,2,16,19,z,0)});
  a.userData.patas=[[-6,-3],[-6,3],[6,-3],[6,3]].map(([x,z])=>peca(a,'c',cor,3.5,9,3.5,x,5,z));
  peca(a,'c',rato?'#ffb0c0':cor,2.5,12,2.5,-12,15,0).rotation.z=.9;if(!rato)peca(a,'k',t=='preta'?'#e8323c':'#2456c8',8,2,8,8,13,0,0).rotation.z=-.6;
  a.scale.setScalar(rato?.55:1.2);mundo.add(a);return a}
-function usar(t,x,y,z,dir){const n=usados[t]=(usados[t]||0)+1,a=zoo[t][n-1]||(zoo[t][n-1]=t=='mulher'?mulher(n-1):animal(t));a.visible=true;a.position.set(x-W/2,y,z);a.rotation.y=dir>0?0:Math.PI;a.userData.patas.forEach((p,k)=>p.rotation.z=Math.sin(T*.4+k*2)*.6)}
+function usar(t,x,y,z,dir){const n=usados[t]=(usados[t]||0)+1,a=zoo[t][n-1]||(zoo[t][n-1]=t=='mulher'?mulher(n-1):t=='homem'?homem(n-1):animal(t));a.visible=true;a.position.set(x-W/2,y,z);a.rotation.y=dir>0?0:Math.PI;a.userData.patas.forEach((p,k)=>p.rotation.z=Math.sin(T*.4+k*2)*.6)}
 function bichos(){for(const t in zoo){zoo[t].forEach(a=>a.visible=false);usados[t]=0}
  tiros.forEach(s=>{const d=Math.sign(s.vx);if(s.t=='apolo')usar('apolo',s.x,0,6,d);if(s.t=='rato')for(let k=0;k<6;k++)usar('rato',s.x-d*k*9,0,(k%3-1)*9,d)});
- F.forEach(f=>{if(f.charme){const o=F[1-f.n];[-34,30,58].forEach((dx,k)=>{const x=Math.max(14,Math.min(W-14,o.x+dx));usar('mulher',x,Math.abs(Math.sin(T*.15+k*2))*4,k==1?16:-16,o.x>x?1:-1)})}
+ F.forEach(f=>{if(f.charme){const o=F[1-f.n];[-34,30,58].forEach((dx,k)=>{const x=Math.max(14,Math.min(W-14,o.x+dx));usar(MULHERES.includes(o.i)?'homem':'mulher',x,Math.abs(Math.sin(T*.15+k*2))*4,k==1?16:-16,o.x>x?1:-1)})}
   if(f.guarda)usar('preta',f.x+f.d*22,0,10,f.d);
   if(f.ult&&f.i==4){const t=150-f.ult,d=f.d,o=F[1-f.n];usar('preta',f.x+d*24,0,12,d);if(t>35&&t<90)usar('apolo',o.x+d*(t-60)*7,0,4,d);
    if(t>70)for(let k=0;k<28;k++){const x=((t-70)*6+k*23)%(W+60)-30;usar('rato',d>0?x:W-x,Math.abs(Math.sin(t*.3+k))*5,(k%7-3)*8,d)}}})}
@@ -3060,7 +3070,7 @@ addEventListener('resize',()=>{if($('#fundo'))masmorra($('#fundo'))});
 // força, estilo de luta, personalidade, frase, habilidades, ultimate
 const FICHA=[
 ['Controle / Dano','Controlador de arena','Pequeno no tamanho, gigante na autoridade. Acha que toda decisão do grupo passa por ele.','Aqui quem manda sou eu',['Onda de energia que empurra o adversário.','Ondas sonoras sertanejas que atingem de longe.','Zona de autoridade que deixa o adversário lento.'],'Palco sertanejo, luzes apagadas e uma onda sonora gigante.'],
-['Velocidade / Combos','Lutador ágil','Extrovertido, carismático, bom de bola e mulherengo assumido.','Mais uma pra coleção!',['Dribla, aparece atrás do adversário e ataca.','Chama mulheres que cercam o rival, que fica confuso e vulnerável.','Bola energizada que persegue o adversário.'],'A arena vira estádio: dribles, chute de energia e comemoração.'],
+['Velocidade / Combos','Lutador ágil','Extrovertido, carismático, bom de bola e mulherengo assumido.','Mais uma pra coleção!',['Dribla, aparece atrás do adversário e ataca.','Chama mulheres que cercam o rival (ou homens, se o rival for mulher), deixando-o confuso e vulnerável.','Bola energizada que persegue o adversário.'],'A arena vira estádio: dribles, chute de energia e comemoração.'],
 ['Controle / Estratégia','Manipulador temporal','O mais velho do grupo, mesmo que a idade real não justifique. O joelho é um personagem à parte.','Na minha época era diferente...',['Onda temporal no chão que reduz a velocidade.','Envelhece o adversário por um tempo e o deixa lento.','Volta à posição de segundos atrás e recupera vida.'],'Envelhece o adversário, muda a época e dá um golpe temporal.'],
 ['Defesa / Área','Tanque defensivo','A preguiça em pessoa. Sua maior habilidade é conseguir fazer absolutamente nada.','Depois eu resolvo isso...',['Infla as bochechas e cria uma barreira.','Sopro poderoso que empurra o inimigo.','Senta, fica protegido e recupera energia.'],'Bochechas gigantes e uma explosão de ar que lança longe.'],
 ['Invocação / Estratégia','Invocador','Ama os animais e tem um verdadeiro exército particular.','Vocês estão em menor número!',['O cachorro Apolo entra em investida.','Pretinha protege Isaac e bloqueia um ataque.','Ratinhos cruzam o campo e atrapalham o adversário.'],'Apolo, Pretinha e uma multidão de ratinhos invadem a arena.'],
