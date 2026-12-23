@@ -296,16 +296,16 @@ const P=[
 ['Ronald','O Mestre Monge',60,'#a86b43','#2a2522',6,0,0,'#6b4a34','#5a3d2c','#4a2e1c','#e8862a',['Palma Serena:@:Palma','Meditação:#:Meditar','Lição do Mestre:%:Lição'],'Meu Fi, Meu Fi!'],
 ['Sarah','A Ninja Assassina',57,'#f0c8a8','#0f0c10',4,0,0,'#1a1722','#14121a','#0b0a0e','#8a3fd0',['Corte Relâmpago:1:Corte','Kunai Sombria:2:Kunai','Passo das Sombras:3:Sombras'],'Dança das Lâminas']];
 // chefes: aparecem bloqueados e só são liberados ao serem vencidos na Torre. Para um novo boss, acrescente o índice aqui.
-const CHEFES=[8];let livres_=[];
+const CHEFES=[8,17];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
-const PRECO={9:1500,11:2000,13:1800,14:2200,15:2500,16:2000,18:3000,19:2500};
-// liberados somente pelo Modo História: o Carmon, ao concluir o prólogo; a Ketlen, ao concluir o Capítulo 1
-const HISTORIA=[10,12,17];
+const PRECO={9:1500,11:2000,13:1800,14:2200,15:2500,18:3000,19:2500};
+// liberados somente pelo Modo História: o Carmon, ao concluir o prólogo; a Ketlen, ao concluir o Capítulo 1; o Halrrison, ao concluir o Capítulo 3
+const HISTORIA=[10,12,16];
 // TESTE: Squad Coin infinita. Fica false no GitHub; só a versão do link do Claude é publicada com true.
 const TESTE=false;
 const lado=i=>i==8?['VILÃ','#ff3b4f']:i==9?['ANTI-HERÓI','#b9b9c6']:i==10?['NEUTRO','#4fa8ff']:i==11||i==19?['NEUTRA','#4fa8ff']:i>=12&&i<=15?['VILÃ','#ff3b4f']:i==16||i==17?['ANTI-HERÓI','#b9b9c6']:['HERÓI','#3fe070'];
 try{const v=JSON.parse(localStorage.getItem('squad-chefes'));if(Array.isArray(v))livres_=v;if(localStorage.getItem('squad-joyce')=='1'&&!livres_.includes(8))livres_.push(8)}catch(e){}
-const chefe=i=>CHEFES.includes(i),trancado=i=>!(TESTE&&(i==8||i==10||i==12||i==17))&&(chefe(i)||!!PRECO[i]||HISTORIA.includes(i))&&!livres_.includes(i);
+const chefe=i=>CHEFES.includes(i),trancado=i=>!(TESTE&&(i==8||i==10||i==12||i==16||i==17))&&(chefe(i)||!!PRECO[i]||HISTORIA.includes(i))&&!livres_.includes(i);
 function libertar(i){if(!trancado(i))return false;livres_.push(i);salvar();return true}
 // dano de cada Ultimate, por instante da cena
 const ULT=[{105:32},{105:32},{105:32},{80:32},{60:12,90:4,100:4,110:4,125:8},{62:3,72:3,82:3,92:3,102:3,112:3,128:14},{45:4,60:4,75:4,90:4,105:4,130:12},{56:4,68:4,80:4,92:4,104:4,128:12},{70:6,82:6,94:6,106:6,128:8},{45:4,57:4,69:4,81:4,93:4,128:12},{60:6,82:6,104:6,128:14},{110:8,128:24},{60:5,80:5,100:5,128:17},{40:4,52:4,64:4,76:4,88:4,100:4,128:8},{50:5,70:5,90:5,110:5,130:12},{60:5,76:5,92:5,128:17},{60:5,80:5,100:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:12},{110:8,128:24},{45:4,57:4,69:4,81:4,93:4,128:12}];
@@ -2918,8 +2918,8 @@ function fimLuta3(w){
   [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaCap3(n):segue],['Menu principal',inicio]]);
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 function fimCapitulo3(){
- fecharHQ();const novo_=libertar(17);ponto=null;salvar();
- tela('<h1>FIM DO CAPÍTULO 3</h1><p class="lema">O Verdadeiro Inimigo</p><h2>CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 RAUL DESBLOQUEADO!</p>':''));menu.classList.add('epilogo');
+ fecharHQ();const novo_=libertar(16);ponto=null;salvar();
+ tela('<h1>FIM DO CAPÍTULO 3</h1><p class="lema">O Verdadeiro Inimigo</p><h2>CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 '+P[16][0].toUpperCase()+' DESBLOQUEADO!</p>':''));menu.classList.add('epilogo');
  som([98,147,196,262],2.4);botao('Ver o final de novo',cap3c);botao('Menu principal',inicio)}
 // ===== progresso da história: cada passo fica guardado na conta =====
 const cap2p=(rot,n)=>()=>abrirHQ(rot,CAPS4,()=>lutaCap2(n),()=>lutaCap2(n));
@@ -3123,7 +3123,7 @@ function escolher(){
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
   SKINS.filter(k=>k.p==i).length&&seletorDeSkin(i,pg.firstChild);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
-  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==17?'🔒 Conclua o Capítulo 3':i==12?'🔒 Conclua o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
+  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==16?'🔒 Conclua o Capítulo 3':i==12?'🔒 Conclua o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
   ok.onclick=()=>{sel.push(i);if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
     const rotulo=t=>ok.innerHTML=t+' '+preco+' '+MOEDA_IMG;rotulo('🔒 Comprar por');
@@ -3160,7 +3160,8 @@ function versus(){tela('<h1>VS</h1>'+(treino?'<p>Treinamento</p>':modo==1?'<p>Di
 function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;religar();mostrarMoedas();controles()}
 function iniciarTorre(eu){
  ganho='';
- const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)&&!trancado(i)).sort(()=>Math.random()-.5);fila.push(...CHEFES.filter(i=>i!=eu));torre={eu,fila,andar:0};telaTorre()}
+ const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)&&!trancado(i)).sort(()=>Math.random()-.5);// um chefe por torre, sorteado entre a Joyce e o Raul
+ const chefes_=CHEFES.filter(i=>i!=eu);fila.push(chefes_[Math.random()*chefes_.length|0]);torre={eu,fila,andar:0};telaTorre()}
 function cena(campeao,pose,html,botoes){
  tela(`<canvas id="fundo"></canvas><div id="confete"></div><div id="campeao"></div><div id="resultado">${html}</div><div id="acoesv"></div>`);
  menu.classList.add('vitoria');masmorra($('#fundo'));$('#campeao').append(lutador(campeao,1,pose));
