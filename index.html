@@ -256,12 +256,12 @@ const $=s=>document.querySelector(s),cv=$('#jogo'),g=cv.getContext('2d'),menu=$(
 // nome, título, altura, pele, cabelo, estilo(0 cacheado,1 franja,2 longo,3 social), barba(0,1 cavanhaque,2 cheia), óculos, camisa, calça, calçado, detalhe, habilidades, ultimate
 const P=[
 ['Lucas','O Ditador Sertanejo',44,'#a86b43','#24140d',0,2,0,'#4d5a3a','#343d2a','#1c1712','#ffc83d',['Ordem Suprema:o','Sofrência Explosiva:w','Ditadura do Squad:z'],'O Show da Ditadura'],
-['Gabriel','O Don Juan',56,'#f2c7a5','#4a2a17',0,0,1,'#2456c8','#f4f4f4','#222','#ff4f8b',['Drible Fatal:g','Charme Irresistível:c','Amor em Campo:b'],'O Craque das Conquistas'],
+['Gabriel','O Don Juan',56,'#c8946c','#4a2a17',0,0,1,'#2456c8','#f4f4f4','#222','#ff4f8b',['Drible Fatal:g','Charme Irresistível:c','Amor em Campo:b'],'O Craque das Conquistas'],
 ['David','O Senhor do Tempo',43,'#f0c4a0','#5a3420',0,1,0,'#6b4226','#3c2a55','#2b1a10','#d9a93a',['Joelho de 80 Anos:j','Envelhecimento Instantâneo:e','Rebobinar:r'],'Aposentadoria Prematura'],
 ['Samuel','O Mestre da Preguiça',50,'#b87a4f','#1a100c',1,0,0,'#eeeef4','#23233a','#444','#ff9a5c',['Bochecha de Aço:m:Bochecha','Sopro Preguiçoso:n:Sopro','Modo Economia de Energia:q:Economia'],'A Grande Bochechada'],
 ['Isaac','O Senhor das Feras',51,'#f1c6a6','#2e1c12',2,1,2,'#b09a62','#6b5a3a','#3a2a18','#8fe04a',['Apolo, o Guardião:A:Apolo','Pretinha, a Protetora:P:Pretinha','Exército dos Ratos:M:Ratos'],'O Reino Animal'],
-['Arthur','O Trabalhador Sofredor',56,'#efc3a0','#3a2416',3,1,0,'#e9e9f0','#2a2a33','#1a120c','#e8452c',['Hora Extra:E:Hora Extra','Coração Partido:C:Coração','Sem Tempo Irmão:S:Sem Tempo'],'Expediente Sem Fim'],
-['Walk','O Fantasma do Trap',59,'#8a5a3c','#170f14',0,1,0,'#231a38','#141018','#39ffd0','#b44dff',['Modo Stealth:I:Stealth','Glitch:G:Glitch','Trap Bass:W:Trap Bass'],'404: Walk Não Encontrado'],
+['Arthur','O Trabalhador Sofredor',56,'#c8946c','#3a2416',3,1,0,'#e9e9f0','#2a2a33','#1a120c','#e8452c',['Hora Extra:E:Hora Extra','Coração Partido:C:Coração','Sem Tempo Irmão:S:Sem Tempo'],'Expediente Sem Fim'],
+['Walk','O Fantasma do Trap',59,'#c8946c','#170f14',0,1,0,'#231a38','#141018','#39ffd0','#b44dff',['Modo Stealth:I:Stealth','Glitch:G:Glitch','Trap Bass:W:Trap Bass'],'404: Walk Não Encontrado'],
 ['João','O Guardião da Resenha',50,'#f0c5a2','#3d2415',0,1,0,'#2f9e6a','#3b5a88','#6b4a32','#4fd0ff',['Aqui Ninguém Fica Para Trás:K:Escudo','Resenha Infinita:Z:Resenha','Instinto Protetor:N:Instinto'],'Dispara João'],
 ['Joyce','A Rainha dos Mares',52,'#f8dcc8','#4a2412',4,0,0,'#127fa8','#0b5574','#9fe8ff','#3fe0d0',['Maré Alta:Y:Maré','Redemoinho:T:Redemoinho','Bênção do Mar:F:Bênção'],'A Fúria dos Mares'],
 ['Yan','O Senhor da Neblina',56,'#eec3a0','#15101c',5,1,0,'#1d1a26','#2a1f3d','#d8d8e0','#a970ff',['Cortina de Fumaça:h:Fumaça','Desaparecimento:v:Sumiço','Névoa Tóxica:x:Névoa'],'O Último Gole da Neblina'],
@@ -273,7 +273,7 @@ const P=[
 ['Ana Francisca','A Chef do Caos',43,'#c98e64','#4a2412',4,0,0,'#f6f2ea','#4a1f55','#2a1830','#ffc83d',['Chuva de Ingredientes:i:Chuva','Panela Voadora:Q:Panela','Banquete Perigoso:H:Banquete'],'O Banquete da Destruição'],
 ['Halrrison Américano','O Gringo do Brasil',50,'#f2c7a5','#3a2414',3,1,0,'#ffd21a','#2b3242','#6a4a32','#ff8a2a',['Inglês de Cursinho:J:Inglês','Hot Dog Voador:L:Hot Dog','Passo de Cowboy:U:Cowboy'],'American Dream'],
 ['Raul','O Moleque do Platinado',50,'#a86b43','#f4f1e4',6,0,0,'#9fd8f0','#1c1a24','#ff9ec4','#ffd21a',['Piada Sem Graça:X:Piada','Aviãozinho de Papel:$:Avião','Birra:&:Birra'],'Pirraça Suprema'],
-['Ronald','O Mestre Monge',60,'#a86b43','#2a2522',6,0,1,'#6b4a34','#5a3d2c','#4a2e1c','#e8862a',['Palma Serena:@:Palma','Meditação:#:Meditar','Lição do Mestre:%:Lição'],'Meu Fi, Meu Fi!']];
+['Ronald','O Mestre Monge',60,'#a86b43','#2a2522',6,0,0,'#6b4a34','#5a3d2c','#4a2e1c','#e8862a',['Palma Serena:@:Palma','Meditação:#:Meditar','Lição do Mestre:%:Lição'],'Meu Fi, Meu Fi!']];
 // chefes: aparecem bloqueados e só são liberados ao serem vencidos na Torre. Para um novo boss, acrescente o índice aqui.
 const CHEFES=[8];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
