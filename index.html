@@ -53,6 +53,7 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #abas{display:flex;gap:6px;width:100%;flex:none}
 #abas button{flex:1;min-width:0;min-height:32px;padding:3px 2px;font-size:12px;border:2px solid var(--cor);background:#160b26;color:var(--cor);box-shadow:none}
 #abas button.ativo{background:var(--cor);color:#160b26}
+#abas button#codigo{flex:0 0 66px;white-space:normal;line-height:1.1}
 @media (orientation:landscape) and (max-height:440px){#menu.dif{gap:5px}#menu.dif small{display:none!important}#menu.dif button{min-height:38px;padding:5px}#menu.dif h1{font-size:22px}}
 @media (orientation:portrait){#rolo section{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;font-size:clamp(10.5px,min(1.65vh,3.4vw),16px);background:radial-gradient(ellipse 50% 6% at 50% 46%,var(--cor),transparent 100%),radial-gradient(ellipse 75% 32% at 50% 27%,color-mix(in srgb,var(--cor) 45%,transparent),transparent 100%),linear-gradient(#050208,#17070f)}.dados{padding:0 10px 10px}.dados h3{text-align:center}}
 #ctl .barreira{display:none;position:absolute;top:42%;transform:translate(-50%,-50%);pointer-events:auto;width:min(200px,42vw);height:76px;font-size:22px;background:linear-gradient(#2ee58a,#0d8f52);border:3px solid #fff;border-radius:40px;z-index:2}
@@ -299,14 +300,17 @@ const P=[
 // chefes: aparecem bloqueados e só são liberados ao serem vencidos na Torre. Para um novo boss, acrescente o índice aqui.
 const CHEFES=[8,17];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
-const PRECO={9:1500,11:2000,13:1800,14:2200,15:2500,18:3000,19:2500,20:2500};
+const PRECO={9:1500,11:2000,13:1800,14:2200,15:2500,18:3000,19:2500};
+// liberados digitando um código na tela de personagens (sem diferenciar maiúsculas, acentos ou vírgulas)
+const CODIGOS={'meu fi meu fi':20};
+const porCodigo=i=>Object.values(CODIGOS).includes(i);
 // liberados somente pelo Modo História: o Carmon, ao concluir o prólogo; a Ketlen, ao concluir o Capítulo 1; o Halrrison, ao concluir o Capítulo 3
 const HISTORIA=[10,12,16];
 // TESTE: Squad Coin infinita. Fica false no GitHub; só a versão do link do Claude é publicada com true.
 const TESTE=false;
 const lado=i=>i==8?['VILÃ','#ff3b4f']:i==9?['ANTI-HERÓI','#b9b9c6']:i==10||i==20?['NEUTRO','#4fa8ff']:i==11||i==19?['NEUTRA','#4fa8ff']:i>=12&&i<=15?['VILÃ','#ff3b4f']:i==16||i==17?['ANTI-HERÓI','#b9b9c6']:['HERÓI','#3fe070'];
 try{const v=JSON.parse(localStorage.getItem('squad-chefes'));if(Array.isArray(v))livres_=v;if(localStorage.getItem('squad-joyce')=='1'&&!livres_.includes(8))livres_.push(8)}catch(e){}
-const chefe=i=>CHEFES.includes(i),trancado=i=>!(TESTE&&(i==8||i==10||i==12||i==16||i==17))&&(chefe(i)||!!PRECO[i]||HISTORIA.includes(i))&&!livres_.includes(i);
+const chefe=i=>CHEFES.includes(i),trancado=i=>!(TESTE&&(i==8||i==10||i==12||i==16||i==17))&&(chefe(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))&&!livres_.includes(i);
 function libertar(i){if(!trancado(i))return false;livres_.push(i);salvar();return true}
 // dano de cada Ultimate, por instante da cena
 const ULT=[{105:32},{105:32},{105:32},{80:32},{60:12,90:4,100:4,110:4,125:8},{62:3,72:3,82:3,92:3,102:3,112:3,128:14},{45:4,60:4,75:4,90:4,105:4,130:12},{56:4,68:4,80:4,92:4,104:4,128:12},{70:6,82:6,94:6,106:6,128:8},{45:4,57:4,69:4,81:4,93:4,128:12},{60:6,82:6,104:6,128:14},{110:8,128:24},{60:5,80:5,100:5,128:17},{40:4,52:4,64:4,76:4,88:4,100:4,128:8},{50:5,70:5,90:5,110:5,130:12},{60:5,76:5,92:5,128:17},{60:5,80:5,100:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:12},{110:8,128:24},{45:4,57:4,69:4,81:4,93:4,128:12},{60:5,78:5,96:5,128:17}];
@@ -640,7 +644,7 @@ function mostrarMoedas(){let e=document.getElementById('moedas');
 const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[123][a-e]|l[23][1-4])$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
 const limpar=d=>({historia:pontoValido(d&&d.historia),terras:!!(d&&d.terras),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
- chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i))});
+ chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))});
 const nomeLimpo=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
 function gravar(){try{localStorage.setItem('squad-contas',JSON.stringify({conta,contas}))}catch(e){}}
 function salvar(){if(!conta)return;contas[conta]=limpar({xp,coroados,chefes:livres_,moedas,historia:ponto,castelo,terras,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
@@ -3141,12 +3145,24 @@ function seletorDeSkin(i,quadro){const d=document.createElement('div');d.classNa
    quadro.querySelector('canvas').replaceWith(lutador(i,1,'frente'));[...d.children].forEach(c=>c.classList.toggle('ativo',c==b))};
   d.append(b)});
  quadro.append(d)}
+function telaCodigo(){
+ telaLogin(`<h2>🔑 Código</h2><p id="msg">Digite um código para desbloquear um personagem.</p>
+  <div class="campos"><input id="cod" type="text" maxlength="30" placeholder="Código" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="linha" id="principal"></div><div class="linha" id="extras"></div>`);
+ const botao_=(onde,t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{ligar();clique();fn()};$(onde).append(b);return b};
+ const usar_=()=>{const v=$('#cod').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),i=Object.hasOwn(CODIGOS,v)?CODIGOS[v]:null,diz=t=>$('#msg').textContent=t;
+  if(i==null)return diz('Código inválido.');
+  if(!libertar(i))return diz(P[i][0]+' já está desbloqueado.');
+  som([523,659,784,1046],.6);aba=CATEGORIAS.findIndex(c=>c[2].includes(lado(i)[0]));escolher();const r=$('#rolo');r.scrollTop=daAba(aba).indexOf(i)*r.clientHeight};
+ botao_('#principal','Desbloquear',usar_);botao_('#extras','Voltar',escolher);
+ $('#cod').onkeydown=e=>{if(e.key=='Enter')usar_()}}
 function escolher(){
  const rival=sel.length>0,titulo=torre?'Seu lutador da Torre':rival?(modo==1?'Escolha o adversário':'Jogador 2, escolha'):'Jogador 1, escolha';
  tela(`<div id="barra"><button id="voltar">Voltar</button><h2>${titulo}</h2><span id="conta"></span></div><div id="abas"></div><div id="rolo"></div>`);
  menu.classList.add('sel');fundoPedra();
  const rolo=$('#rolo'),lista=daAba(aba);
  CATEGORIAS.forEach(([nome,cor],k)=>{const b=document.createElement('button');b.textContent=nome+' '+daAba(k).length;b.style.setProperty('--cor',cor);b.classList.toggle('ativo',k==aba);b.onclick=()=>{clique();aba=k;escolher()};$('#abas').append(b)});
+ const bc=document.createElement('button');bc.id='codigo';bc.textContent='🔑 Código';bc.style.setProperty('--cor','#ffc83d');bc.onclick=()=>{clique();telaCodigo()};$('#abas').append(bc);
  lista.forEach(i=>{const p=P[i],c=FICHA[i],pg=document.createElement('section');
   pg.style.setProperty('--cor',['#ff3b3b','#2ee58a','#a970ff','#ff8a3d','#2ee58a','#ff3b3b','#a970ff','#2ee58a','#3fd8ff','#9a8ab8','#4fa8ff','#e8a04a','#c040e8','#ff2f6d','#8a96d0','#ff9a3c','#b9b9c6','#9fd8f0','#3fe070','#a55cf0','#3a9fff'][i]);
   pg.innerHTML=`<div class="quem"></div><div class="dados"><h3>${p[0]}</h3><p class="apelido">${p[1]}</p>${seloClasse(i)}${barraXP(i)}<p class="frase">“${c[3]}”</p>
@@ -3156,6 +3172,7 @@ function escolher(){
   SKINS.filter(k=>k.p==i).length&&seletorDeSkin(i,pg.firstChild);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
   if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==16?'🔒 Conclua o Capítulo 3':i==12?'🔒 Conclua o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
+  if(porCodigo(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Desbloqueie com um código';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
   ok.onclick=()=>{sel.push(i);if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
     const rotulo=t=>ok.innerHTML=t+' '+preco+' '+MOEDA_IMG;rotulo('🔒 Comprar por');
