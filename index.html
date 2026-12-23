@@ -247,6 +247,9 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #menu.loja .info button{min-height:42px}
 @media (max-height:720px){#menu.loja #logo-login{max-height:16vh}}
 @media (orientation:landscape) and (max-height:420px){#menu.loja .vitrine{flex-basis:30%}#menu.loja .info small{font-size:11px}}
+#rolo .quem .visuais{position:absolute;right:6px;top:6px;z-index:2;display:flex;flex-direction:column;gap:5px}
+#rolo .quem .visuais button{min-height:30px;margin:0;padding:3px 9px;font-size:12px;border:2px solid #ffffff44!important;border-radius:14px!important;background:#000a;box-shadow:none}
+#rolo .quem .visuais button.ativo{border-color:var(--ouro)!important;color:var(--ouro)}
 #menu.abertura{background:#000}
 #menu.abertura .frase-abertura{font-style:italic;font-size:clamp(20px,7vmin,38px);line-height:1.4;max-width:22ch;animation:surgir 2.2s ease-in both}
 #menu.abertura button{animation:surgir 1s 1.4s ease-in both}
@@ -306,7 +309,7 @@ function peca(pai,t,c,w,h,d,x,y,z,linha){const m=new V.Mesh(geo[t],mat(c));m.sca
 const no=(pai,x,y,z)=>{const n=new V.Group();n.position.set(x,y,z);pai.add(n);return n};
 // ===== Loja: visuais comprados com Squad Coin. Só mudam a aparência, nunca a jogabilidade =====
 // para uma skin nova: acrescente aqui e desenhe em modelo()
-const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',desc:'Visual de jogador inspirado no Raphinha: uniforme listrado, camisa 11 e trancinhas.',preco:1500}];
+const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de jogador inspirado no Raphinha: uniforme listrado, camisa 11 e trancinhas.',preco:1500}];
 let skins=[],vestida={};
 function modelo(i,sk=vestida[i]){
  const craque=sk=='craque'&&i==0;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
@@ -2442,6 +2445,15 @@ const CATEGORIAS=[['Heróis','#3fe070',['HERÓI']],['Vilões','#ff3b4f',['VILÃ'
 const daAba=k=>P.map((_,i)=>i).filter(i=>CATEGORIAS[k][2].includes(lado(i)[0]));
 function realinhar(){const r=$('#rolo');if(!r)return;const i=escolhido;ajustar();r.scrollTop=i*r.clientHeight}
 addEventListener('resize',()=>{realinhar();setTimeout(realinhar,300)});
+// troca de visual direto na seleção de personagens; o que não foi comprado leva à Loja
+function seletorDeSkin(i,quadro){const d=document.createElement('div');d.className='visuais';
+ [{id:'',curto:'Original'},...SKINS.filter(k=>k.p==i)].forEach(k=>{const tem=!k.id||skins.includes(k.id),b=document.createElement('button');
+  b.textContent=(tem?'':'🔒 ')+k.curto;b.dataset.sk=k.id;b.classList.toggle('ativo',(vestida[i]||'')==k.id);
+  b.onclick=()=>{ligar();clique();if(!tem)return loja();
+   if(k.id)vestida[i]=k.id;else delete vestida[i];trocouVisual();
+   quadro.querySelector('canvas').replaceWith(lutador(i,1,'frente'));[...d.children].forEach(c=>c.classList.toggle('ativo',c==b))};
+  d.append(b)});
+ quadro.append(d)}
 function escolher(){
  const rival=sel.length>0,titulo=torre?'Seu lutador da Torre':rival?(modo==1?'Escolha o adversário':'Jogador 2, escolha'):'Jogador 1, escolha';
  tela(`<div id="barra"><button id="voltar">Voltar</button><h2>${titulo}</h2><span id="conta"></span></div><div id="abas"></div><div id="rolo"></div>`);
@@ -2454,6 +2466,7 @@ function escolher(){
    <ul>${p[12].map((h,k)=>`<li><b>${h.split(':')[2]||h.split(':')[0]}</b> ${RESUMO[i][k]}</li>`).join('')}</ul><p><b class="ult">Ultimate:</b> ${p[13]}</p>${coroados.includes(i)?`<p><b>♛ Bônus da Torre:</b> ${BONUS}</p>`:''}</div>`;
   pg.firstChild.append(lutador(i,1,'frente'));
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
+  SKINS.filter(k=>k.p==i).length&&seletorDeSkin(i,pg.firstChild);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
   if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==17?'🔒 Chega no Capítulo 3':i==12?'🔒 Conclua o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
