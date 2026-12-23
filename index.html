@@ -323,8 +323,8 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
 let skins=[],vestida={};
 function modelo(i,sk=vestida[i]){
  const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
- if(i==0)est=7;
- if(craque){cab='#17100c';barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
+ if(i==0){est=7;cab='#17100c'}
+ if(craque){barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
  if(rock){cab='#120c16';est=7;ocu=0;top='#1b1822';calca='#23212c';pe='#0b0a0e'}
  const raiz=new V.Group(),c=no(raiz,0,0,0),q=no(c,0,22,0),lg=i==6?17:i==8||i==15?21:i==11?16:13;
  const pernas=[-1,1].map(z=>{const p=no(q,0,0,z*(i==8||i==15?6:4)),w=i==6?8:i==8||i==15?10:6;
@@ -352,23 +352,23 @@ function modelo(i,sk=vestida[i]){
  if(est==4){for(let k=0;k<22;k++){const a=k*2.4,r=k<13?10:6;peca(h,'s',cab,7,7,7,Math.cos(a)*r*.9-3,k<13?5+(k&1)*3:11,Math.sin(a)*r)}
   for(let l=0;l<4;l++)[-11,-6,0,6,11].forEach(z=>{const lado=Math.abs(z)>8;peca(h,'s',cab,7,7,7,(lado?-1:-9)+(l&1?1.2:-1.2),1-l*6,z+(l&1?.8:-.8))})}
  if(barba==2&&i!=0)peca(h,'s',cab,13,7,17,3.5,-8,0);
- // Lucas: cabelo bem cacheado (muitos cachos pequenos) e barba cheia curta, com costeletas e bigode
+ // Lucas: barba cheia curta, com costeletas e bigode
  if(i==0&&!craque){
-  for(let k=0;k<110;k++){const y=1-(k+.5)/110*1.3,r=Math.sqrt(1-y*y),a=k*2.39996,x=Math.cos(a)*r,z=Math.sin(a)*r;
-   if(x>.45&&y<.62||x>-.1&&y<.12)continue;const R=k&1?12.4:11.2,t_=k%3?5:5.8;peca(h,'s',cab,t_,t_,t_,x*R-1.2,y*R+1.5,z*R)}
   peca(h,'s',cab,18.8,7.4,19.4,.3,-7,0,0);
   [-9,9].forEach(z=>peca(h,'s',cab,4,10,2,.4,-1.5,z,0));
   peca(h,'s',cab,1.8,1.6,7,10,-3.9,0,0);peca(h,'b','#8a3434',1,1.3,5,10.2,-6,0,0)}if(barba==1){peca(h,'s',cab,4,5,5,8,-9,0,0);peca(h,'b',cab,1,1,7,9.8,-4,0,0)}
  let capa,extra=(c_,w,hh,d,x,y,z)=>peca(t,'b',c_,w,hh,d,x,y,z,0);
+ // Lucas: o mesmo corte nos dois visuais
+ if(i==0){
+  // cabelo curto, laterais baixas e trancinhas no alto
+  peca(h,'s','#33241d',18.6,12,19.9,-2.8,3.6,0,0);
+  for(let z=-6;z<=6;z+=3)for(let k=0;k<6;k++){const x=6-k*3;peca(h,'s',cab,3.6,3.6,2.9,x,11.6-Math.abs(x+1)*.22-Math.abs(z)*.16+(k&1)*.5,z)}}
  if(craque){
   // listras verticais em volta do tronco
   for(let k=0;k<14;k++){const a=k*Math.PI/7,g_=no(t,0,9,0);g_.rotation.y=-a;peca(g_,'b',k%2?'#1746b8':'#8e1038',1,18.6,4.4,9.75,0,0,0).position.x=9.6}
   peca(t,'k','#0e0b16',11,1.8,12,0,18.6,0,0);extra('#ffc83d',.8,3.4,3.4,10.6,13,4.4);
   // número 11 nas costas
   [-2.2,2.2].forEach(z=>{extra('#ffd84a',.8,9,1.8,-10.6,10,z);extra('#ffd84a',.8,1.6,1.8,-10.6,13.6,z+1.2)});
-  // cabelo curto, laterais baixas e trancinhas no alto
-  peca(h,'s','#33241d',18.6,12,19.9,-2.8,3.6,0,0);
-  for(let z=-6;z<=6;z+=3)for(let k=0;k<6;k++){const x=6-k*3;peca(h,'s',cab,3.6,3.6,2.9,x,11.6-Math.abs(x+1)*.22-Math.abs(z)*.16+(k&1)*.5,z)}
   // cavanhaque, bigode, sorriso e risco na sobrancelha
   peca(h,'s',cab,4.6,5.4,6.4,7.8,-8.8,0,0);peca(h,'b',cab,1,1,6.6,9.9,-3.9,0,0);peca(h,'b','#ffffff',1.2,1.3,4.4,9.5,-5.3,0,0);peca(h,'b',pele,1.7,2,.8,9.7,4.5,5,0)}
  else if(i==0){capa=no(t,-7,18,0);peca(capa,'b','#1e9e45',1.5,34,22,0,-17,0);
