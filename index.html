@@ -304,15 +304,15 @@ const CHEFES=[8,17];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
 const PRECO={9:1500,11:2000,13:1800,14:2200,15:2500,18:3000,19:2500};
 // liberados digitando um código na tela de personagens (sem diferenciar maiúsculas, acentos ou vírgulas)
-const CODIGOS={'meu fi meu fi':20,joycexriquelme:21};
+const CODIGOS={'meu fi meu fi':20,joycexriquelme:21,'verde verde':22};
 const porCodigo=i=>Object.values(CODIGOS).includes(i);
 // liberados somente pelo Modo História: o Carmon, ao concluir o prólogo; a Ketlen, ao concluir o Capítulo 1; o Halrrison, ao concluir o Capítulo 3
-const HISTORIA=[10,12,16,22];
+const HISTORIA=[10,12,16];
 // TESTE: Squad Coin infinita. Fica false no GitHub; só a versão do link do Claude é publicada com true.
 const TESTE=false;
 const lado=i=>i==8?['VILÃ','#ff3b4f']:i==9?['ANTI-HERÓI','#b9b9c6']:i==10||i==20||i==21?['NEUTRO','#4fa8ff']:i==11||i==19||i==22?['NEUTRA','#4fa8ff']:i>=12&&i<=15?['VILÃ','#ff3b4f']:i==16||i==17?['ANTI-HERÓI','#b9b9c6']:['HERÓI','#3fe070'];
 try{const v=JSON.parse(localStorage.getItem('squad-chefes'));if(Array.isArray(v))livres_=v;if(localStorage.getItem('squad-joyce')=='1'&&!livres_.includes(8))livres_.push(8)}catch(e){}
-const chefe=i=>CHEFES.includes(i),trancado=i=>!(TESTE&&(i==8||i==10||i==12||i==16||i==17||i==22))&&(chefe(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))&&!livres_.includes(i);
+const chefe=i=>CHEFES.includes(i),trancado=i=>!(TESTE&&(i==8||i==10||i==12||i==16||i==17))&&(chefe(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))&&!livres_.includes(i);
 function libertar(i){if(!trancado(i))return false;livres_.push(i);salvar();return true}
 // dano de cada Ultimate, por instante da cena
 const ULT=[{105:32},{105:32},{105:32},{80:32},{60:12,90:4,100:4,110:4,125:8},{62:3,72:3,82:3,92:3,102:3,112:3,128:14},{45:4,60:4,75:4,90:4,105:4,130:12},{56:4,68:4,80:4,92:4,104:4,128:12},{70:6,82:6,94:6,106:6,128:8},{45:4,57:4,69:4,81:4,93:4,128:12},{60:6,82:6,104:6,128:14},{110:8,128:24},{60:5,80:5,100:5,128:17},{40:4,52:4,64:4,76:4,88:4,100:4,128:8},{50:5,70:5,90:5,110:5,130:12},{60:5,76:5,92:5,128:17},{60:5,80:5,100:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:12},{110:8,128:24},{45:4,57:4,69:4,81:4,93:4,128:12},{60:5,78:5,96:5,128:17},{60:4,74:4,88:4,102:4,116:4,128:12},{56:4,68:4,80:4,92:4,104:4,128:12}];
@@ -3236,7 +3236,7 @@ function escolher(){
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
   SKINS.filter(k=>k.p==i).length&&seletorDeSkin(i,pg.firstChild);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
-  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==22?'🔒 Em breve no Modo História':i==16?'🔒 Conclua o Capítulo 3':i==12?'🔒 Conclua o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
+  if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==16?'🔒 Conclua o Capítulo 3':i==12?'🔒 Conclua o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
   if(porCodigo(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Desbloqueie com um código';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
   ok.onclick=()=>{sel.push(i);if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
