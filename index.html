@@ -3305,7 +3305,9 @@ function versus(){tela('<h1>VS</h1>'+(treino?'<p>Treinamento</p>':modo==1?'<p>Di
 function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;religar();mostrarMoedas();controles()}
 function iniciarTorre(eu){
  ganho='';
- const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)&&!trancado(i)).sort(()=>Math.random()-.5);// um chefe por torre, sorteado entre a Joyce, o Raul e o GNPEDRIN
+ const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)&&!trancado(i)).sort(()=>Math.random()-.5).slice(0,8);
+ while(fila.length<8)fila.push(eu); // conta nova tem poucos lutadores liberados: a última vaga é o espelho do próprio jogador
+ // são 8 lutadores e, no 9º andar, o chefe: um chefe por torre, sorteado entre a Joyce, o Raul e o GNPEDRIN
  const chefes_=CHEFES.filter(i=>i!=eu);fila.push(chefes_[Math.random()*chefes_.length|0]);torre={eu,fila,andar:0};telaTorre()}
 function cena(campeao,pose,html,botoes){
  tela(`<canvas id="fundo"></canvas><div id="confete"></div><div id="campeao"></div><div id="resultado">${html}</div><div id="acoesv"></div>`);
@@ -3313,7 +3315,7 @@ function cena(campeao,pose,html,botoes){
  botoes.forEach(([t,fn])=>$('#acoesv').append(botao(t,fn)));ajustarVitoria()}
 function telaTorre(){
  const {eu,fila,andar}=torre,rival=fila[andar];
- const andares=fila.map((i,k)=>`<p class="andar${k==andar?' agora':k<andar?' feito':''}">${k+1}º ${chefe(i)?'BOSS: ':''}${P[i][0]}${k<andar?' ✔':''}</p>`).reverse().join('');
+ const andares=fila.map((i,k)=>`<p class="andar${k==andar?' agora':k<andar?' feito':''}">${k+1}º ${chefe(i)?'BOSS: ':''}${P[i][0]}${i==torre.eu?' (espelho)':''}${k<andar?' ✔':''}</p>`).reverse().join('');
  cena(rival,'frente',`<h2>Torre: ${NIVEIS[nivel].nome}</h2><p>${P[eu][0]} contra ${P[rival][0]}</p>${chefe(rival)?'<p><b>BOSS: '+P[rival][1]+'</b></p>':''}<p>${MAPAS[abertos()[andar%abertos().length]].nome}</p>${ganho}${andares}`,
   [['Lutar no '+(andar+1)+'º andar',()=>{sel=[eu,rival];arena=abertos()[andar%abertos().length];lutar()}],['Desistir',inicio]])}
 function fimDaLuta(w){
