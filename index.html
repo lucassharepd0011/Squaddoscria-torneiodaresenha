@@ -662,8 +662,10 @@ const GANHO_NIVEL=['','+5% de dano e −5% de dano recebido','+10% de dano, −1
 let xp=P.map(()=>0),ganho='';
 try{const v=JSON.parse(localStorage.getItem('squad-xp'));if(Array.isArray(v))xp=xp.map((_,i)=>+v[i]||0)}catch(e){}
 const nivelDe=i=>xp[i]>=NIVEL_XP[2]?3:xp[i]>=NIVEL_XP[1]?2:1;
-const estrelas=n=>`<span class="estrelas" style="color:${COR_NIVEL[n-1]}">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`;
-const barraXP=i=>{const n=nivelDe(i);return `<p>${estrelas(n)} <b>Nível ${n} ${NOME_NIVEL[n-1]}</b> · ${n<3?xp[i]+'/'+NIVEL_XP[n]+' XP':'máximo'}</p>`};
+// a 4ª estrela (Diamante) é de quem zerou a Torre no Difícil: o bônus é o mesmo de antes
+const COR_DIAMANTE='#5ff0ff';
+const estrelas=(n,diamante)=>`<span class="estrelas" style="color:${COR_NIVEL[n-1]}">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>${diamante?`<span class="estrelas" style="color:${COR_DIAMANTE};text-shadow:0 0 8px ${COR_DIAMANTE}">★</span>`:''}`;
+const barraXP=i=>{const n=nivelDe(i);const d=coroados.includes(i);return `<p>${estrelas(n,d)} <b>Nível ${n} ${NOME_NIVEL[n-1]}</b> · ${n<3?xp[i]+'/'+NIVEL_XP[n]+' XP':'máximo'}${d?` · <b style="color:${COR_DIAMANTE}">💎 Diamante</b>`:''}</p>`};
 // Squad Coin: mínimo 5, máximo 100; um bônus de 50 por vencer sem perder round ou vencer um round sem tomar dano
 function premio(venceu,invicto,perfeito){const base=venceu?PREMIO[nivel]:PREMIO_DERROTA,motivo=venceu&&invicto?'venceu sem perder round':perfeito?'round sem tomar dano':'';
  return{base,motivo,total:Math.max(5,Math.min(TETO_MOEDA,base+(motivo?BONUS_MOEDA:0)))}}
@@ -1505,7 +1507,8 @@ function desenhar(){recarga();
   bar(8,7,f.hp,f.hp>30?'#ffc83d':'#ff3b4f');bar(18,3,f.en,f.en>=100&&T&8?'#fff':'#39d0ff');
   texto((f.bonus?'♛ ':'')+P[f.i][0]+' '+'●'.repeat(f.v),f.n?W-6:6,31,9,'#fff3d6',f.n?'right':'left')});
  F.forEach(f=>{if(f.hp>0&&f.hp<=30&&!fim)texto(f.en>=100?'ESPECIAL PRONTO!':'CARREGANDO ESPECIAL',f.n?W-6:6,52,7,T&16?'#ff3b4f':'#fff',f.n?'right':'left')});
- F.forEach(f=>{if(f.nv)texto('★'.repeat(f.nv),f.n?W-6:6,42,11,COR_NIVEL[f.nv-1],f.n?'right':'left')});
+ F.forEach(f=>{if(!f.nv)return;const e='★'.repeat(f.nv);g.font='bold 11px "Russo One",monospace';const l=g.measureText(e).width,d=f.bonus?g.measureText('★').width:0;
+  texto(e,f.n?W-6-l-d:6,42,11,COR_NIVEL[f.nv-1]);if(d){g.shadowColor=COR_DIAMANTE;g.shadowBlur=8;texto('★',f.n?W-6-d:6+l,42,11,COR_DIAMANTE);g.shadowBlur=0}});
  texto(treino?'∞':tempo,W/2,17,14,'#fff');
  if(treino){texto('TREINAMENTO · adversário '+BONECO[boneco],W/2,44,7,'#9fe8ff');if(T<dicaDano)texto('Dano: '+Math.round(somaDano),W-6,62,10,'#ffc83d','right')}
  if(aviso)texto(aviso,W/2,62,14,'#ffc83d');
@@ -3310,7 +3313,7 @@ function escolher(){
  lista.forEach(i=>{const p=P[i],c=FICHA[i],pg=document.createElement('section');
   pg.style.setProperty('--cor',['#ff3b3b','#2ee58a','#a970ff','#ff8a3d','#2ee58a','#ff3b3b','#a970ff','#2ee58a','#3fd8ff','#9a8ab8','#4fa8ff','#e8a04a','#c040e8','#ff2f6d','#8a96d0','#ff9a3c','#b9b9c6','#9fd8f0','#3fe070','#a55cf0','#3a9fff','#ff4fd8','#4fe6b0','#a040ff'][i]);
   pg.innerHTML=`<div class="quem"></div><div class="dados"><h3>${p[0]}</h3><p class="apelido">${p[1]}</p>${seloClasse(i)}${barraXP(i)}<p class="frase">“${c[3]}”</p>
-   <ul>${p[12].map((h,k)=>`<li><b>${h.split(':')[2]||h.split(':')[0]}</b> ${RESUMO[i][k]}</li>`).join('')}</ul><p><b class="ult">Ultimate:</b> ${p[13]}</p>${coroados.includes(i)?`<p><b>♛ Bônus da Torre:</b> ${BONUS}</p>`:''}</div>`;
+   <ul>${p[12].map((h,k)=>`<li><b>${h.split(':')[2]||h.split(':')[0]}</b> ${RESUMO[i][k]}</li>`).join('')}</ul><p><b class="ult">Ultimate:</b> ${p[13]}</p>${coroados.includes(i)?`<p><b>💎 Estrela Diamante:</b> ${BONUS}</p>`:''}</div>`;
   pg.firstChild.append(lutador(i,1,'frente'));
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
   SKINS.filter(k=>k.p==i).length&&seletorDeSkin(i,pg.firstChild);
@@ -3373,7 +3376,7 @@ function fimDaLuta(w){
  const aviso_=torre.novo!=null?'<p><b>Novo personagem: '+P[torre.novo][0]+'!</b></p>':'';
  if(++torre.andar<fila.length){subirTorre(()=>{telaTorre();som([330,392,523],.5)});return}
  const dificil=nivel=='dificil';if(dificil)coroar(eu);
- subirTorre(()=>{cena(eu,'festa',`<h1>Torre zerada!</h1><h2>${P[eu][0]}</h2><p>${dificil?'♛ Bônus desbloqueado: '+BONUS:'Zere no Difícil para ganhar o bônus'}</p>${aviso_}${ganho}`,[['Menu principal',inicio]]);
+ subirTorre(()=>{cena(eu,'festa',`<h1>Torre zerada!</h1><h2>${P[eu][0]}</h2><p>${dificil?'<span style="font-size:1.6em">'+estrelas(nivelDe(eu),true)+'</span><br><b>💎 4ª estrela Diamante conquistada!</b><br>'+BONUS:'Zere no Difícil para ganhar a 4ª estrela (Diamante)'}</p>${aviso_}${ganho}`,[['Menu principal',inicio]]);
  som([262,330,392],.3);som([392,523,659],.8,.3)})}
 // animação entre os andares: investida, o derrotado voa, o campeão sobe dando cambalhota e o próximo rival despenca (tocar na tela pula)
 function subirTorre(depois){
