@@ -329,12 +329,14 @@ const no=(pai,x,y,z)=>{const n=new V.Group();n.position.set(x,y,z);pai.add(n);re
 // para uma skin nova: acrescente aqui e desenhe em modelo()
 const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de jogador inspirado no Raphinha: uniforme listrado, camisa 11 e trancinhas.',preco:1500},
  {id:'roqueiro',p:4,nome:'Isaac Roqueiro',curto:'Roqueiro',desc:'Cabelo arrepiado, rosto pintado, jaqueta de couro e guitarra.',preco:1500},
- {id:'churrasqueiro',p:10,nome:'Carmon Churrasqueiro',curto:'Churrasco',desc:'Avental, boné, chinelo, espeto na mão e latinha gelada.',preco:1500}];
+ {id:'churrasqueiro',p:10,nome:'Carmon Churrasqueiro',curto:'Churrasco',desc:'Avental, boné, chinelo, espeto na mão e latinha gelada.',preco:1500},
+ {id:'academia',p:3,nome:'Samuel Rato de Academia',curto:'Maromba',desc:'Músculos exagerados, regata cavada, cinturão de treino e halter na mão.',preco:1500}];
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
- const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
+ const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  if(i==0){est=7;cab='#17100c'}
  if(craque){barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
+ if(maromba){top='#e3242b';calca='#17171d';pe='#f4f4f4'}
  if(churras){top='#f4f1ea';calca='#33486b';pe='#1f7ad6'}
  if(rock){cab='#120c16';est=7;ocu=0;top='#1b1822';calca='#23212c';pe='#0b0a0e'}
  const raiz=new V.Group(),c=no(raiz,0,0,0),q=no(c,0,22,0),lg=i==6?17:i==20?20:i==8||i==15?21:i==11?16:13;
@@ -350,6 +352,20 @@ function modelo(i,sk=vestida[i]){
   if(craque){const [ombro,cima,baixo,mao]=b.children;baixo.material=mat(pele);cima.material=mat(top);ombro.material=mat('#8e1038');peca(b,'k','#0e0b16',6,1.8,6,0,-8.4,0,0);
    [[-10.5,2.4],[-13.5,1.2]].forEach(([y,a])=>peca(b,'k','#3d3438',4.9,a,4.9,0,y,0,0))}
   else if(i==0){peca(b,'s',det,9,4,9,0,3,0);peca(b,'b','#c89456',1,8,5,-3,-7,0,0)}return b});
+ if(maromba){
+  // corpo de maromba exagerado: trapézio, peitoral, dorsal, ombros, braços e coxas gigantes
+  const sombra='#8a5236',preto='#141419',ferro='#3b414e',prata='#cfd6e2',musculo=(pai,sx,sy,sz,x,y,z)=>peca(pai,'s',pele,sx,sy,sz,x,y,z);
+  [-1,1].forEach(z=>{musculo(t,11,11,13,3.6,12.5,z*5.4);musculo(t,12,19,10,-1.5,10,z*8);musculo(t,10,9,11,-.5,19,z*6.5)});
+  musculo(t,14,9,13,-2,20,0);peca(t,'b',sombra,.6,8,.6,9.1,12,0,0);
+  [-1,1].forEach(z=>peca(t,'b',top,1.2,17,3.4,lg/2+3.4,10,z*6.6,0));peca(t,'b',top,1.4,8,13,lg/2+1.6,3.4,0,0);
+  peca(t,'k',preto,lg+3,5,lg+6,0,1.8,0,0);peca(t,'k',prata,2,4,5,lg/2+2,1.8,0,0);
+  bracos.forEach((b,n)=>{const z=Math.sign(b.position.z);b.position.z=z*(lg/2+10);b.position.y=17;
+   musculo(b,15,14,15,0,0,z*.5);musculo(b,11.5,14,11.5,1.6,-6,z);musculo(b,9,11,9,-1.6,-6.5,z);musculo(b,9.6,12,9.6,0,-12.6,z*.5);
+   peca(b,'k',preto,7,3.4,7,0,-15.6,0,0);peca(b,'s',pele,8,8,8,0,-18.4,0,0);peca(b,'b','#4f7a96',.6,7,.6,6.8,-6,z,0)});
+  pernas.forEach(p=>{p.position.z*=1.35;peca(p,'s',calca,11.5,13,11.5,0,-4,0);peca(p,'s',pele,9,10,9,-.6,-14,0);peca(p,'k','#f4f4f4',6.8,3,6.8,0,-17.5,0,0)});
+  // halter na mão da frente
+  const halter=no(bracos[1],0,-18.4,0);peca(halter,'c',prata,2.6,20,2.6,0,0,0).rotation.x=Math.PI/2;
+  [-10.5,10.5].forEach(z=>{peca(halter,'c',ferro,12,4,12,0,0,z,0).rotation.x=Math.PI/2;peca(halter,'c',preto,9,6,9,0,0,z,0).rotation.x=Math.PI/2})}
  const h=no(t,0,30,0);peca(h,'s',pele,20,21,19,0,0,0);
  [-4,4].forEach(z=>{peca(h,'s','#fff',2,4.5,4,9.2,1,z,0);peca(h,'s','#140b1c',1.5,2.8,2.2,10.2,1,z,0);peca(h,'b',cab,1.5,1.2,5,9.6,4.5,z,0);
   if(ocu){const a=new V.Mesh(new V.TorusGeometry(i==4?2.8:3,.45,6,i==4?20:4),mat(i==4?det:'#140b1c'));a.position.set(10.8,1,z);a.rotation.set(0,Math.PI/2,i==4?0:.78);h.add(a)}
@@ -389,6 +405,7 @@ function modelo(i,sk=vestida[i]){
  if(i==2){extra('#7b4fb5',1,16,7,6.5,9,0);extra(det,1.5,3,3,7.2,5,3);peca(h,'k','#3c2a55',19,1.5,19,-1,12,0);peca(h,'k','#3c2a55',12,11,12,-1,18,0);peca(h,'k',det,12.5,2,12.5,-1,14,0,0);peca(bracos[1],'k',det,8,2,8,3,-18,0).rotation.x=1.57;peca(q,'b',top,2,16,16,-6,-6,0)}
  const boch=[];
  if(i==3){h.children.forEach(n=>{if(n.scale.x==7&&n.scale.y==8){n.userData.z=n.position.z;boch.push(n)}});[-4,4].forEach(z=>peca(h,'b',pele,1.2,2.4,4.4,10.6,2.6,z,0))}
+ if(maromba){peca(h,'k','#e3242b',21.6,3,20.8,-.6,6.8,0,0);peca(h,'s',pele,15,9,15,0,-9,0);peca(h,'b','#f4f4f4',.8,1.6,2.6,11,6.8,0,0)}
  if(rock){
   const branco='#f2eee8',tinta='#15101c',roxo='#a92cff',rosa='#ff2f7a';
   // rosto pintado: base branca, máscara roxa e preta em volta dos olhos e batom escuro
