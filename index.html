@@ -282,8 +282,6 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #aba-musica.on{transform:none;visibility:visible}
 #moedas{transition:margin-top .4s}
 body.com-aba #moedas{margin-top:40px}
-#toque{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12vh;background:#07030fb3;cursor:pointer}
-#toque b{padding:14px 26px;border:2px solid var(--ouro);border-radius:30px;background:#120a24f2;color:#fff;font-size:18px}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -4096,7 +4094,6 @@ try{const v=JSON.parse(localStorage.getItem('squad-contas'));if(v&&v.contas){for
 // a senha é pedida uma vez: quem já entrou neste aparelho vai direto para o menu, até tocar em "Sair da conta"
 medir();if(ultima&&contas[ultima].senha){carregar(ultima);inicio()}else ultima?telaSenha(ultima):telaContas();requestAnimationFrame(loop);
 const espera=document.querySelector('#carregando');if(espera)espera.remove();
-// abre já tocando; se o navegador bloquear, pede um toque para a música entrar no menu principal
-function telaToque(){const d=document.createElement('div');d.id='toque';d.innerHTML='<b>👆 Toque para começar</b>';d.onclick=()=>{ligar();d.remove()};document.body.append(d)}
-{const r=tema.play();if(r)r.then(abaMusica).catch(e=>{if(e.name=='NotAllowedError')telaToque()})}
+// abre já tocando; se o navegador bloquear, o primeiro toque em qualquer lugar da tela liga a música (ver ligar)
+{const r=tema.play();if(r)r.then(abaMusica).catch(()=>{})}
 </script></body></html>
