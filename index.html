@@ -333,24 +333,28 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
  {id:'academia',p:3,nome:'Samuel Rato de Academia',curto:'Maromba',desc:'Músculos exagerados, regata cavada, cinturão de treino e halter na mão.',preco:1500}];
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
- const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
+ const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&i<8;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  if(i==0){est=7;cab='#17100c'}
+ // roupas do dia a dia: [camiseta, calça ou bermuda, tênis, é bermuda?]
+ const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]:0;
+ if(casa){top=dia[0];calca=dia[1];pe=dia[2]}
  if(craque){barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
  if(maromba){top='#e3242b';calca='#17171d';pe='#f4f4f4'}
  if(churras){top='#f4f1ea';calca='#33486b';pe='#1f7ad6'}
  if(rock){cab='#120c16';est=7;ocu=0;top='#1b1822';calca='#23212c';pe='#0b0a0e'}
  const raiz=new V.Group(),c=no(raiz,0,0,0),q=no(c,0,22,0),lg=i==6?17:i==20?20:i==8||i==15?21:i==11?16:13;
  const pernas=[-1,1].map(z=>{const p=no(q,0,0,z*(i==8||i==15?6:i==20?5:4)),w=i==6?8:i==8||i==15?10:i==20?8.6:6;
-  peca(p,'c',i==1||i==3||i==13?pele:calca,w,20,w,0,-10,0);if(i==13){peca(p,'c',calca,7.6,9,7.6,0,-4,0);peca(p,'c','#f4f4f4',6.4,4,6.4,0,-16,0);peca(p,'b','#ffffff',12,2,7.6,2,-22.4,0,0)}if(i==1){peca(p,'c',calca,8,8,8,0,-3,0);peca(p,'c',top,6.5,9,6.5,0,-15,0)}if(i==3)peca(p,'c',calca,8,10,8,0,-4,0);
+  peca(p,'c',casa?(dia[3]?pele:calca):i==1||i==3||i==13?pele:calca,w,20,w,0,-10,0);if(casa&&dia[3])peca(p,'c',calca,w+1,10,w+1,0,-4,0);if(i==13){peca(p,'c',calca,7.6,9,7.6,0,-4,0);peca(p,'c','#f4f4f4',6.4,4,6.4,0,-16,0);peca(p,'b','#ffffff',12,2,7.6,2,-22.4,0,0)}if(i==1&&!casa){peca(p,'c',calca,8,8,8,0,-3,0);peca(p,'c',top,6.5,9,6.5,0,-15,0)}if(i==3&&!casa)peca(p,'c',calca,8,10,8,0,-4,0);
   if(craque){peca(p,'c',pele,6.2,6,6.2,0,-9,0,0);peca(p,'c',calca,7,11,7,0,-4,0);peca(p,'c','#17245e',6.6,8,6.6,0,-15.5,0,0);peca(p,'k','#8e1038',6.8,1.6,6.8,0,-12,0,0)}
   if(churras){p.children[0].material=mat(pele);peca(p,'c',calca,7.2,11,7.2,0,-4,0);peca(p,'b','#f4f1ea',8,.9,1.4,4,-17.4,0,0)}
   peca(p,'s',pe,11,churras?4:6,7,2,churras?-21:-20,0);return p});
  const t=no(q,0,0,0);
- peca(t,'c',top,lg,19,lg+3,0,9,0);peca(t,'k',i==0&&!craque?'#3a2112':calca,11,3,14,0,0,0);
+ peca(t,'c',top,lg,19,lg+3,0,9,0);peca(t,'k',i==0&&!craque&&!casa?'#3a2112':calca,11,3,14,0,0,0);
  const bracos=[-1,1].map(z=>{const b=no(t,0,16,z*(lg/2+3));peca(b,'s',i==3||i==16?pele:top,7,7,7,0,0,0);
   peca(b,'c',i==3||i==16?pele:top,5.5,9,5.5,0,-4,0);peca(b,'c',i==5||i==3||i==1||i==16?pele:top,4.5,9,4.5,0,-12,0);peca(b,'s',pele,6,6,6,0,-17,0);
   if(craque){const [ombro,cima,baixo,mao]=b.children;baixo.material=mat(pele);cima.material=mat(top);ombro.material=mat('#8e1038');peca(b,'k','#0e0b16',6,1.8,6,0,-8.4,0,0);
    [[-10.5,2.4],[-13.5,1.2]].forEach(([y,a])=>peca(b,'k','#3d3438',4.9,a,4.9,0,y,0,0))}
+  else if(casa){const[ombro,cima,baixo]=b.children;ombro.material=cima.material=mat(top);baixo.material=mat(pele)}
   else if(i==0){peca(b,'s',det,9,4,9,0,3,0);peca(b,'b','#c89456',1,8,5,-3,-7,0,0)}return b});
  if(maromba){
   // corpo de maromba exagerado: trapézio, peitoral, dorsal, ombros, braços e coxas gigantes
@@ -399,10 +403,10 @@ function modelo(i,sk=vestida[i]){
   [-2.2,2.2].forEach(z=>{extra('#ffd84a',.8,9,1.8,-10.6,10,z);extra('#ffd84a',.8,1.6,1.8,-10.6,13.6,z+1.2)});
   // cavanhaque, bigode, sorriso e risco na sobrancelha
   peca(h,'s',cab,4.6,5.4,6.4,7.8,-8.8,0,0);peca(h,'b',cab,1,1,6.6,9.9,-3.9,0,0);peca(h,'b','#ffffff',1.2,1.3,4.4,9.5,-5.3,0,0);peca(h,'b',pele,1.7,2,.8,9.7,4.5,5,0)}
- else if(i==0){capa=no(t,-7,18,0);peca(capa,'b','#1e9e45',1.5,34,22,0,-17,0);
+ else if(i==0&&!casa){capa=no(t,-7,18,0);peca(capa,'b','#1e9e45',1.5,34,22,0,-17,0);
   extra('#c92a2a',2,4,9,7,17,0);extra(det,2,4,5,6,1,0);const m=no(bracos[1],0,-17,0);peca(m,'c','#b8860b',3,9,3,4,0,0).rotation.z=-1.57;peca(m,'s',det,7,7,7,10,0,0)}
- if(i==1){extra('#fff',1,17,3,6.6,9,0);const bola=peca(c,'s','#fff',9,9,9,14,4.5,5);peca(bola,'s','#222',.4,.4,.4,.3,.2,.3,0)}
- if(i==2){extra('#7b4fb5',1,16,7,6.5,9,0);extra(det,1.5,3,3,7.2,5,3);peca(h,'k','#3c2a55',19,1.5,19,-1,12,0);peca(h,'k','#3c2a55',12,11,12,-1,18,0);peca(h,'k',det,12.5,2,12.5,-1,14,0,0);peca(bracos[1],'k',det,8,2,8,3,-18,0).rotation.x=1.57;peca(q,'b',top,2,16,16,-6,-6,0)}
+ if(i==1&&!casa){extra('#fff',1,17,3,6.6,9,0);const bola=peca(c,'s','#fff',9,9,9,14,4.5,5);peca(bola,'s','#222',.4,.4,.4,.3,.2,.3,0)}
+ if(i==2&&!casa){extra('#7b4fb5',1,16,7,6.5,9,0);extra(det,1.5,3,3,7.2,5,3);peca(h,'k','#3c2a55',19,1.5,19,-1,12,0);peca(h,'k','#3c2a55',12,11,12,-1,18,0);peca(h,'k',det,12.5,2,12.5,-1,14,0,0);peca(bracos[1],'k',det,8,2,8,3,-18,0).rotation.x=1.57;peca(q,'b',top,2,16,16,-6,-6,0)}
  const boch=[];
  if(i==3){h.children.forEach(n=>{if(n.scale.x==7&&n.scale.y==8){n.userData.z=n.position.z;boch.push(n)}});[-4,4].forEach(z=>peca(h,'b',pele,1.2,2.4,4.4,10.6,2.6,z,0))}
  if(maromba){peca(h,'k','#e3242b',21.6,3,20.8,-.6,6.8,0,0);peca(h,'s',pele,15,9,15,0,-9,0);peca(h,'b','#f4f4f4',.8,1.6,2.6,11,6.8,0,0)}
@@ -433,10 +437,10 @@ function modelo(i,sk=vestida[i]){
   peca(g_,'b','#8a5a2c',2,2.8,22,.6,0,-15);[-9,-13,-17,-21].forEach(z=>peca(g_,'b','#e8e8ee',.4,2.8,.5,1.8,0,z,0));
   peca(g_,'b','#15101c',2.2,5,6,.6,.8,-28);[-30,-27].forEach(z=>[-3.2,4.8].forEach(y=>peca(g_,'s','#dfe4ec',1.6,1.8,1.8,.6,y,z,0)));
   [-.6,.6].forEach(y=>peca(g_,'b','#e8e8ee',.3,.25,32,2.3,y,-11,0))}
- else if(i==4){[-4,4].forEach(z=>extra('#8a7444',1,5,5,6.8,12,z));peca(t,'b','#5a3f22',7,15,13,-10,9,0);extra('#8fe04a',1.5,3,9,6.6,17,0)}
- if(i==5){const gr=extra(det,1.2,13,3.2,6.8,9,1);gr.rotation.x=.2;extra(det,2,3,4,6.8,15,0);[-3,3].forEach(z=>extra('#fff',1,3,2,6.4,18,z));[-4,4].forEach(z=>peca(h,'b','#9a6a80',1,1,4,9.6,-2,z,0))}
- if(i==6){peca(h,'s',top,22,23,23,-5,1,0);[-11.5,11.5].forEach(z=>peca(h,'s',det,7,9,4,-1,-1,z));extra(det,17.6,1.5,20.6,0,5,0);[-2,2].forEach(z=>extra('#39ffd0',1,9,1,8.8,13,z))}
- if(i==7){extra('#fff',1,3,14,6.6,11,0);extra('#ffc83d',1,3,3,7,11,0)}
+ else if(i==4&&!casa){[-4,4].forEach(z=>extra('#8a7444',1,5,5,6.8,12,z));peca(t,'b','#5a3f22',7,15,13,-10,9,0);extra('#8fe04a',1.5,3,9,6.6,17,0)}
+ if(i==5&&!casa){const gr=extra(det,1.2,13,3.2,6.8,9,1);gr.rotation.x=.2;extra(det,2,3,4,6.8,15,0);[-3,3].forEach(z=>extra('#fff',1,3,2,6.4,18,z));[-4,4].forEach(z=>peca(h,'b','#9a6a80',1,1,4,9.6,-2,z,0))}
+ if(i==6&&!casa){peca(h,'s',top,22,23,23,-5,1,0);[-11.5,11.5].forEach(z=>peca(h,'s',det,7,9,4,-1,-1,z));extra(det,17.6,1.5,20.6,0,5,0);[-2,2].forEach(z=>extra('#39ffd0',1,9,1,8.8,13,z))}
+ if(i==7&&!casa){extra('#fff',1,3,14,6.6,11,0);extra('#ffc83d',1,3,3,7,11,0)}
  if(i==9){peca(t,'k','#4a2a7a',15,5,16,0,18,0);extra(det,1.2,17,2,6.6,9,0);peca(t,'b','#14111c',3,26,19,-7.5,4,0);
   const fum=c_=>new V.MeshBasicMaterial({color:c_,transparent:true,opacity:.4,depthWrite:false});
   [[-12,3,-11,13],[10,2,-12,9],[-10,1,10,11],[9,4,11,8],[-14,14,4,9],[-11,30,-8,7]].forEach(([x,y,z,r],k)=>{const b=new V.Mesh(geo.s,fum(k%2?'#8a5ad8':'#6a6478'));b.scale.set(r,r,r);b.position.set(x,y,z);c.add(b)})}
@@ -1672,12 +1676,15 @@ function montarHQ(){
  solto(terra,geo.s,'#ff9ec4',1,90,90,90,-150,210,-420);solto(terra,geo.s,'#fff3c4',1,44,44,44,190,235,-420);const anel=new V.Mesh(new V.TorusGeometry(64,4,6,50),basico('#ffd0e4',.8));anel.position.set(-150,210,-420);anel.rotation.x=1.2;terra.add(anel);
  for(let k=0;k<22;k++)peca(terra,'c',k%2?'#39ffd0':'#ff7ad8',7,14+k%4*8,7,-330+k*31,6,-120-k%5*16,0).rotation.z=(k%3-1)*.35;
  Object.assign(efeitos.userData,{portal,aneis,miolo,faiscas,holo,giro,disco,facho,onda,ilhas})}
-function ator(i){
- if(HQ.a[i])return HQ.a[i];const m=modelo(i);atores.add(m);
+function ator(i,sk){
+ if(HQ.a[i])return HQ.a[i];const m=modelo(i,sk===undefined?vestida[i]:sk);atores.add(m);
  const h=m.userData.h,sob=h.children.filter(n=>n.scale.x==1.5&&n.scale.y==1.2&&n.scale.z==5),boca=h.children.find(n=>n.scale.x==1&&n.scale.y==1.2&&n.scale.z==5);
  // o cajado do Carmon e a boca por cima da barba
  if(P[i][6]&&boca)boca.position.x=10.6;
  return HQ.a[i]={i,m,sob,boca,x:0,z:0,ax:0,az:0,modo:'',cara:'n',some:true}}
+// prólogo, sala do Gabriel: os oito aparecem com roupa do dia a dia; ao saírem dela, voltam o traje de cada um
+function vestirCena(){const casa=HQ.rot===ROTEIRO&&HQ.mapa=='sala';
+ for(let i=0;i<8;i++){const a=HQ.a[i];if(!a||!!a.casa==casa)continue;atores.remove(a.m);delete HQ.a[i];const n=ator(i,casa?'casa':undefined);Object.assign(n,{x:a.x,z:a.z,ax:a.ax,az:a.az,modo:a.modo,cara:a.cara,some:a.some,vira:a.vira,alto:a.alto,anda:a.anda,casa})}}
 function marcar(cena,já){const marcas=MARCAS[cena];for(const i in HQ.a)HQ.a[i].vira=null;for(const i in marcas){const[x,z,modo]=marcas[i],a=ator(+i);a.ax=x;a.az=z;a.modo=modo||'';if(já){a.x=x;a.z=z}a.some=false}}
 const GATILHOS={
  c1(){HQ.cap=0;HQ.mapa='sala';for(const i in HQ.a)HQ.a[i].some=true;marcar('c1',true);HQ.corte=true},
@@ -1777,6 +1784,7 @@ function passoHistoria(){
  for(const i in HQ.a){const a=HQ.a[i],dx=a.ax-a.x,dz=a.az-a.z,d=Math.hypot(dx,dz),v=1.6;const u=a.pulo;if(u){const f=Math.min(1,++u.t/u.dur);a.x=a.ax=u.x+(u.x1-u.x)*f;a.z=a.az=u.z+(u.z1-u.z)*f;a.alto=u.y*(1-f)+Math.sin(Math.PI*f)*34;a.anda=false;if(f==1)a.pulo=null;continue}const vv=a.passo||v;a.anda=d>2;if(d<=vv){a.x=a.ax;a.z=a.az}else{a.x+=dx/d*vv;a.z+=dz/d*vv}}}
 function desenharHistoria(){
  if(!HQ||!HQ.q)return;
+ vestirCena();
  const s=HQ.rot[HQ.k]||{},sala=HQ.mapa=='sala',e=efeitos.userData,falando=HQ.n<HQ.texto.length&&Array.isArray(s);
  g.clearRect(0,0,W,180);
  cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2||HQ.mapa=='caverna'&&k==4);cenarioCap2();atores.visible=efeitos.visible=true;
