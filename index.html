@@ -330,15 +330,17 @@ const no=(pai,x,y,z)=>{const n=new V.Group();n.position.set(x,y,z);pai.add(n);re
 const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de jogador inspirado no Raphinha: uniforme listrado, camisa 11 e trancinhas.',preco:1500},
  {id:'roqueiro',p:4,nome:'Isaac Roqueiro',curto:'Roqueiro',desc:'Cabelo arrepiado, rosto pintado, jaqueta de couro e guitarra.',preco:1500},
  {id:'churrasqueiro',p:10,nome:'Carmon Churrasqueiro',curto:'Churrasco',desc:'Avental, boné, chinelo, espeto na mão e latinha gelada.',preco:1500},
- {id:'academia',p:3,nome:'Samuel Rato de Academia',curto:'Maromba',desc:'Músculos exagerados, regata cavada, cinturão de treino e halter na mão.',preco:1500}];
+ {id:'academia',p:3,nome:'Samuel Rato de Academia',curto:'Maromba',desc:'Músculos exagerados, regata cavada, cinturão de treino e halter na mão.',preco:1500},
+ {id:'galatico',p:1,nome:'Gabriel Galático',curto:'Galático',desc:'Uniforme branco de gala com detalhes dourados e a camisa 10.',preco:1500}];
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
- const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&i<8;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
+ const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&i<8,galatico=sk=='galatico'&&i==1;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  if(i==0){est=7;cab='#17100c'}
  // roupas do dia a dia: [camiseta, calça ou bermuda, tênis, é bermuda?]
  const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]:0;
  if(casa){top=dia[0];calca=dia[1];pe=dia[2]}
  if(craque){barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
+ if(galatico){top='#f8f8f6';calca='#f1f1ee';pe='#17172a'}
  if(maromba){top='#e3242b';calca='#17171d';pe='#f4f4f4'}
  if(churras){top='#f4f1ea';calca='#33486b';pe='#1f7ad6'}
  if(rock){cab='#120c16';est=7;ocu=0;top='#1b1822';calca='#23212c';pe='#0b0a0e'}
@@ -405,7 +407,16 @@ function modelo(i,sk=vestida[i]){
   peca(h,'s',cab,4.6,5.4,6.4,7.8,-8.8,0,0);peca(h,'b',cab,1,1,6.6,9.9,-3.9,0,0);peca(h,'b','#ffffff',1.2,1.3,4.4,9.5,-5.3,0,0);peca(h,'b',pele,1.7,2,.8,9.7,4.5,5,0)}
  else if(i==0&&!casa){capa=no(t,-7,18,0);peca(capa,'b','#1e9e45',1.5,34,22,0,-17,0);
   extra('#c92a2a',2,4,9,7,17,0);extra(det,2,4,5,6,1,0);const m=no(bracos[1],0,-17,0);peca(m,'c','#b8860b',3,9,3,4,0,0).rotation.z=-1.57;peca(m,'s',det,7,7,7,10,0,0)}
- if(i==1&&!casa){extra('#fff',1,17,3,6.6,9,0);const bola=peca(c,'s','#fff',9,9,9,14,4.5,5);peca(bola,'s','#222',.4,.4,.4,.3,.2,.3,0)}
+ if(galatico){
+  // uniforme branco (sem escudo nem patrocinador): gola, punhos, faixas laterais douradas e a camisa 10
+  const ouro='#d9b23c',marinho='#1c2458';
+  peca(t,'k',ouro,10,1.6,11,0,18.8,0,0);[-1,1].forEach(z=>peca(t,'b',ouro,3,18,.8,0,9,z*(lg/2+1.6),0));
+  bracos.forEach(b=>peca(b,'k',ouro,5.7,1.4,5.7,0,-8.4,0,0));
+  pernas.forEach(p=>{peca(p,'k',ouro,8.3,1.2,8.3,0,-6.6,0,0);peca(p,'k',marinho,6.8,1.2,6.8,0,-11,0,0)});
+  // número 10 nas costas e no peito (x: lado do corpo, l: para que lado fica o "1" de quem olha)
+  [[-6.6,-1],[6.6,1]].forEach(([x,l])=>{const num=(w,h_,z,y)=>peca(t,'b',marinho,.9,h_,w,x,y,z,0);
+   num(1.8,9,l*3.4,10);num(1.8,1.6,l*4.6,13.7);[-.8,-4.4].forEach(z=>num(1.5,9,l*z,10));[14,6].forEach(y=>num(4.6,1.5,-l*2.6,y))})}
+ if(i==1&&!casa){if(!galatico)extra('#fff',1,17,3,6.6,9,0);const bola=peca(c,'s','#fff',9,9,9,14,4.5,5);peca(bola,'s','#222',.4,.4,.4,.3,.2,.3,0)}
  if(i==2&&!casa){extra('#7b4fb5',1,16,7,6.5,9,0);extra(det,1.5,3,3,7.2,5,3);peca(h,'k','#3c2a55',19,1.5,19,-1,12,0);peca(h,'k','#3c2a55',12,11,12,-1,18,0);peca(h,'k',det,12.5,2,12.5,-1,14,0,0);peca(bracos[1],'k',det,8,2,8,3,-18,0).rotation.x=1.57;peca(q,'b',top,2,16,16,-6,-6,0)}
  const boch=[];
  if(i==3){h.children.forEach(n=>{if(n.scale.x==7&&n.scale.y==8){n.userData.z=n.position.z;boch.push(n)}});[-4,4].forEach(z=>peca(h,'b',pele,1.2,2.4,4.4,10.6,2.6,z,0))}
