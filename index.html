@@ -331,7 +331,7 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
  {id:'roqueiro',p:4,nome:'Isaac Roqueiro',curto:'Roqueiro',desc:'Cabelo arrepiado, rosto pintado, jaqueta de couro e guitarra.',preco:1500},
  {id:'churrasqueiro',p:10,nome:'Carmon Churrasqueiro',curto:'Churrasco',desc:'Avental, boné, chinelo, espeto na mão e latinha gelada.',preco:1500},
  {id:'academia',p:3,nome:'Samuel Rato de Academia',curto:'Maromba',desc:'Músculos exagerados, regata cavada, cinturão de treino e halter na mão.',preco:1500},
- {id:'galatico',p:1,nome:'Gabriel Galático',curto:'Galático',desc:'Uniforme branco de gala com detalhes dourados e a camisa 10.',preco:1500}];
+ {id:'galatico',p:1,nome:'Gabriel Galático',curto:'Galático',desc:'Uniforme branco de gala, escudo no peito e a camisa 10 nas costas.',preco:1500}];
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
  const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&i<8,galatico=sk=='galatico'&&i==1;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
@@ -413,9 +413,16 @@ function modelo(i,sk=vestida[i]){
   peca(t,'k',ouro,10,1.6,11,0,18.8,0,0);[-1,1].forEach(z=>peca(t,'b',ouro,3,18,.8,0,9,z*(lg/2+1.6),0));
   bracos.forEach(b=>peca(b,'k',ouro,5.7,1.4,5.7,0,-8.4,0,0));
   pernas.forEach(p=>{peca(p,'k',ouro,8.3,1.2,8.3,0,-6.6,0,0);peca(p,'k',marinho,6.8,1.2,6.8,0,-11,0,0)});
-  // número 10 nas costas e no peito (x: lado do corpo, l: para que lado fica o "1" de quem olha)
-  [[-6.6,-1],[6.6,1]].forEach(([x,l])=>{const num=(w,h_,z,y)=>peca(t,'b',marinho,.9,h_,w,x,y,z,0);
-   num(1.8,9,l*3.4,10);num(1.8,1.6,l*4.6,13.7);[-.8,-4.4].forEach(z=>num(1.5,9,l*z,10));[14,6].forEach(y=>num(4.6,1.5,-l*2.6,y))})}
+  // número 10 só nas costas
+  {const num=(w,h_,z,y)=>peca(t,'b',marinho,.9,h_,w,-6.6,y,z,0);
+   num(1.8,9,-3.4,10);num(1.8,1.6,-4.6,13.7);[.8,4.4].forEach(z=>num(1.5,9,z,10));[14,6].forEach(y=>num(4.6,1.5,2.6,y))}
+  // escudo do Squad no lado esquerdo do peito: borda dourada, fundo marinho e as letras SC
+  {const e=(cor,x,w,h_,z,y)=>peca(t,'b',cor,.5,h_,w,x,y,z-3,0);
+   e(ouro,6.4,6.2,5.4,0,13.2);e(ouro,6.4,4.4,1.3,0,10);e(ouro,6.4,2.2,1.2,0,8.9);
+   e(marinho,6.7,5,4.4,0,13.2);e(marinho,6.7,3.2,1.3,0,10.5);
+   // S (à esquerda de quem olha = z positivo) e C
+   [[14.7,1.3,1.9],[13.1,1.3,1.9],[11.5,1.3,1.9]].forEach(([y,z,w])=>e('#fff',7,w,.6,z,y));e('#fff',7,.6,1.6,2,13.9);e('#fff',7,.6,1.6,.6,12.3);
+   [14.7,11.5].forEach(y=>e('#fff',7,1.9,.6,-1.3,y));e('#fff',7,.6,3.2,-.6,13.1)}}
  if(i==1&&!casa){if(!galatico)extra('#fff',1,17,3,6.6,9,0);const bola=peca(c,'s','#fff',9,9,9,14,4.5,5);peca(bola,'s','#222',.4,.4,.4,.3,.2,.3,0)}
  if(i==2&&!casa){extra('#7b4fb5',1,16,7,6.5,9,0);extra(det,1.5,3,3,7.2,5,3);peca(h,'k','#3c2a55',19,1.5,19,-1,12,0);peca(h,'k','#3c2a55',12,11,12,-1,18,0);peca(h,'k',det,12.5,2,12.5,-1,14,0,0);peca(bracos[1],'k',det,8,2,8,3,-18,0).rotation.x=1.57;peca(q,'b',top,2,16,16,-6,-6,0)}
  const boch=[];
