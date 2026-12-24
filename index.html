@@ -278,6 +278,8 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 @keyframes surgir{from{opacity:0;transform:translateY(10px)}}
 #menu.epilogo{background:radial-gradient(circle at 50% 35%,#2f6f8f,#0b0620 70%)}
 #menu.epilogo .lema{font-style:italic;font-size:clamp(14px,4.6vmin,20px);max-width:34ch}
+#aba-musica{position:fixed;top:0;left:50%;z-index:60;transform:translate(-50%,-110%);visibility:hidden;transition:transform .4s,visibility .4s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;padding:calc(env(safe-area-inset-top,0px) + 7px) 18px 8px;border:2px solid var(--ouro);border-top:0;border-radius:0 0 14px 14px;background:#120a24f2;color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 14px #000a}
+#aba-musica.on{transform:translate(-50%,0);visibility:visible}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -1111,11 +1113,19 @@ function proximo(){
  if(w){if(!lutaKet)return vitoria(w);registrar(w);return revelacao()}
  F=F.map(f=>Object.assign(novo(f.i,f.n),{v:f.v,perfeito:f.perfeito,en:Math.max(f.en,energiaInicial(f)),k:f.k}));tiros=[];fx=[];fim=0;tempo=99;aviso='';intro=220;religar()}
 let audio,mestre,musica,ruido,mudo=false,compasso=0,quando_=0;
+// música dos menus (arquivo musica.mp3); ao começar, uma aba no topo mostra o nome por 7 segundos
+const TEMA='Resenha dos amigos 2.0',tema=new Audio('musica.mp3');tema.loop=true;tema.preload='auto';tema.volume=.6;
+let abaTempo=0,temaFalhou=false;tema.onerror=()=>temaFalhou=true;
+function abaMusica(){let d=document.getElementById('aba-musica');if(!d){d=document.createElement('div');d.id='aba-musica';d.textContent='♪ '+TEMA;document.body.append(d)}
+ d.classList.add('on');clearTimeout(abaTempo);abaTempo=setTimeout(()=>d.classList.remove('on'),7000)}
+// toca nos menus e na escolha; luta, história e vitória continuam com as músicas delas. Devolve true se o tema é a música da vez
+function cuidarTema(){const q=!temaFalhou&&!document.hidden&&['menu','escolha'].includes(qualMusica());tema.muted=mudo;
+ if(!q){if(!tema.paused)tema.pause()}else if(tema.paused)tema.play().then(abaMusica).catch(()=>{});return q}
 function ligar(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  if(!audio){audio=new AC();mestre=audio.createGain();mestre.connect(audio.destination);musica=audio.createGain();musica.connect(mestre);
   ruido=audio.createBuffer(1,audio.sampleRate*.3,audio.sampleRate);const d=ruido.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
   setInterval(trilha,25)}
- if(!document.hidden)audio.resume()}
+ if(!document.hidden)audio.resume();cuidarTema()}
 function nota(freq,t,dur,vol,tipo,destino,fim_){const o=audio.createOscillator(),v=audio.createGain();o.type=tipo;o.frequency.setValueAtTime(freq,t);if(fim_)o.frequency.exponentialRampToValueAtTime(fim_,t+dur);
  v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(destino||mestre);o.start(t);o.stop(t+dur)}
 function chiado(t,dur,vol,corte,destino){const n=audio.createBufferSource(),p=audio.createBiquadFilter(),v=audio.createGain();n.buffer=ruido;p.type='bandpass';p.frequency.value=corte;
@@ -1197,7 +1207,7 @@ function qualMusica(){
  if(estado=='historia')return HQ&&(HQ.mapa=='palacio'||HQ.mapa=='corredor')?'vilao':'aventura';
  const c=menu.classList;return c.contains('vitoria')||c.contains('epilogo')?'vitoria':c.contains('sel')||c.contains('vs')?'escolha':'menu'}
 let tocando='';
-function trilha(){if(!audio||audio.state!='running')return;const nome=qualMusica(),M=MUSICAS[nome],dur=M.dur,agora=audio.currentTime;
+function trilha(){if(!audio||audio.state!='running')return;if(cuidarTema())return;const nome=qualMusica(),M=MUSICAS[nome],dur=M.dur,agora=audio.currentTime;
  if(nome!=tocando){tocando=nome;compasso=0}
  if(quando_<agora)quando_=agora+.05;
  while(quando_<agora+.15){const k=compasso,t=quando_,p=k%16,raiz=M.baixo[(k/8|0)%4],m=M.mel[k%M.mel.length],b=M.passo[p],d=M.bateria[p];
@@ -1206,10 +1216,10 @@ function trilha(){if(!audio||audio.state!='running')return;const nome=qualMusica
   if(M.prato&&k%M.prato==0)chiado(t,.03,.035,7500,musica);
   if(m)nota(m,t,dur*M.segura,M.vol,M.timbre,musica);
   compasso++;quando_+=dur}}
-function alternarSom(){mudo=!mudo;if(mestre)mestre.gain.value=mudo?0:1;}
+function alternarSom(){mudo=!mudo;tema.muted=mudo;if(mestre)mestre.gain.value=mudo?0:1;}
 addEventListener('pointerdown',ligar,true);
 addEventListener('click',e=>{ligar();const b=e.target.closest&&e.target.closest('#menu button');if(b)clique()},true);
-document.addEventListener('visibilitychange',()=>{if(!audio)return;document.hidden?audio.suspend():audio.resume()});
+document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden){tema.pause();audio.suspend()}else audio.resume()});
 function show(f){
  const t=150-f.ult,m=W/2;
  if(t>25)[-90,0,90].forEach((d,k)=>{g.fillStyle=['#ffc83d33','#fff3d633','#ff4f8b33'][k];g.beginPath();g.moveTo(m+d+Math.sin(t/12+k)*20,0);g.lineTo(m-34,112);g.lineTo(m+34,112);g.fill()});
