@@ -1058,7 +1058,7 @@ function nota(freq,t,dur,vol,tipo,destino,fim_){const o=audio.createOscillator()
 function chiado(t,dur,vol,corte,destino){const n=audio.createBufferSource(),p=audio.createBiquadFilter(),v=audio.createGain();n.buffer=ruido;p.type='bandpass';p.frequency.value=corte;
  v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(p).connect(v).connect(destino||mestre);n.start(t);n.stop(t+dur)}
 function som(notas,dur,quando=0){if(!audio||mudoHQ)return;const t=audio.currentTime+quando;notas.forEach(n=>nota(n,t,dur,.04,'sawtooth'))}
-// especial do Lucas: moda sertaneja original (viola caipira ponteando em terças, sanfona, baixo e zabumba), na duração do especial
+// especial do Lucas: sertanejo original (violão dedilhado, sanfona e batida), na duração do especial
 function sertanejo(){
  if(!audio||mudoHQ)return;const t0=audio.currentTime+.04,p=.15,saida=audio.createGain();saida.gain.value=1;saida.connect(mestre);
  // a música do mapa abaixa enquanto o show toca
@@ -1069,16 +1069,17 @@ function sertanejo(){
  const sanfona=(f,t,d,vol=.022)=>{const lfo=audio.createOscillator(),prof=audio.createGain();lfo.frequency.value=5.5;prof.gain.value=f*.006;lfo.connect(prof);lfo.start(t);lfo.stop(t+d+.1);
   [1,1.008].forEach(m=>{const o=audio.createOscillator(),a=audio.createGain(),c=audio.createBiquadFilter();o.type='square';o.frequency.value=f*m;prof.connect(o.frequency);c.type='lowpass';c.frequency.value=2200;
    a.gain.setValueAtTime(.001,t);a.gain.linearRampToValueAtTime(vol,t+.07);a.gain.setValueAtTime(vol,t+d-.06);a.gain.linearRampToValueAtTime(.001,t+d);o.connect(c).connect(a).connect(saida);o.start(t);o.stop(t+d+.02)})};
- // ponteio de abertura e refrão em dupla (sol maior): cada casa é uma colcheia, '.' é pausa
- const um='D5 E5 G5 . B5 . A5 G5 A5 . C6 . A5 . F#5 . G5'.split(' '),dois='B4 C5 E5 . G5 . F#5 E5 F#5 . A5 . F#5 . D5 . B4'.split(' ');
- um.forEach((n,k)=>{if(n!='.'){viola(hz(n),t0+k*p);viola(hz(dois[k]),t0+k*p+.012,.05)}});
- // sanfona segura os acordes: G, D7, G
- [[0,8,['G3','B3','D4']],[8,8,['F#3','C4','D4']],[16,3,['G3','B3','D4','G4']]].forEach(([ini,dur,ac])=>ac.forEach(n=>sanfona(hz(n),t0+ini*p,dur*p)));
- // baixo alternando e zabumba com triângulo
- 'G2 D2 G2 D2 D2 A2 D2 F#2 G2'.split(' ').forEach((n,k)=>nota(hz(n),t0+k*p*2,p*1.7,.13,'triangle',saida));
- for(let k=0;k<17;k++){const t=t0+k*p;if(k%4==0)nota(110,t,.16,.26,'sine',saida,45);if(k%4==3||k%4==2&&k%8>3)chiado(t,.08,.14,900,saida);chiado(t,k%2?.09:.03,.05,7800,saida)}
- // rasgueado final
- ['G3','D4','G4','B4','D5','G5'].forEach((n,k)=>viola(hz(n),t0+16*p+k*.022,.06));}
+ // abertura no estilo do sertanejo atual: violão dedilhado sozinho, a sanfona entra chorando e depois cai a batida
+ const violao=(n,t,v=.06)=>viola(hz(n),t,v);
+ // dedilhado em Lá menor, Fá, Dó e Sol (uma casa = uma semicolcheia)
+ 'A2 E3 A3 C4 E4 C4 F2 C3 F3 A3 C4 A3 C3 G3 C4 E4 G2 D3 G3 B3'.split(' ').forEach((n,k)=>violao(n,t0+k*.125,k%6==0||k==16?.085:.055));
+ // melodia da sanfona: [quando, duração, nota]
+ [[.75,.36,'E5'],[1.12,.13,'D5'],[1.25,.24,'C5'],[1.5,.5,'A4'],[2,.13,'C5'],[2.13,.13,'D5'],[2.26,.5,'E5']].forEach(([ini,dur,n])=>{sanfona(hz(n),t0+ini,dur,.026);sanfona(hz(n)/2,t0+ini,dur,.012)});
+ // a batida entra junto com o acorde de Fá: baixo, bumbo, palma e chimbal
+ [['F2',.75,.6],['C3',1.5,.45],['G2',2,.3],['A2',2.5,.3]].forEach(([n,ini,d])=>nota(hz(n),t0+ini,d,.15,'triangle',saida));
+ [.75,1.25,1.5,2,2.5].forEach(x=>nota(115,t0+x,.15,.28,'sine',saida,42));[1,1.75,2.25].forEach(x=>{chiado(t0+x,.09,.2,1600,saida);chiado(t0+x+.012,.09,.12,2300,saida)});
+ for(let x=.75;x<2.5;x+=.125)chiado(t0+x,.03,.045,7800,saida);
+ ['A2','E3','A3','C4','E4','A4'].forEach((n,k)=>violao(n,t0+2.5+k*.02,.055));}
 function golpeSom(forte,defesa){if(!audio||mudoHQ)return;const t=audio.currentTime;if(defesa){nota(900,t,.09,.09,'square',0,500);return}
  chiado(t,forte?.18:.09,forte?.4:.25,forte?500:1100);nota(forte?150:220,t,forte?.2:.1,forte?.25:.15,'sine',0,45)}
 function clique(){if(!audio)return;const t=audio.currentTime;nota(520,t,.06,.08,'square');nota(880,t+.05,.09,.07,'square')}
