@@ -310,7 +310,7 @@ const P=[
 ['Sarah','A Ninja Assassina',57,'#f0c8a8','#0f0c10',4,0,0,'#1a1722','#14121a','#0b0a0e','#8a3fd0',['Corte Relâmpago:1:Corte','Pão de Queijo Quente:2:Pão de queijo','Passo das Sombras:3:Sombras'],'Dança das Lâminas'],
 ['Pedro','O Guardião do Cristal',62,'#f4d2bc','#5a341c',2,1,0,'#17151d','#2c3a55','#2a1a10','#3fa9ff',['Guitarra Invisível:4:Guitarra','Machado do Rock:5:Machado','Heavy Metal:6:Metal'],'Último Show'],
 ['Zaroio','O Palhaço do Caos',53,'#b57a4e','#1a0e0a',0,0,0,'#7a2ad0','#e8323c','#ffd21a','#ff4fd8',['Pegadinha:7:Pegadinha','Cartas Malucas:8:Cartas','Palhaçada Suprema:9:Palhaçada'],'Circo do Caos'],
-['Kamilly','A Guardiã do Cristal',56,'#e0ac86','#3a1d12',4,0,0,'#1f6f4a','#2b2a36','#3a2418','#4fe6b0',['Tiro Preciso:ç:Tiro','Flecha Sombria:§:Sombria','Flecha da Proteção:µ:Proteção'],'Tempestade de Flechas'],
+['Kamilly','A Guardiã do Cristal',44,'#e0ac86','#3a1d12',4,0,0,'#1f6f4a','#2b2a36','#3a2418','#4fe6b0',['Tiro Preciso:ç:Tiro','Flecha Sombria:§:Sombria','Flecha da Proteção:µ:Proteção'],'Tempestade de Flechas'],
 ['GNPEDRIN','A Fusão do Caos',58,'#f3cdb0','#0c0a10',0,0,0,'#15121a','#100e15','#09080c','#d11f3a',['Poder Caótico:Ω:Caótico','Manipulação de Energia:Δ:Energia','Explosão Sombria:Σ:Explosão'],'Fusão Absoluta']];
 // chefes: aparecem bloqueados e só são liberados ao serem vencidos na Torre. Para um novo boss, acrescente o índice aqui.
 const CHEFES=[8,17,23];let livres_=[];
@@ -3905,8 +3905,8 @@ function escolher(){
  const contar=()=>{const i=atual(),el=$('#conta');if(el)el.textContent=(i+1)+' de '+lista.length+(lista.length<2?'':i<lista.length-1?' ▲ arraste para cima':' ▼ arraste para voltar')};
  rolo.onscroll=()=>{const h=rolo.clientHeight;if(h&&Math.abs(rolo.firstChild.offsetHeight-h)<2)escolhido=atual();contar()};rolo.scrollTop=(rival?(lista.indexOf(sel[0])+1)%lista.length:0)*rolo.clientHeight;escolhido=atual();contar();
  $('#voltar').onclick=()=>{if(sel.length){sel.pop();escolher()}else inicio()}}
-function cartaz(lista){const d=document.createElement('div');d.style.cssText='display:flex;gap:24px;align-items:center';
- lista.forEach(([i,dir,pose])=>{const q=document.createElement('div'),c=retrato(i,q,dir,pose);c.style.height='28vh';
+function cartaz(lista){const d=document.createElement('div');d.id='frente';d.style.cssText='display:flex;justify-content:space-between;align-items:flex-end;width:min(100%,640px);box-sizing:border-box;padding:0 3%';
+ lista.forEach(([i,dir,pose])=>{const q=document.createElement('div'),c=retrato(i,q,dir,pose);c.style.height='28vh';q.style.cssText='display:flex;flex-direction:column;align-items:center;width:42%';
   q.insertAdjacentHTML('beforeend',`<h3>${P[i][0]}</h3><p>${P[i][1]}</p>`);d.append(q)});menu.append(d)}
 // foto de cada mapa, tirada do próprio cenário 3D, para o fundo e as miniaturas da tela de VS
 const fotos={};
