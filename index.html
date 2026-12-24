@@ -861,7 +861,7 @@ function agir(f,a){
   if(h){f.dur=Math.round(30*l);f.golpe=Math.round(20*l)}
   if(nome)fx.push({x:f.x,y:135-f.y-P[f.i][2]-16,vx:0,vy:-.35,t:45,txt:nome,c:'#ffd84a'});return}
  if(a=='U'){if(f.en<100||f.gcd)return;f.en=0;f.acao='cast';f.d=o.x>f.x?1:-1;f.dur=f.ult=o.trava=o.dur=150;o.acao='hit';f.volta=f.x;aviso=P[f.i][13];
-  o.janela=44;o.barrado=0;if(modo==1&&o.n==1)o.reage=22;som([880,1320],.15);
+  o.janela=44;o.barrado=0;if(modo==1&&o.n==1)o.reage=22;f.i?som([880,1320],.15):sertanejo();
   if(f.i==2)o.velho=420;
   if(!f.i){f.x=W/2;f.y=f.vy=0;o.x=o.x<W/2?Math.min(o.x,W/2-70):Math.max(o.x,W/2+70);
    [110,104,98,147].forEach((n,k)=>som([n,n*1.5,n*2],.5,k*.32));som([55,82,110,165],1,1.35)}
@@ -1058,6 +1058,27 @@ function nota(freq,t,dur,vol,tipo,destino,fim_){const o=audio.createOscillator()
 function chiado(t,dur,vol,corte,destino){const n=audio.createBufferSource(),p=audio.createBiquadFilter(),v=audio.createGain();n.buffer=ruido;p.type='bandpass';p.frequency.value=corte;
  v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(p).connect(v).connect(destino||mestre);n.start(t);n.stop(t+dur)}
 function som(notas,dur,quando=0){if(!audio||mudoHQ)return;const t=audio.currentTime+quando;notas.forEach(n=>nota(n,t,dur,.04,'sawtooth'))}
+// especial do Lucas: moda sertaneja original (viola caipira ponteando em terças, sanfona, baixo e zabumba), na duração do especial
+function sertanejo(){
+ if(!audio||mudoHQ)return;const t0=audio.currentTime+.04,p=.15,saida=audio.createGain();saida.gain.value=1;saida.connect(mestre);
+ // a música do mapa abaixa enquanto o show toca
+ const g_=musica.gain;g_.cancelScheduledValues(t0);g_.setTargetAtTime(.08,t0,.06);g_.setTargetAtTime(1,t0+2.6,.2);
+ const viola=(f,t,vol=.075)=>{[[1,'sawtooth',1],[1.005,'sawtooth',.7],[2,'triangle',.45]].forEach(([m,tipo,v])=>{const o=audio.createOscillator(),a=audio.createGain(),c=audio.createBiquadFilter();o.type=tipo;o.frequency.value=f*m;
+   c.type='lowpass';c.frequency.setValueAtTime(5200,t);c.frequency.exponentialRampToValueAtTime(900,t+.3);a.gain.setValueAtTime(.001,t);a.gain.linearRampToValueAtTime(vol*v,t+.006);a.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(c).connect(a).connect(saida);o.start(t);o.stop(t+.36)})};
+ // sanfona: fole abrindo devagar, duas palhetas levemente desafinadas e vibrato
+ const sanfona=(f,t,d,vol=.022)=>{const lfo=audio.createOscillator(),prof=audio.createGain();lfo.frequency.value=5.5;prof.gain.value=f*.006;lfo.connect(prof);lfo.start(t);lfo.stop(t+d+.1);
+  [1,1.008].forEach(m=>{const o=audio.createOscillator(),a=audio.createGain(),c=audio.createBiquadFilter();o.type='square';o.frequency.value=f*m;prof.connect(o.frequency);c.type='lowpass';c.frequency.value=2200;
+   a.gain.setValueAtTime(.001,t);a.gain.linearRampToValueAtTime(vol,t+.07);a.gain.setValueAtTime(vol,t+d-.06);a.gain.linearRampToValueAtTime(.001,t+d);o.connect(c).connect(a).connect(saida);o.start(t);o.stop(t+d+.02)})};
+ // ponteio de abertura e refrão em dupla (sol maior): cada casa é uma colcheia, '.' é pausa
+ const um='D5 E5 G5 . B5 . A5 G5 A5 . C6 . A5 . F#5 . G5'.split(' '),dois='B4 C5 E5 . G5 . F#5 E5 F#5 . A5 . F#5 . D5 . B4'.split(' ');
+ um.forEach((n,k)=>{if(n!='.'){viola(hz(n),t0+k*p);viola(hz(dois[k]),t0+k*p+.012,.05)}});
+ // sanfona segura os acordes: G, D7, G
+ [[0,8,['G3','B3','D4']],[8,8,['F#3','C4','D4']],[16,3,['G3','B3','D4','G4']]].forEach(([ini,dur,ac])=>ac.forEach(n=>sanfona(hz(n),t0+ini*p,dur*p)));
+ // baixo alternando e zabumba com triângulo
+ 'G2 D2 G2 D2 D2 A2 D2 F#2 G2'.split(' ').forEach((n,k)=>nota(hz(n),t0+k*p*2,p*1.7,.13,'triangle',saida));
+ for(let k=0;k<17;k++){const t=t0+k*p;if(k%4==0)nota(110,t,.16,.26,'sine',saida,45);if(k%4==3||k%4==2&&k%8>3)chiado(t,.08,.14,900,saida);chiado(t,k%2?.09:.03,.05,7800,saida)}
+ // rasgueado final
+ ['G3','D4','G4','B4','D5','G5'].forEach((n,k)=>viola(hz(n),t0+16*p+k*.022,.06));}
 function golpeSom(forte,defesa){if(!audio||mudoHQ)return;const t=audio.currentTime;if(defesa){nota(900,t,.09,.09,'square',0,500);return}
  chiado(t,forte?.18:.09,forte?.4:.25,forte?500:1100);nota(forte?150:220,t,forte?.2:.1,forte?.25:.15,'sine',0,45)}
 function clique(){if(!audio)return;const t=audio.currentTime;nota(520,t,.06,.08,'square');nota(880,t+.05,.09,.07,'square')}
