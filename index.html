@@ -282,6 +282,8 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #aba-musica.on{transform:none;visibility:visible}
 #moedas{transition:margin-top .4s}
 body.com-aba #moedas{margin-top:40px}
+#toque{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12vh;background:#07030fb3;cursor:pointer}
+#toque b{padding:14px 26px;border:2px solid var(--ouro);border-radius:30px;background:#120a24f2;color:#fff;font-size:18px}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -1116,14 +1118,17 @@ function proximo(){
  F=F.map(f=>Object.assign(novo(f.i,f.n),{v:f.v,perfeito:f.perfeito,en:Math.max(f.en,energiaInicial(f)),k:f.k}));tiros=[];fx=[];fim=0;tempo=99;aviso='';intro=220;religar()}
 let audio,mestre,musica,ruido,mudo=false,compasso=0,quando_=0;
 // música dos menus (arquivo musica.mp3); ao começar, uma aba no topo mostra o nome por 7 segundos
-const TEMA='Resenha dos amigos 2.0',tema=new Audio('musica.mp3');tema.loop=true;tema.preload='auto';tema.volume=.6;
+const TEMA='Resenha dos amigos 2.0',tema=new Audio('musica.mp3');tema.loop=true;tema.preload='auto';
+const VOL_TEMA=.2;tema.volume=VOL_TEMA;
 let abaTempo=0,temaFalhou=false;tema.onerror=()=>temaFalhou=true;
 function abaMusica(){let d=document.getElementById('aba-musica');if(!d){d=document.createElement('div');d.id='aba-musica';d.textContent='♪ '+TEMA;document.body.append(d)}
  d.classList.add('on');document.body.classList.add('com-aba');clearTimeout(abaTempo);abaTempo=setTimeout(()=>{d.classList.remove('on');document.body.classList.remove('com-aba')},7000)}
 // toca nos menus e na escolha; ao sair deles, o volume abaixa aos poucos até parar. Devolve true se o tema é a música da vez
 const SAIDA=2500;let temaGanho=null,temaSaindo=0;
 // pelo áudio do jogo o volume também abaixa no iPhone (que ignora o volume do elemento)
-function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=.6*v}else tema.volume=.6*v}
+function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=VOL_TEMA*v}else tema.volume=VOL_TEMA*v}
+// só o iPhone ignora o volume do elemento; só nele o som passa pelo áudio do jogo
+const SEM_VOLUME=(()=>{const a=new Audio();a.volume=.5;return a.volume!=.5})();
 function cuidarTema(){const q=!temaFalhou&&!document.hidden&&['menu','escolha'].includes(qualMusica());tema.muted=mudo;
  if(q){temaSaindo=0;volumeTema(1);if(tema.paused)tema.play().then(abaMusica).catch(()=>{})}
  else if(!tema.paused){if(!temaSaindo)temaSaindo=performance.now();const v=1-(performance.now()-temaSaindo)/SAIDA;
@@ -1132,7 +1137,7 @@ function cuidarTema(){const q=!temaFalhou&&!document.hidden&&['menu','escolha'].
 function ligar(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  if(!audio){audio=new AC();mestre=audio.createGain();mestre.connect(audio.destination);musica=audio.createGain();musica.connect(mestre);
   ruido=audio.createBuffer(1,audio.sampleRate*.3,audio.sampleRate);const d=ruido.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
-  if(location.protocol.startsWith('http')){temaGanho=audio.createGain();audio.createMediaElementSource(tema).connect(temaGanho).connect(mestre)}
+  if(SEM_VOLUME&&location.protocol.startsWith('http')){temaGanho=audio.createGain();audio.createMediaElementSource(tema).connect(temaGanho).connect(mestre)}
   setInterval(trilha,25)}
  if(!document.hidden)audio.resume();cuidarTema()}
 function nota(freq,t,dur,vol,tipo,destino,fim_){const o=audio.createOscillator(),v=audio.createGain();o.type=tipo;o.frequency.setValueAtTime(freq,t);if(fim_)o.frequency.exponentialRampToValueAtTime(fim_,t+dur);
@@ -1226,7 +1231,7 @@ function trilha(){if(!audio||audio.state!='running')return;if(cuidarTema())retur
   if(m)nota(m,t,dur*M.segura,M.vol,M.timbre,musica);
   compasso++;quando_+=dur}}
 function alternarSom(){mudo=!mudo;tema.muted=mudo;if(mestre)mestre.gain.value=mudo?0:1;}
-addEventListener('pointerdown',ligar,true);
+addEventListener('pointerdown',ligar,true);addEventListener('touchend',ligar,true);addEventListener('keydown',ligar,true);
 addEventListener('click',e=>{ligar();const b=e.target.closest&&e.target.closest('#menu button');if(b)clique()},true);
 document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden){tema.pause();audio.suspend()}else audio.resume()});
 function show(f){
@@ -4091,4 +4096,7 @@ try{const v=JSON.parse(localStorage.getItem('squad-contas'));if(v&&v.contas){for
 // a senha é pedida uma vez: quem já entrou neste aparelho vai direto para o menu, até tocar em "Sair da conta"
 medir();if(ultima&&contas[ultima].senha){carregar(ultima);inicio()}else ultima?telaSenha(ultima):telaContas();requestAnimationFrame(loop);
 const espera=document.querySelector('#carregando');if(espera)espera.remove();
+// abre já tocando; se o navegador bloquear, pede um toque para a música entrar no menu principal
+function telaToque(){const d=document.createElement('div');d.id='toque';d.innerHTML='<b>👆 Toque para começar</b>';d.onclick=()=>{ligar();d.remove()};document.body.append(d)}
+{const r=tema.play();if(r)r.then(abaMusica).catch(e=>{if(e.name=='NotAllowedError')telaToque()})}
 </script></body></html>
