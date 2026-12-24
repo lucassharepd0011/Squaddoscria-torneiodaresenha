@@ -282,6 +282,10 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #aba-musica.on{transform:none;visibility:visible}
 #moedas{transition:margin-top .4s}
 body.com-aba #moedas{margin-top:40px}
+#tio{position:fixed;z-index:8;right:0;top:24%;height:min(46vh,230px);aspect-ratio:6/7;pointer-events:none;transform:translateX(105%);visibility:hidden;transition:transform .18s ease-out,visibility .18s}
+#tio.on{transform:none;visibility:visible}
+#tio canvas{width:100%;height:100%}
+#tio b{position:absolute;right:62%;top:8%;white-space:nowrap;padding:6px 12px;border:3px solid #120a24;border-radius:18px;background:#fff;color:#120a24;font-size:clamp(15px,5vmin,24px);font-style:italic;transform:rotate(-6deg)}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -872,6 +876,22 @@ function telaEstatisticas(){
   cartao('📖 Modo História',item('Concluído',feitos.join(', ')||'Nada ainda')+tabela(['Vit.','Der.','%'],k=>[est.historia[k][0],est.historia[k][1],pct(...est.historia[k])])+item('Mais usado',favorito('historia')))+
   cartao('🥋 Treinamento',item('Treinos feitos',est.treino)+item('Mais usado',favorito('treino')))+
   '<small>Lutas, tentativas e treinos são contados a partir desta atualização. Luta abandonada no meio não conta.</small>'}
+// easter egg: de vez em quando, num golpe forte, o Tio aparece no canto, grita e some
+const TIO_FALAS=['SAI VIADA!','XAMPAAA!'],TIO_CHANCE=.15,TIO_ESPERA=12000;
+let tioQuando=-TIO_ESPERA,tioTempo=0;
+function tioTalvez(){const agora=performance.now();if(agora-tioQuando<TIO_ESPERA||Math.random()>TIO_CHANCE)return;tioQuando=agora;tioAparece()}
+// boneco próprio (fora da lista de personagens): óculos, cabelo preto curto, polo listrada para dentro da calça e barriga de tio
+function tioRetrato(){const c=document.createElement('canvas');c.width=360;c.height=420;const m=modelo('tio'),[raiz]=[m];posar(m,'frente',-1,10);m.rotation.y=-Math.PI/2-.45;
+ const t_=m.userData.t,listra=y=>peca(t_,'c','#2f5d7c',13.4,1.8,16.4,0,y,0,0);[5,9.5,14].forEach(listra);
+ peca(t_,'s','#7fa8c9',11,11,14,3,5,0,0);peca(t_,'c','#4a2e1a',14.5,2.6,17,.3,1.2,0,0);peca(t_,'b','#d9b45a',1,2.6,3.4,8.2,1.2,0,0);
+ [-3,3].forEach(z=>peca(t_,'b','#f4f4f4',2,2.4,4.4,6.6,17.6,z,0));[8,12,16].forEach(y=>peca(t_,'s','#f4f4f4',1,1,1,7.2,y,0,0));
+ estudio.add(raiz);rr.setSize(360,420,false);cr.aspect=360/420;cr.position.set(0,47,104);cr.lookAt(0,45,0);cr.updateProjectionMatrix();rr.render(estudio,cr);c.getContext('2d').drawImage(rr.domElement,0,0);estudio.remove(raiz);
+ rr.setSize(132,198,false);cr.aspect=2/3;cr.position.set(0,42,155);cr.lookAt(0,34,0);cr.updateProjectionMatrix();return c}
+function tioAparece(){let d=document.getElementById('tio');
+ if(!d){d=document.createElement('div');d.id='tio';const b=document.createElement('b');d.append(tioRetrato(),b);document.body.append(d)}
+ d.querySelector('b').textContent=TIO_FALAS[Math.random()*TIO_FALAS.length|0];d.classList.add('on');clearTimeout(tioTempo);tioTempo=setTimeout(()=>d.classList.remove('on'),1600);tioSom()}
+// gritinho agudo sintetizado (dois sobes e desces)
+function tioSom(){if(!audio||mudoHQ)return;const t=audio.currentTime;nota(520,t,.18,.16,'sawtooth',0,1150);nota(1150,t+.18,.55,.18,'square',0,600);nota(1155,t+.18,.55,.1,'sawtooth',0,620)}
 function dano(a,d,v,emp,basico){
  if(d.hp<=0||fim)return;
  const def=d.k.b&&!d.trava&&d.y==0&&d.d!=a.d;
@@ -890,6 +910,7 @@ function dano(a,d,v,emp,basico){
  if(!a.ult){if(d.aco||d.sentado){bloqueou('ABSORVEU');return}if(d.guarda){d.guarda=0;bloqueou('PRETINHA!');return}}else if(d.aco)v*=.6;
  if(d.meio)v*=.55;if(d.instinto)v*=d.forte?.35:.6;
  golpeSom(v>8,def);
+ if(!def&&v>8)tioTalvez();
  para=def?3:v>8?9:6;treme=def?2:v>8?8:4;fx.push({x:d.x-a.d*8,y:105-d.y,vx:0,vy:0,t:14,bum:def?'#8fd8ff':'#fff',v:def?'DEFESA':Math.round(v)});
  if(!def){a.seguidos=d.trava>0&&d.acao=='hit'?(a.seguidos||1)+1:1;if(a.seguidos>1&&!a.ult)fx.push({x:a.n?W-40:40,y:52,vx:0,vy:0,t:40,txt:a.seguidos+' HITS!',c:'#fff'})}
  d.apanhou=true;d.ferido=T;if(treino&&d.n==1){if(T>dicaDano)somaDano=0;somaDano+=def?v*.2:v;dicaDano=T+90}d.hp=Math.max(treino?1:0,d.hp-(def?v*.2:v));if(!a.ult){a.en=Math.min(100,a.en+v*.55*ca.energia);d.en=Math.min(100,d.en+v*.4*cd_.energia)}
@@ -1129,7 +1150,8 @@ function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=VOL_TEMA
 const SEM_VOLUME=(()=>{const a=new Audio();a.volume=.5;return a.volume!=.5})();
 function cuidarTema(){const q=!temaFalhou&&!document.hidden&&['menu','escolha'].includes(qualMusica());tema.muted=mudo;
  if(q){temaSaindo=0;volumeTema(1);if(tema.paused)tema.play().then(abaMusica).catch(()=>{})}
- else if(!tema.paused){if(!temaSaindo)temaSaindo=performance.now();const v=1-(performance.now()-temaSaindo)/SAIDA;
+ if(!q&&estado!='menu'){const d=document.getElementById('aba-musica');if(d&&d.classList.contains('on')){d.classList.remove('on');document.body.classList.remove('com-aba')}}
+ if(!q&&!tema.paused){if(!temaSaindo)temaSaindo=performance.now();const v=1-(performance.now()-temaSaindo)/SAIDA;
   if(v<=0){tema.pause();temaSaindo=0}else volumeTema(v*v)}
  return q}
 function ligar(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -1730,6 +1752,7 @@ const ROTEIRO=[
 ['C','Rapazes... nossa jornada começa agora.','t'],
 {go:'afasta',n:'A câmera se afasta lentamente, revelando a dimensão desconhecida.'},
 ];
+P.tio=['Tio','',52,'#d9a47c','#0f0c0b',9,0,1,'#7fa8c9','#8a7a58','#3a2416','#2f5d7c'];
 // marcas no chão [x, z, sentado no sofá / no chão / em pé]
 const MARCAS={
  c1:{0:[-28,-38,'chao'],1:[28,-38,'chao'],2:[-142,-110,'sofa'],3:[-108,-114,'sofa'],5:[-74,-116,'sofa'],4:[74,-116,'sofa'],6:[108,-114,'sofa'],7:[142,-110,'sofa']},
