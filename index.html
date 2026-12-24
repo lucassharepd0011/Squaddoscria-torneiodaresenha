@@ -1658,7 +1658,7 @@ function desenhar(){recarga();
   texto((f.bonus?'♛ ':'')+P[f.i][0]+' '+'●'.repeat(f.v),f.n?W-6:6,31,9,'#fff3d6',f.n?'right':'left')});
  F.forEach(f=>{if(f.hp>0&&f.hp<=30&&!fim)texto(f.en>=100?'ESPECIAL PRONTO!':'CARREGANDO ESPECIAL',f.n?W-6:6,52,7,T&16?'#ff3b4f':'#fff',f.n?'right':'left')});
  F.forEach(f=>{if(!f.nv)return;const e='★'.repeat(f.nv);g.font='bold 11px "Russo One",monospace';const l=g.measureText(e).width,d=f.bonus?g.measureText('★').width:0;
-  texto(e,f.n?W-6-l-d:6,42,11,COR_NIVEL[f.nv-1]);if(d){g.shadowColor=COR_DIAMANTE;g.shadowBlur=8;texto('★',f.n?W-6-d:6+l,42,11,COR_DIAMANTE);g.shadowBlur=0}});
+  const x=f.n?W-6-l-d:6;texto(e,x,42,11,COR_NIVEL[f.nv-1],'left');if(d){g.shadowColor=COR_DIAMANTE;g.shadowBlur=8;texto('★',x+l,42,11,COR_DIAMANTE,'left');g.shadowBlur=0}});
  texto(treino?'∞':tempo,W/2,17,14,'#fff');
  if(treino){texto('TREINAMENTO · adversário '+BONECO[boneco],W/2,44,7,'#9fe8ff');if(T<dicaDano)texto('Dano: '+Math.round(somaDano),W-6,62,10,'#ffc83d','right')}
  if(aviso)texto(aviso,W/2,62,14,'#ffc83d');
