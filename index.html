@@ -278,8 +278,10 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 @keyframes surgir{from{opacity:0;transform:translateY(10px)}}
 #menu.epilogo{background:radial-gradient(circle at 50% 35%,#2f6f8f,#0b0620 70%)}
 #menu.epilogo .lema{font-style:italic;font-size:clamp(14px,4.6vmin,20px);max-width:34ch}
-#aba-musica{position:fixed;top:0;left:50%;z-index:60;transform:translate(-50%,-110%);visibility:hidden;transition:transform .4s,visibility .4s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;padding:calc(env(safe-area-inset-top,0px) + 7px) 18px 8px;border:2px solid var(--ouro);border-top:0;border-radius:0 0 14px 14px;background:#120a24f2;color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 14px #000a}
-#aba-musica.on{transform:translate(-50%,0);visibility:visible}
+#aba-musica{position:fixed;top:max(8px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:60;transform:translateX(calc(100% + 30px));visibility:hidden;transition:transform .4s,visibility .4s;pointer-events:none;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis;padding:7px 14px;border:2px solid var(--ouro);border-radius:12px;background:#120a24f2;color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 14px #000a}
+#aba-musica.on{transform:none;visibility:visible}
+#moedas{transition:margin-top .4s}
+body.com-aba #moedas{margin-top:40px}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -1117,13 +1119,20 @@ let audio,mestre,musica,ruido,mudo=false,compasso=0,quando_=0;
 const TEMA='Resenha dos amigos 2.0',tema=new Audio('musica.mp3');tema.loop=true;tema.preload='auto';tema.volume=.6;
 let abaTempo=0,temaFalhou=false;tema.onerror=()=>temaFalhou=true;
 function abaMusica(){let d=document.getElementById('aba-musica');if(!d){d=document.createElement('div');d.id='aba-musica';d.textContent='♪ '+TEMA;document.body.append(d)}
- d.classList.add('on');clearTimeout(abaTempo);abaTempo=setTimeout(()=>d.classList.remove('on'),7000)}
-// toca nos menus e na escolha; luta, história e vitória continuam com as músicas delas. Devolve true se o tema é a música da vez
+ d.classList.add('on');document.body.classList.add('com-aba');clearTimeout(abaTempo);abaTempo=setTimeout(()=>{d.classList.remove('on');document.body.classList.remove('com-aba')},7000)}
+// toca nos menus e na escolha; ao sair deles, o volume abaixa aos poucos até parar. Devolve true se o tema é a música da vez
+const SAIDA=2500;let temaGanho=null,temaSaindo=0;
+// pelo áudio do jogo o volume também abaixa no iPhone (que ignora o volume do elemento)
+function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=.6*v}else tema.volume=.6*v}
 function cuidarTema(){const q=!temaFalhou&&!document.hidden&&['menu','escolha'].includes(qualMusica());tema.muted=mudo;
- if(!q){if(!tema.paused)tema.pause()}else if(tema.paused)tema.play().then(abaMusica).catch(()=>{});return q}
+ if(q){temaSaindo=0;volumeTema(1);if(tema.paused)tema.play().then(abaMusica).catch(()=>{})}
+ else if(!tema.paused){if(!temaSaindo)temaSaindo=performance.now();const v=1-(performance.now()-temaSaindo)/SAIDA;
+  if(v<=0){tema.pause();temaSaindo=0}else volumeTema(v*v)}
+ return q}
 function ligar(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  if(!audio){audio=new AC();mestre=audio.createGain();mestre.connect(audio.destination);musica=audio.createGain();musica.connect(mestre);
   ruido=audio.createBuffer(1,audio.sampleRate*.3,audio.sampleRate);const d=ruido.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
+  if(location.protocol.startsWith('http')){temaGanho=audio.createGain();audio.createMediaElementSource(tema).connect(temaGanho).connect(mestre)}
   setInterval(trilha,25)}
  if(!document.hidden)audio.resume();cuidarTema()}
 function nota(freq,t,dur,vol,tipo,destino,fim_){const o=audio.createOscillator(),v=audio.createGain();o.type=tipo;o.frequency.setValueAtTime(freq,t);if(fim_)o.frequency.exponentialRampToValueAtTime(fim_,t+dur);
