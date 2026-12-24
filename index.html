@@ -1122,7 +1122,7 @@ let abaTempo=0,temaFalhou=false;tema.onerror=()=>temaFalhou=true;
 function abaMusica(){let d=document.getElementById('aba-musica');if(!d){d=document.createElement('div');d.id='aba-musica';d.textContent='♪ '+TEMA;document.body.append(d)}
  d.classList.add('on');document.body.classList.add('com-aba');clearTimeout(abaTempo);abaTempo=setTimeout(()=>{d.classList.remove('on');document.body.classList.remove('com-aba')},7000)}
 // toca nos menus e na escolha; ao sair deles, o volume abaixa aos poucos até parar. Devolve true se o tema é a música da vez
-const SAIDA=2500;let temaGanho=null,temaSaindo=0;
+const SAIDA=1000;let temaGanho=null,temaSaindo=0;
 // pelo áudio do jogo o volume também abaixa no iPhone (que ignora o volume do elemento)
 function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=VOL_TEMA*v}else tema.volume=VOL_TEMA*v}
 // só o iPhone ignora o volume do elemento; só nele o som passa pelo áudio do jogo
