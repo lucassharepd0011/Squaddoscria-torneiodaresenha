@@ -261,6 +261,14 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
  #vitrines{gap:12px;scroll-snap-type:y proximity}#vitrines .secao{scroll-snap-align:start;max-width:700px;padding-bottom:6px}#vitrines .secao h3{padding:5px 14px;font-size:14px;margin-bottom:8px}#vitrines .grade{gap:8px;grid-auto-rows:clamp(112px,calc(100vh - 158px),200px)}
  #vitrines .item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:6px;row-gap:5px;align-items:center;padding:6px;min-height:0}
  #vitrines .vitrine{grid-column:1;grid-row:1/-1;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;align-self:stretch}#vitrines .item>b,#vitrines .preco,#vitrines .item>button{grid-column:2}#vitrines .item>b{grid-row:2;font-size:14px}#vitrines .preco{grid-row:3}#vitrines .item>button{grid-row:4;min-height:32px}#vitrines small{display:none}#vitrines .vitrine canvas{transform:none}}
+#portaria *{touch-action:pan-y}
+#estat{flex:1;width:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:start;grid-auto-rows:max-content;gap:12px;max-width:980px;padding-bottom:12px;scrollbar-width:none}
+#estat,#estat *{touch-action:pan-y}
+#estat section{padding:0 12px 10px;border:2px solid #ffc83d55;border-radius:18px;background:#1a0d30ee}
+#estat h3{margin:0 -12px 8px;padding:9px 14px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#4a2585,#2a1350);font-size:16px}
+#estat p{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font:14px system-ui,sans-serif}#estat p b{color:var(--ouro);text-align:right}
+#estat table{width:100%;border-collapse:collapse;font:13px system-ui,sans-serif;text-align:center}#estat th,#estat td{padding:5px 2px;border-bottom:1px solid #ffffff1f}#estat tr th:first-child{text-align:left}#estat th{color:#c9b6f0}#estat td{font-weight:bold}
+#estat small{grid-column:1/-1;text-align:center;font:12px system-ui,sans-serif;opacity:.8}
 #rolo .quem .visuais{position:absolute;right:6px;top:6px;z-index:2;display:flex;flex-direction:column;gap:5px}
 #rolo .quem .visuais button{min-height:30px;margin:0;padding:3px 9px;font-size:12px;border:2px solid #ffffff44!important;border-radius:14px!important;background:#000a;box-shadow:none}
 #rolo .quem .visuais button.ativo{border-color:var(--ouro)!important;color:var(--ouro)}
@@ -764,14 +772,26 @@ function mostrarMoedas(){let e=document.getElementById('moedas');
  if(!e){e=document.createElement('div');e.id='moedas';document.body.append(e)}
  const sim=!!conta&&estado=='menu';e.style.display=sim?'flex':'none';document.body.classList.toggle('commoedas',sim);
  e.innerHTML=MOEDA_IMG+(TESTE?'∞':moedas);e.setAttribute('aria-label',(TESTE?'infinitas':moedas)+' Squad Coin')}
+// ===== estatísticas da conta, separadas por modo =====
+// cpu e história por dificuldade: [vitórias, derrotas]; torre: [vitórias, derrotas, zeradas, melhor andar, tentativas]
+function limparEst(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),linha=(v,q)=>Array.from({length:q},(_,k)=>n(v&&v[k]));
+ const porNivel=(m,q)=>Object.fromEntries(['facil','medio','dificil'].map(k=>[k,linha(m&&m[k],q)]));
+ const usos=m=>Object.fromEntries(Object.entries(m&&typeof m=='object'?m:{}).filter(([i])=>/^\d{1,2}$/.test(i)&&P[+i]).map(([i,v])=>[i,n(v)]));
+ return{cpu:porNivel(e&&e.cpu,2),torre:porNivel(e&&e.torre,5),historia:porNivel(e&&e.historia,2),treino:n(e&&e.treino),usos:Object.fromEntries(['cpu','torre','historia','treino'].map(m=>[m,usos(e&&e.usos&&e.usos[m])]))}}
+let est=null;
+function contarUso(m,i){est.usos[m][i]=(est.usos[m][i]||0)+1}
+function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta3||lutaKet?'historia':torre&&torre.fila?'torre':'cpu',l=est[m][nivel];
+ l[venceu?0:1]++;contarUso(m,F[0].i);
+ if(m=='torre'&&venceu){l[3]=Math.max(l[3],torre.andar+1);if(torre.andar+1>=torre.fila.length)l[2]++}
+ salvar()}
 const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[123][a-e]|l[23][1-4])$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
-const limpar=d=>({historia:pontoValido(d&&d.historia),terras:!!(d&&d.terras),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
+const limpar=d=>({est:limparEst(d&&d.est),historia:pontoValido(d&&d.historia),terras:!!(d&&d.terras),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
  chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))});
 const nomeLimpo=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
 function gravar(){try{localStorage.setItem('squad-contas',JSON.stringify({conta,contas}))}catch(e){}}
-function salvar(){if(!conta)return;contas[conta]=limpar({xp,coroados,chefes:livres_,moedas,historia:ponto,castelo,terras,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
-function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;ponto=d.historia;skins=d.skins;vestida=d.vestida;dupla=[];gravar()}
+function salvar(){if(!conta)return;contas[conta]=limpar({est,xp,coroados,chefes:livres_,moedas,historia:ponto,castelo,terras,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
+function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;ponto=d.historia;skins=d.skins;vestida=d.vestida;est=d.est;dupla=[];gravar()}
 // a senha nunca é guardada em texto: só um resumo embaralhado com um número sorteado
 function resumo(senha,sal){let a=0x811c9dc5,b=0x01000193;const t=sal+'|'+senha;
  for(let r=0;r<400;r++)for(let k=0;k<t.length;k++){a=Math.imul(a^t.charCodeAt(k),16777619);b=Math.imul(b^(a>>>13),2246822507)}
@@ -787,8 +807,8 @@ function criarConta(nome,senha){
  // a primeira conta herda o que já tinha sido conquistado neste aparelho
  contas[nome]=limpar(primeira?{xp,coroados,chefes:livres_,moedas}:null);if(senha)definirSenha(nome,senha);carregar(nome);
  if(primeira)try{['squad-xp','squad-coroados','squad-chefes','squad-joyce'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
-function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;skins=[];vestida={}}gravar();telaContas('Conta apagada.')}
-function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;skins=[];vestida={};gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
+function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;skins=[];vestida={};est=limparEst()}gravar();telaContas('Conta apagada.')}
+function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;skins=[];vestida={};est=limparEst();gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
 const erroSenha=(s,s2)=>s.length<4?'A senha precisa de pelo menos 4 caracteres.':s!==s2?'As senhas não são iguais.':'';
 // entrar numa conta; contas antigas, sem senha, criam a sua aqui
 function telaSenha(n){
@@ -830,7 +850,24 @@ function telaContas(msg){
   criarConta(n,v);inicio()};
  const ex=$('#extras');
  botaoVer($('#criar').parentNode);
- if(conta){acao(ex,'Ver minha senha',b=>{const ver=!b.dataset.ok;b.dataset.ok=ver?'1':'';b.textContent=ver?'Ocultar minha senha':'Ver minha senha';diz(ver?'Sua senha: '+lerSenha(conta):'O progresso fica salvo neste aparelho.')});acao(ex,mudo?'Som desligado':'Som ligado',b=>{alternarSom();b.textContent=mudo?'Som desligado':'Som ligado'});acao(ex,'Sair da conta',sairDaConta);acao(ex,'Voltar',inicio)}}
+ if(conta){acao(ex,'📊 Estatísticas',telaEstatisticas);acao(ex,'Ver minha senha',b=>{const ver=!b.dataset.ok;b.dataset.ok=ver?'1':'';b.textContent=ver?'Ocultar minha senha':'Ver minha senha';diz(ver?'Sua senha: '+lerSenha(conta):'O progresso fica salvo neste aparelho.')});acao(ex,mudo?'Som desligado':'Som ligado',b=>{alternarSom();b.textContent=mudo?'Som desligado':'Som ligado'});acao(ex,'Sair da conta',sairDaConta);acao(ex,'Voltar',inicio)}}
+function telaEstatisticas(){
+ tela('<div id="barra"><button id="voltar">Voltar</button><h2>📊 Estatísticas</h2></div><div id="estat"></div>');
+ menu.classList.add('sel','loja');fundoPedra();$('#voltar').onclick=()=>{ligar();clique();telaContas()};
+ const soma=(m,k)=>Object.values(est[m]).reduce((a,l)=>a+l[k],0),pct=(v,d)=>v+d?Math.round(100*v/(v+d))+'%':'—';
+ const favorito=(...ms)=>{const tot={};ms.forEach(m=>Object.entries(est.usos[m]).forEach(([i,v])=>tot[i]=(tot[i]||0)+v));
+  const [i,v]=Object.entries(tot).sort((a,b)=>b[1]-a[1])[0]||[];return v?`${P[i][0]} (${v}x)`:'—'};
+ const item=(r,v)=>`<p><span>${r}</span><b>${v}</b></p>`,cartao=(t,corpo)=>`<section><h3>${t}</h3>${corpo}</section>`;
+ const tabela=(cab,linha)=>`<table><tr><th></th>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${['facil','medio','dificil'].map(k=>`<tr><th>${NIVEIS[k].nome}</th>${linha(k).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
+ const v=soma('cpu',0)+soma('torre',0)+soma('historia',0),d=soma('cpu',1)+soma('torre',1)+soma('historia',1);
+ const caps=[livres_.includes(10),livres_.includes(12),castelo,livres_.includes(16)],feitos=['Prólogo','Cap. 1','Cap. 2','Cap. 3'].filter((_,k)=>caps[k]);
+ $('#estat').innerHTML=
+  cartao('🏆 Resumo · '+conta,item('Lutas',v+d)+item('Vitórias',v)+item('Derrotas',d)+item('Aproveitamento',pct(v,d))+item('Mais usado',favorito('cpu','torre','historia'))+item('XP total',xp.reduce((a,b)=>a+b,0))+item('Estrelas Diamante',coroados.length))+
+  cartao('🤖 Contra a CPU',tabela(['Vit.','Der.','%'],k=>[est.cpu[k][0],est.cpu[k][1],pct(...est.cpu[k])])+item('Mais usado',favorito('cpu')))+
+  cartao('🗼 Modo Torre',tabela(['Tent.','Zeradas','Andar','Vit.','Der.'],k=>{const l=est.torre[k];return[l[4],l[2],l[3]||'—',l[0],l[1]]})+item('Mais usado',favorito('torre')))+
+  cartao('📖 Modo História',item('Concluído',feitos.join(', ')||'Nada ainda')+tabela(['Vit.','Der.','%'],k=>[est.historia[k][0],est.historia[k][1],pct(...est.historia[k])])+item('Mais usado',favorito('historia')))+
+  cartao('🥋 Treinamento',item('Treinos feitos',est.treino)+item('Mais usado',favorito('treino')))+
+  '<small>Lutas, tentativas e treinos são contados a partir desta atualização. Luta abandonada no meio não conta.</small>'}
 function dano(a,d,v,emp,basico){
  if(d.hp<=0||fim)return;
  const def=d.k.b&&!d.trava&&d.y==0&&d.d!=a.d;
@@ -1071,7 +1108,7 @@ function acabar(){
 function proximo(){
  const w=F.find(f=>f.v>=2);
  // luta contra a Ketlen: melhor de três normal; no fim entra a traição, sem a história declarar vencedor
- if(w)return lutaKet?revelacao():vitoria(w);
+ if(w){if(!lutaKet)return vitoria(w);registrar(w);return revelacao()}
  F=F.map(f=>Object.assign(novo(f.i,f.n),{v:f.v,perfeito:f.perfeito,en:Math.max(f.en,energiaInicial(f)),k:f.k}));tiros=[];fx=[];fim=0;tempo=99;aviso='';intro=220;religar()}
 let audio,mestre,musica,ruido,mudo=false,compasso=0,quando_=0;
 function ligar(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -3434,13 +3471,13 @@ function versus(){tela('<h1>VS</h1>'+(treino?'<p>Treinamento</p>':modo==1?'<p>Di
  mostrar(arena);
  const d=document.createElement('p');d.id='dica';d.textContent='Combos: Leve Leve Leve, Leve Leve Forte ou Leve Forte. No Bar Passos, cuidado com a cerveja; na Sala do Gabriel, com a queda de luz!';menu.append(d);
  botao(treino?'🥋 Treinar':'⚔️ Lutar',lutar).className='forte'}
-function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;religar();mostrarMoedas();controles()}
+function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;if(treino&&est){est.treino++;contarUso('treino',sel[0]);salvar()}religar();mostrarMoedas();controles()}
 function iniciarTorre(eu){
  ganho='';
  const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)&&!trancado(i)).sort(()=>Math.random()-.5).slice(0,8);
  while(fila.length<8)fila.push(eu); // conta nova tem poucos lutadores liberados: a última vaga é o espelho do próprio jogador
  // são 8 lutadores e, no 9º andar, o chefe: um chefe por torre, sorteado entre a Joyce, o Raul e o GNPEDRIN
- const chefes_=CHEFES.filter(i=>i!=eu);fila.push(chefes_[Math.random()*chefes_.length|0]);torre={eu,fila,andar:0};telaTorre()}
+ const chefes_=CHEFES.filter(i=>i!=eu);fila.push(chefes_[Math.random()*chefes_.length|0]);torre={eu,fila,andar:0};if(est){est.torre[nivel][4]++;salvar()}telaTorre()}
 function cena(campeao,pose,html,botoes){
  tela(`<canvas id="fundo"></canvas><div id="confete"></div><div id="campeao"></div><div id="resultado">${html}</div><div id="acoesv"></div>`);
  menu.classList.add('vitoria');masmorra($('#fundo'));$('#campeao').append(lutador(campeao,1,pose));
@@ -3560,7 +3597,7 @@ function subirTorre(depois){
 function ajustarVitoria(){const r=$('#resultado');if(!r)return;r.style.fontSize='';let n=18;while(n>7&&r.scrollHeight>r.clientHeight+1)r.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarVitoria);
 function vitoria(w){
- ganho='';const meu=F[0];if(modo==1)ganharXP(meu.i,w.n==0,F[1].v==0,!!meu.perfeito);
+ registrar(w);ganho='';const meu=F[0];if(modo==1)ganharXP(meu.i,w.n==0,F[1].v==0,!!meu.perfeito);
  if(lutaHist)return fimLutaHist(w);
  if(luta2)return fimLuta2(w);
  if(luta3)return fimLuta3(w);
