@@ -101,7 +101,7 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #mapas button.fechado{opacity:.55}
 #mapas button.fechado img{filter:grayscale(1) brightness(.35)}
 #mapas button.ativo{opacity:1;border-color:var(--ouro);background:#7a0d14}
-@media (orientation:portrait){#mapas{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));max-width:460px}#mapas img{aspect-ratio:1.5}#mapas span{min-height:0}#previa{background-size:auto 100%}}
+@media (orientation:portrait){#mapas{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));max-width:460px}#mapas button{font-size:10px!important}#mapas img{aspect-ratio:1.5}#mapas span{min-height:0}#previa{background-size:auto 100%}}
 @media (max-height:420px),(orientation:portrait) and (max-height:760px){#menu.vs #dica{display:none}}
 @media (orientation:portrait) and (max-height:700px){#menu.vs canvas{height:20vh!important}}
 #dica{font-size:11px;color:var(--ouro)}
@@ -286,6 +286,7 @@ body.com-aba #moedas{margin-top:40px}
 #tio.on{transform:none;visibility:visible}
 #tio canvas{width:100%;height:100%}
 #tio b{position:absolute;right:62%;top:8%;white-space:nowrap;padding:6px 12px;border:3px solid #120a24;border-radius:18px;background:#fff;color:#120a24;font-size:clamp(15px,5vmin,24px);font-style:italic;transform:rotate(-6deg)}
+@media (orientation:portrait){#menu.caps #logo-login{max-height:16vh}#menu.caps #portaria{gap:8px}#menu.caps #contas{padding:10px 14px;gap:6px}#menu.caps #contas>button{min-height:40px;padding:4px 8px}}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -788,18 +789,18 @@ function limparEst(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),lin
  return{cpu:porNivel(e&&e.cpu,2),torre:porNivel(e&&e.torre,5),historia:porNivel(e&&e.historia,2),treino:n(e&&e.treino),usos:Object.fromEntries(['cpu','torre','historia','treino'].map(m=>[m,usos(e&&e.usos&&e.usos[m])]))}}
 let est=null;
 function contarUso(m,i){est.usos[m][i]=(est.usos[m][i]||0)+1}
-function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta3||luta4||lutaKet?'historia':torre&&torre.fila?'torre':'cpu',l=est[m][nivel];
+function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta3||luta4||luta5||lutaKet?'historia':torre&&torre.fila?'torre':'cpu',l=est[m][nivel];
  l[venceu?0:1]++;contarUso(m,F[0].i);
  if(m=='torre'&&venceu){l[3]=Math.max(l[3],torre.andar+1);if(torre.andar+1>=torre.fila.length)l[2]++}
  salvar()}
-const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[1234][a-e]|l[234][1-4])$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
-const limpar=d=>({est:limparEst(d&&d.est),historia:pontoValido(d&&d.historia),terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
+const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|l[2345][1-4])$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
+const limpar=d=>({est:limparEst(d&&d.est),historia:pontoValido(d&&d.historia),terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
  chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))});
 const nomeLimpo=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
 function gravar(){try{localStorage.setItem('squad-contas',JSON.stringify({conta,contas}))}catch(e){}}
-function salvar(){if(!conta)return;contas[conta]=limpar({est,xp,coroados,chefes:livres_,moedas,historia:ponto,castelo,terras,cap4,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
-function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;ponto=d.historia;skins=d.skins;vestida=d.vestida;est=d.est;dupla=[];gravar()}
+function salvar(){if(!conta)return;contas[conta]=limpar({est,xp,coroados,chefes:livres_,moedas,historia:ponto,castelo,terras,cap4,cap5,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
+function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;ponto=d.historia;skins=d.skins;vestida=d.vestida;est=d.est;dupla=[];gravar()}
 // a senha nunca é guardada em texto: só um resumo embaralhado com um número sorteado
 function resumo(senha,sal){let a=0x811c9dc5,b=0x01000193;const t=sal+'|'+senha;
  for(let r=0;r<400;r++)for(let k=0;k<t.length;k++){a=Math.imul(a^t.charCodeAt(k),16777619);b=Math.imul(b^(a>>>13),2246822507)}
@@ -815,8 +816,8 @@ function criarConta(nome,senha){
  // a primeira conta herda o que já tinha sido conquistado neste aparelho
  contas[nome]=limpar(primeira?{xp,coroados,chefes:livres_,moedas}:null);if(senha)definirSenha(nome,senha);carregar(nome);
  if(primeira)try{['squad-xp','squad-coroados','squad-chefes','squad-joyce'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
-function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;skins=[];vestida={};est=limparEst()}gravar();telaContas('Conta apagada.')}
-function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;skins=[];vestida={};est=limparEst();gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
+function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;cap5=false;skins=[];vestida={};est=limparEst()}gravar();telaContas('Conta apagada.')}
+function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;cap5=false;skins=[];vestida={};est=limparEst();gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
 const erroSenha=(s,s2)=>s.length<4?'A senha precisa de pelo menos 4 caracteres.':s!==s2?'As senhas não são iguais.':'';
 // entrar numa conta; contas antigas, sem senha, criam a sua aqui
 function telaSenha(n){
@@ -868,7 +869,7 @@ function telaEstatisticas(){
  const item=(r,v)=>`<p><span>${r}</span><b>${v}</b></p>`,cartao=(t,corpo)=>`<section><h3>${t}</h3>${corpo}</section>`;
  const tabela=(cab,linha)=>`<table><tr><th></th>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${['facil','medio','dificil'].map(k=>`<tr><th>${NIVEIS[k].nome}</th>${linha(k).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
  const v=soma('cpu',0)+soma('torre',0)+soma('historia',0),d=soma('cpu',1)+soma('torre',1)+soma('historia',1);
- const caps=[livres_.includes(10),livres_.includes(12),castelo,livres_.includes(16),cap4],feitos=['Prólogo','Cap. 1','Cap. 2','Cap. 3','Cap. 4'].filter((_,k)=>caps[k]);
+ const caps=[livres_.includes(10),livres_.includes(12),castelo,livres_.includes(16),cap4,cap5],feitos=['Prólogo','Cap. 1','Cap. 2','Cap. 3','Cap. 4','Cap. 5'].filter((_,k)=>caps[k]);
  $('#estat').innerHTML=
   cartao('🏆 Resumo · '+conta,item('Lutas',v+d)+item('Vitórias',v)+item('Derrotas',d)+item('Aproveitamento',pct(v,d))+item('Mais usado',favorito('cpu','torre','historia'))+item('XP total',xp.reduce((a,b)=>a+b,0))+item('Estrelas Diamante',coroados.length))+
   cartao('🤖 Contra a CPU',tabela(['Vit.','Der.','%'],k=>[est.cpu[k][0],est.cpu[k][1],pct(...est.cpu[k])])+item('Mais usado',favorito('cpu')))+
@@ -901,6 +902,7 @@ function dano(a,d,v,emp,basico){
  if(modo==1&&a.n==1)v*=NIVEIS[nivel].dano;
  if(torre&&torre.fila){if(chefe(a.i)&&a.n==1)v*=1.15;if(chefe(d.i)&&d.n==1)v*=.8}
  if(a.metal&&!a.ult)v*=1.3;
+ if(luta5&&a.n==1)v*=2;
  if(d.confuso)v*=1.4;if(d.frouxo)v*=1.3;
  // o especial não muda com a classe de quem ataca; a defesa de quem recebe vale sempre
  const ca=classe(a.i),cd_=classe(d.i);if(!a.ult)v*=basico?ca.golpe:ca.hab;v*=cd_.defesa;
@@ -1064,6 +1066,7 @@ function cpu(f){
  else if(r<.45)agir(f,'L');else if(r<.62)agir(f,'H');else if(r<.62+N.hab)agir(f,qual());else if(r<.95)f.k.u=1}
 function passo(){
  T++;
+ if(luta5&&F[1].hp<35)F[1].hp=35;
  if(fim){if(++fim>150)proximo();}
  else if(!treino&&T%60==0&&--tempo<=0)acabar();
  faltarLuz();
@@ -1128,7 +1131,7 @@ function passo(){
  fx=fx.filter(p=>{p.x+=p.vx;p.y+=p.vy;return --p.t>0});
  if(!fim&&F.some(f=>f.hp<=0))acabar()}
 function acabar(){
- fim=1;const [a,b]=F,w=a.hp==b.hp?null:a.hp>b.hp?a:b;
+ fim=1;const [a,b]=F,w=luta5?b:a.hp==b.hp?null:a.hp>b.hp?a:b;
  if(w){w.v++;if(!w.apanhou)w.perfeito=true}aviso=w?P[w.i][0]+' levou o round':'Empate'}
 function proximo(){
  const w=F.find(f=>f.v>=2);
@@ -1235,7 +1238,7 @@ const MUSICAS={
  vitoria:faixa(.14,'C2 F1 G1 C2','x...x...x..xx...','k...c...k..kc...',2,'square',.026,
   `C5 . E5 . G5 . C6 . . G5 C6 . . . . . F5 . A5 . C6 . A5 . . . F5 . . . . .
    G5 . B5 . D6 . B5 . . G5 D5 . . . . . E5 . G5 . C6 . E6 . . . C6 . . . . .`,1.8)};
-const DO_MAPA=['feira','bar','sala','terras','caverna','castelo','caverna','terras','feira'];
+const DO_MAPA=['feira','bar','sala','terras','caverna','castelo','caverna','terras','feira','terras','castelo'];
 function qualMusica(){
  if(estado=='luta')return treino?'treino':F.some(f=>chefe(f.i))?'chefe':DO_MAPA[arena];
  if(estado=='historia')return HQ&&(HQ.mapa=='palacio'||HQ.mapa=='corredor')?'vilao':'aventura';
@@ -1398,7 +1401,7 @@ for(let x=-240;x<241;x+=20)peca(cidade,'s',['#ff4f8b','#ffc83d','#39ffd0'][(x+24
 [-230,230].forEach(x=>peca(cidade,'c','#4a3048',7,125,7,x,60,-92));
 peca(cidade,'s','#fff3d6',34,34,34,150,150,-280,0);
 // ===== mapas =====
-const MAPAS=[{nome:'Quadra da Feira',ceu:'#6ec3f4',chao:'#1f6fb8'},{nome:'Bar Passos',ceu:'#2a1520',chao:'#6e4a2c'},{nome:'Sala do Gabriel',ceu:'#2c2545',chao:'#8a5a36'},{nome:'Terras Destruídas',ceu:'#3a2c3c',chao:'#5a4a40'},{nome:'Caverna das Latinhas',ceu:'#14101f',chao:'#3a3250'},{nome:'Castelo da Rainha dos Mares',ceu:'#0a2a4a',chao:'#1f4f6a'},{nome:'Floresta Sombria',ceu:'#0c1a1c',chao:'#24352a'},{nome:'Montanhas do Rock',ceu:'#3a1d33',chao:'#5a4248'},{nome:'Circo Abandonado',ceu:'#1c1030',chao:'#7a5038'}];
+const MAPAS=[{nome:'Quadra da Feira',ceu:'#6ec3f4',chao:'#1f6fb8'},{nome:'Bar Passos',ceu:'#2a1520',chao:'#6e4a2c'},{nome:'Sala do Gabriel',ceu:'#2c2545',chao:'#8a5a36'},{nome:'Terras Destruídas',ceu:'#3a2c3c',chao:'#5a4a40'},{nome:'Caverna das Latinhas',ceu:'#14101f',chao:'#3a3250'},{nome:'Castelo da Rainha dos Mares',ceu:'#0a2a4a',chao:'#1f4f6a'},{nome:'Floresta Sombria',ceu:'#0c1a1c',chao:'#24352a'},{nome:'Montanhas do Rock',ceu:'#3a1d33',chao:'#5a4248'},{nome:'Circo Abandonado',ceu:'#1c1030',chao:'#7a5038'},{nome:'Vilarejo Destruído',ceu:'#2a1233',chao:'#4a3a38'},{nome:'Templo dos Monges',ceu:'#24120e',chao:'#6a4030'}];
 const cenarios=MAPAS.map(()=>{const g_=new V.Group();mundo.add(g_);return g_}),figurantes=[];
 function pessoa(pai,x,z,camisa,pele,cabelo,bebado){const p=no(pai,x,0,z);[-4,4].forEach(d=>peca(p,'c','#2b2b3a',6,18,6,d,9,0));
  const t=no(p,0,18,0);peca(t,'c',camisa,16,20,12,0,10,0);peca(t,'s',pele,15,15,14,0,28,0);peca(t,'s',cabelo,16,9,15,0,34,-1);[-3,3].forEach(d=>peca(t,'s','#140b1c',2,2,2,d,29,7,0));
@@ -1817,8 +1820,8 @@ function historia(){
 function telaHistoria(html){lutaHist=false;torre=null;F=[];tiros=[];fx=[];telaLogin(html);menu.classList.add('dif')}
 function escolherCapitulo(){
  if(!capAberto(1))return escolherNivel(0);
- telaHistoria('<h2>📖 Modo História</h2><p>Escolha o capítulo.</p>');
- ['Uma noite de resenha','Terras Desconhecidas','A Invasão ao Castelo','O Verdadeiro Inimigo','O Legado dos Heróis'].forEach((nome,c)=>{const ok=capAberto(c),b=opcao((ok?'':'🔒 ')+NOME_CAP[c],ok?nome:'Conclua o anterior','',()=>escolherNivel(c));b.disabled=!ok});
+ telaHistoria('<h2>📖 Modo História</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
+ ['Uma noite de resenha','Terras Desconhecidas','A Invasão ao Castelo','O Verdadeiro Inimigo','O Legado dos Heróis','O Despertar e a Queda dos Mestres'].forEach((nome,c)=>{const ok=capAberto(c),b=opcao((ok?'':'🔒 ')+NOME_CAP[c],ok?nome:'Conclua o anterior','',()=>escolherNivel(c));b.disabled=!ok});
  opcao('Voltar','','volta',ponto?historia:inicio)}
 function escolherNivel(c){
  telaHistoria('<h2>📖 '+NOME_CAP[c]+'</h2><p>Escolha a dificuldade das lutas da história.</p>');
@@ -1829,7 +1832,7 @@ function abertura(){
  som([98,147,196],2.2);botao('Começar ▶',prologo)}
 function prologo(){abrirHQ(ROTEIRO,CAPITULOS,()=>fimPrologo(true),()=>fimPrologo(false))}
 function abrirHQ(rot,caps,fimCap,pular){
- montarHQ();montarCap2();montarCap3();montarCap4();lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
+ montarHQ();montarCap2();montarCap3();montarCap4();lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;montarCap5();ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs','caps');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
  vivos.forEach(f=>mundo.remove(f.m));vivos=[];atores.children.slice().forEach(m=>atores.remove(m));
  HQ={rot,caps,fimCap,pedras:0,nevoa:0,breu:0,k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
  const d=document.createElement('div');d.id='hq';
@@ -1892,14 +1895,14 @@ function desenharHistoria(){
  vestirCena();
  const s=HQ.rot[HQ.k]||{},sala=HQ.mapa=='sala',e=efeitos.userData,falando=HQ.n<HQ.texto.length&&Array.isArray(s);
  g.clearRect(0,0,W,180);
- cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2||HQ.mapa=='caverna'&&k==4||HQ.mapa=='floresta'&&k==6||HQ.mapa=='montanha'&&k==7||HQ.mapa=='circo'&&k==8);cenarioCap2();atores.visible=efeitos.visible=true;
- terra.visible=HQ.mapa=='terra';cenarioHist();cenarioHist2();cenarioCap3();cenarioCap4();
+ cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2||HQ.mapa=='caverna'&&k==4||HQ.mapa=='floresta'&&k==6||HQ.mapa=='montanha'&&k==7||HQ.mapa=='circo'&&k==8||HQ.mapa=='vilad'&&k==9||HQ.mapa=='templof'&&k==10);cenarioCap2();atores.visible=efeitos.visible=true;
+ terra.visible=HQ.mapa=='terra';cenarioHist();cenarioHist2();cenarioCap3();cenarioCap4();cenarioCap5();
  for(const t in zoo)zoo[t].forEach(a=>a.visible=false);
  if(sala){if(!plateia){const antes=arena;arena=2;animarSala();arena=antes}plateia.forEach(p=>p.m.visible=false);
   pitoco.rabo.rotation.x=Math.sin(T*.3)*.6;tv.material=HQ.tvOff?tvApagada:tvLigada;led.visible=!HQ.tvOff;if(!HQ.tvOff)desenharTV();
   ratosSala.forEach((r,k)=>r.position.x=r.userData.base+Math.sin(T*.03+k*2)*7)}
  const pisca=HQ.luz=='pisca'?(T%22<9?.25:1):HQ.luz=='roxa'?.7:1;
- const LUGAR={ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a'],ponte:['#5a7fb8','#8a8290'],estrada:['#2a2038','#4a4038'],galpao:['#14110f','#3a332c'],obra:['#7aa0c8','#7a6248'],trevas:['#000000','#000000'],vazio:['#05020a','#0d0710'],colecao:['#020104','#08050a'],corredor:['#06040c','#17121f'],floresta:['#0c1a1c','#24352a'],montanha:['#3a1d33','#5a4248'],circo:['#1c1030','#7a5038'],templo:['#8fb8e8','#9a8a72'],passagem:['#1a120e','#4a3a2a'],salao:['#2a1a12','#8a5a36']}[HQ.mapa];
+ const LUGAR={base:['#8fc4ee','#8a8a7a'],arena:['#101a34','#24304a'],vilad:['#2a1233','#4a3a38'],templof:['#24120e','#6a4030'],reino:['#170a22','#2a1c30'],arredor:['#170a22','#3a2a30'],ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a'],ponte:['#5a7fb8','#8a8290'],estrada:['#2a2038','#4a4038'],galpao:['#14110f','#3a332c'],obra:['#7aa0c8','#7a6248'],trevas:['#000000','#000000'],vazio:['#05020a','#0d0710'],colecao:['#020104','#08050a'],corredor:['#06040c','#17121f'],floresta:['#0c1a1c','#24352a'],montanha:['#3a1d33','#5a4248'],circo:['#1c1030','#7a5038'],templo:['#8fb8e8','#9a8a72'],passagem:['#1a120e','#4a3a2a'],salao:['#2a1a12','#8a5a36']}[HQ.mapa];
  mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):LUGAR[0]);luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
  chao.material=mat(sala?MAPAS[2].chao:LUGAR[1]);chao.scale.z=420;
  // atores
@@ -2066,9 +2069,9 @@ Object.assign(GATILHOS,{
 function capitulo1(){abrirHQ(ROTEIRO1,CAPS1,lutaHistoria,lutaHistoria)}
 let lutaHist=false,luta2=0,castelo=false,terras=false;
 // três mapas vêm abertos; os outros saem do Modo História (na versão de teste, todos abertos)
-const aberto=k=>TESTE||k<3||(k==3?terras||livres_.includes(12):k==4?livres_.includes(12):k==5?castelo:cap4);
+const aberto=k=>TESTE||k<3||(k==3?terras||livres_.includes(12):k==4?livres_.includes(12):k==5?castelo:k<9?cap4:cap5);
 const abertos=()=>MAPAS.map((_,k)=>k).filter(aberto);
-const COMO_ABRIR={3:'Vença Yan no Cap. 1',4:'Conclua o Cap. 1',5:'Conclua o Cap. 2',6:'Conclua o Cap. 4',7:'Conclua o Cap. 4',8:'Conclua o Cap. 4'};
+const COMO_ABRIR={3:'Vença Yan no Cap. 1',4:'Conclua o Cap. 1',5:'Conclua o Cap. 2',6:'Conclua o Cap. 4',7:'Conclua o Cap. 4',8:'Conclua o Cap. 4',9:'Conclua o Cap. 5',10:'Conclua o Cap. 5'};
 function lutaHistoria(){fecharHQ();guardar('l1',0,'Gabriel contra Yan');montarHQ();torre=null;modo=1;sel=[1,9];arena=3;lutaHist=true;lutar()}
 function fimLutaHist(w){
  const perdeu=w.n==1;lutaHist=false;if(!perdeu)guardar('c1b');
@@ -3706,19 +3709,476 @@ function fimLuta4(w){
   [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaCap4(n):segue],['Menu principal',inicio]]);
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 function fimCapitulo4(){
- fecharHQ();const novo_=!cap4;cap4=true;ponto=null;salvar();
+ fecharHQ();const novo_=!cap4;cap4=true;guardar('c5a');
  tela('<h1>FIM DO CAPÍTULO 4</h1><p class="lema">O Legado dos Heróis</p><h2>CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 NOVOS MAPAS: FLORESTA SOMBRIA, MONTANHAS DO ROCK E CIRCO ABANDONADO!</p>':''));menu.classList.add('epilogo');
- som([98,147,196,262],2.4);botao('Ver o final de novo',cap4d);botao('Menu principal',inicio)}
+ som([98,147,196,262],2.4);botao('Continuar ▶ Capítulo 5',cap5a);botao('Ver o final de novo',cap4d);botao('Menu principal',inicio)}
+// ===================== CAPÍTULO 5 — O Despertar e a Queda dos Mestres =====================
+const CAPS7={1:'CENA 1 · O INÍCIO DO TREINAMENTO',2:'CENA 2 · A ANTIGA BASE DOS HERÓIS',3:'CENA 3 · O DESPERTAR DO POTENCIAL',4:'CENA 4 · A DESPEDIDA DO MESTRE',5:'CENA 5 · A PROMESSA DO PÃO DE QUEIJO',6:'CENA 6 · A DESTRUIÇÃO DO VILAREJO',7:'CENA 7 · VISH, TÁ DOIDÃO...',8:'CENA 8 · O RETORNO AO TEMPLO',9:'CENA 9 · A QUEDA DO TEMPLO DOS MONGES',10:'CENA 10 · O ÚLTIMO MESTRE',11:'CENA 11 · O SACRIFÍCIO DE RONALD',12:'CENA 12 · A ÚLTIMA ESPERANÇA',13:'CENA 13 · A INFILTRAÇÃO',14:'CENA 14 · O DISCURSO DO VAZIO'};
+const R5A=[
+{go:'z_c1',n:'Templo dos Monges, Terra 2020767. Ronald está reunido com os oito integrantes do Squad dos Cria no salão principal.'},
+['RN','Bom, meus fi. Pelo visto temos muito trabalho pela frente.','n'],
+['L','Então quando começamos?','r'],
+['RN','Antes de começar, quero mostrar um lugar para vocês.','n'],
+['S','Lá vem mais caminhada...','d'],
+['RN','Levanta daí, menino! Vamos!','b'],
+['S','Ai, que preguiça!','d',1],
+{go:'z_levantam',n:'Os oito se levantam e acompanham Ronald.'},
+{go:'z_c2',n:'Ronald conduz o grupo por uma passagem nas montanhas.'},
+{go:'z_base',n:'Depois de atravessarem um túnel, uma enorme construção aparece. É a antiga base do Squad dos Cria desta realidade.',som:'WOOOW!'},
+{go:'z_estatuas',n:'Na entrada existem oito estátuas gigantes, representando os antigos integrantes do grupo.'},
+['G','CARACA! Olha o tamanho disso!','s'],
+['A','Essas estátuas são gigantes!','s'],
+['D','Quem são eles?','d'],
+['RN','Os antigos heróis desta realidade. Antes de vocês, existia outro Squad dos Cria.','t'],
+['G','É, pelo jeito a gente tinha moral mesmo!','r'],
+['RN','Exatamente. E agora será a base de vocês.','n'],
+{go:'z_tour',n:'Ronald apresenta a arena de combate, o centro de controle, o salão principal e as áreas de treinamento.'},
+['W','Agora sim temos uma base de respeito!','r'],
+['D','Melhor do que ficar dormindo no meio das montanhas.','n'],
+['RN','Aproveitem para conhecer o lugar. Porque o descanso acaba hoje!','b',1],
+{go:'z_c3',n:'Arena de treinamento. Ronald reúne os oito protagonistas.'},
+['RN','Muito bem, meus fi. A partir de hoje vocês vão aprender a controlar tudo aquilo que existe dentro de vocês.','n'],
+['L','Dentro? Lá ele!','r',1],
+['RN','Calma, meu fi, tô falando do treinamento, macho!','t'],
+['G','Espero que esse treinamento seja melhor do que os do raça!','r'],
+{go:'risos',n:'Todos riem.'},
+['RN','Nem sei quem diacho é raça!','d'],
+{go:'z_treino',n:'Começa o treinamento: os oito aperfeiçoam suas habilidades, enquanto Ronald corrige os movimentos e ensina técnicas de combate.',som:'HÁ! HÁ!'},
+{go:'z_onda',n:'Depois de vários dias, os protagonistas finalmente combinam suas energias. Uma enorme onda de poder percorre a arena.',som:'VUUUUM!'},
+['RN','Agora sim! Meus fi tão cuiudo!','r',1],
+['L','Então finalmente estamos preparados?','n'],
+['RN','Agora vocês descobriram do que realmente são capazes.','n'],
+{go:'z_poder',n:'Os oito protagonistas estão juntos, com seus poderes despertados.'},
+{go:'z_c4',n:'Base dos Heróis. Depois do treinamento, Ronald reúne o grupo.'},
+['RN','Agora que vocês despertaram seus poderes, chegou a hora de seguirem seu próprio caminho.','n'],
+['G','Você não vem com a gente?','d'],
+['RN','Preciso retornar ao Templo dos Monges. Tenho assuntos para resolver por lá.','n'],
+['L','Então vamos nos encontrar novamente?','n'],
+['RN','Espero que sim, meu fi.','t'],
+['W','Cuida desse templo aí, Ronald!','r'],
+['RN','E vocês destruam o Vazio, meus fi!','r'],
+{go:'risos',n:'Todos começam a rir.'},
+{go:'z_adeus',n:'Ronald se despede e segue seu caminho de volta ao templo. O Squad decide retornar ao vilarejo de Silvia Guedes.'},
+{go:'z_c5',n:'Vilarejo de Silvia Guedes. Sarah e Silvia organizam as atividades quando percebem a chegada do grupo.'},
+['X','Vocês voltaram!','r'],
+['G','Sentiu saudade?','r',1],
+['X','De alguns, talvez.','t'],
+['W','Ihhh, já começou!','r'],
+['G','Cala a boca, Walk!','b'],
+{go:'z_pergunta',n:'Silvia Guedes cumprimenta os integrantes e pergunta sobre o treinamento.'},
+{go:'z_explica',n:'Lucas explica que todos conseguiram desbloquear seus verdadeiros poderes.',foco:'L'},
+['V','Então vocês estão ficando cada vez mais fortes!','r'],
+{go:'z_carmon',n:'Carmon aparece próximo a algumas casas.'},
+['C','Vish tá doidão! Os meninos estão evoluindo!','r'],
+{go:'z_promessa',n:'Isaac se aproxima de Sarah.'},
+['I','Sarah, lembra daquela promessa que eu fiz?','n'],
+['X','Qual?','d'],
+['I','O pão de queijo!','r'],
+['X','VOCÊ VAI FAZER MESMO?!','s',1],
+['I','Claro! Promessa é promessa.','r'],
+{go:'z_cozinha',n:'Isaac prepara pão de queijo para todos.',foco:'I'},
+{go:'z_mesa',n:'O Squad se reúne ao redor da mesa, com Sarah, Silvia e Carmon.'},
+['A','Finalmente uma refeição de qualidade!','r'],
+['D','Você come qualquer coisa e reclama.','t'],
+['S','Deixa o homem comer!','r'],
+{go:'z_prova',n:'Sarah experimenta o pão de queijo.',foco:'X',zoom:1},
+['X','Nossa, ficou muito bom!','r'],
+['I','Eu falei que sabia fazer!','r'],
+['C','Vish, tá aprovado!','r'],
+['V','Fazia tempo que não tínhamos um momento assim.','t'],
+['L','Acho que todo mundo precisava disso.','n'],
+['W','Gabriel, passa o pão de queijo para sua namorada!','r'],
+['G','VAI TOMAR NO SEU C...','b',1],
+{go:'z_vergonha',n:'Sarah começa a rir e fica envergonhada.',foco:'X',zoom:1},
+['I','Calma, Gabriel! Ainda tem pão de queijo!','r'],
+{go:'risos',n:'Todos riem, conversam e brincam. Por alguns instantes, parece que tudo finalmente está bem.'},
+{go:'z_afasta',n:'A câmera se afasta lentamente da mesa.'},
+{go:'z_ceu',n:'O momento é interrompido por uma enorme concentração de energia roxa no céu. Tudo começa a escurecer.',som:'VRUUUUMM...'},
+['C','Vish...','s',1],
+['L','O que foi?','d'],
+{go:'z_levantaC',n:'Carmon se levanta.',foco:'C'},
+['C','Tem alguma coisa vindo pra cá.','t'],
+{go:'z_explosao',n:'Uma explosão acontece na entrada do vilarejo.',som:'KABOOOOM!'},
+{go:'z_gn',n:'GNPEDRIN aparece caminhando entre a fumaça.'},
+['GN','Olá, mulheres! Sentiram minha falta?','r',1],
+{go:'z_depe',n:'Os integrantes do Squad se levantam.'},
+['L','Quem é você? Ser humano de sexualidade duvidosa!','b'],
+{go:'z_susto',n:'Sarah olha assustada.',foco:'X',zoom:1},
+['V','Quem é esse homem?','d'],
+['C','É o problema que eu estava tentando evitar.','t'],
+['GN','Pelo visto vocês estão mais fortes. Interessante!','t'],
+['L','O que você quer?','b'],
+['GN','Vim terminar alguns assuntos pendentes.','r'],
+{go:'z_ataque',n:'GNPEDRIN libera uma enorme quantidade de energia nas construções. Os moradores começam a fugir.',som:'BOOOOM!'},
+['V','Todos para longe daqui! Precisamos proteger as pessoas!','b'],
+{go:'z_evacua',n:'Sarah ajuda a organizar a evacuação.',foco:'X'},
+{go:'z_frente',n:'Carmon se posiciona diante de GNPEDRIN.'},
+['C','Você não vai tocar em ninguém!','b',1],
+['GN','Era exatamente com você que eu queria conversar.','r'],
+{go:'z_silvia',n:'Silvia percebe que algumas pessoas ainda estão perto das construções destruídas e corre para ajudá-las.'},
+{go:'z_atinge',n:'GNPEDRIN libera outro ataque, que atinge a região onde Silvia estava.',som:'KRAAAASH!'},
+['X','SILVIA!','s',1],
+{go:'z_corre',n:'Sarah corre em direção a Silvia, gravemente ferida.'},
+['V','Cuida... desse lugar, Sarah...','d',1],
+{go:'z_mao',n:'Sarah segura a mão de Silvia. Silvia fecha os olhos.',foco:'V',zoom:1},
+{go:'z_morteV',n:'Silvia Guedes morre.',foco:'V',som:'...'},
+{go:'z_luto',n:'Sarah fica abalada, enquanto o Squad percebe o que aconteceu.'},
+['C','Você passou dos limites!','b',1],
+['GN','E ainda nem comecei.','r',1],
+{go:'z_c7',n:'Vilarejo destruído. Carmon avança em direção a GNPEDRIN. Isaac tenta se aproximar.'},
+['I','Pai, espera!','s'],
+['C','Fiquem longe! Esse é comigo!','b'],
+['GN','Você realmente acredita que pode me enfrentar?','t'],
+['C','Vish tá doidão! Eu já enfrentei coisa pior!','b',1],
+{go:'risos',n:'GNPEDRIN começa a rir.',foco:'GN'},
+['GN','Então vamos descobrir.','r',1],
+{go:'z_vs1',n:'CARMON contra GNPEDRIN.'}];
+const R5B=[
+{go:'z_d1',n:'Fim da luta.'},
+['I','PAI!','s',1],
+{go:'z_mao1',n:'Lucas tenta se aproximar, mas Carmon levanta uma das mãos.'},
+['C','Não cheguem perto!','b'],
+{go:'z_anda',n:'GNPEDRIN caminha em direção ao mago.'},
+['GN','Acabou, mulher!','r',1],
+{go:'z_olha',n:'Carmon percebe que não conseguirá vencer. Ele olha para Isaac e depois para o squad.',foco:'C',zoom:1},
+['C','Pessoal... preciso que vocês me escutem.','t'],
+['I','Pai, não!','s'],
+{go:'z_portal1',n:'Carmon reúne o restante da energia mágica. Uma abertura dimensional surge atrás do Squad.',som:'FWOOOSH!'},
+['L','O que você está fazendo?!','s'],
+['C','Levando vocês para longe daqui!','b'],
+['G','Não! Não vamos deixar você!','s'],
+['C','Vocês precisam encontrar Ronald!','t'],
+{go:'z_interrompe',n:'GNPEDRIN percebe a tentativa de fuga e tenta interromper o teletransporte.',foco:'GN'},
+['C','Lucas, cuida do Isaac!','t',1],
+['I','PAI!','s',1],
+{go:'z_envia',n:'Carmon usa toda a sua energia para enviar Sarah e os oito através do portal.',som:'VUUUUM!'},
+['C','VISH TÁ DOIDÃO!','b',1],
+{go:'z_fecha',n:'O portal se fecha. Carmon permanece sem forças diante de GNPEDRIN.'},
+['GN','Um último truque...','t',1],
+{go:'z_longe1',n:'Carmon não responde. A câmera se afasta lentamente.'},
+{go:'z_morteC',n:'Carmon morre.',foco:'C',som:'...'},
+{go:'z_c8',n:'Templo dos Monges. O portal aparece no salão principal. O Squad e Sarah caem no chão.',som:'THUD!'},
+{go:'z_ronald',n:'Ronald, que estava meditando, imediatamente se levanta.'},
+['RN','Meus fi?!','s',1],
+{go:'z_isaacUp',n:'Isaac se levanta desesperado.'},
+['I','Ronald! O GNPEDRIN atacou o vilarejo!','s'],
+['RN','E o Carmon?','d'],
+{go:'z_silencio',n:'Isaac fica em silêncio.',foco:'I',zoom:1},
+{go:'z_chora',n:'Sarah começa a chorar.',foco:'X',zoom:1},
+['J','Ele nos salvou. Silvia também morreu...','d'],
+{go:'serio',n:'Ronald entende imediatamente a gravidade da situação.',foco:'RN'},
+['RN','Então eles conseguiram realizar a fusão. Creio que os guardiões das joias também morreram...','t'],
+['D','Ele é muito mais forte do que imaginávamos.','d'],
+['G','E agora sabe que estamos aqui.','t'],
+{go:'z_entrada',n:'Ronald caminha até a entrada do templo.'},
+['RN','Escutem bem. Vocês precisam descansar e recuperar suas energias.','n'],
+['D','Não temos tempo para descansar!','b'],
+['RN','Eu sei, meu fi. Mas se ele chegar aqui, precisaremos estar preparados.','t'],
+['X','Ele vai vir atrás da gente.','s'],
+['RN','Então vamos recebê-lo como deve ser.','b',1],
+{go:'z_c9',n:'O templo está silencioso. Os monges começam a perceber uma energia extremamente poderosa se aproximando.'},
+{go:'z_postos',n:'Ronald está na entrada principal. Lucas, os outros e Sarah ficam atrás dele.'},
+{go:'z_boom',n:'Uma enorme explosão acontece do lado de fora.',som:'KABOOOOM!'},
+{go:'z_gnT',n:'GNPEDRIN aparece.'},
+['GN','Que lugar interessante!','r'],
+['RN','Você não é bem-vindo aqui.','b'],
+['GN','Estou procurando algumas pessoas.','t'],
+['RN','Então vai ter que passar por mim.','b',1],
+{go:'z_treme',n:'GNPEDRIN libera sua energia. O templo inteiro começa a tremer.',som:'RRRRRUMBLE'},
+{go:'z_destroi',n:'Os monges tentam proteger as construções, mas os corredores são atingidos, as estruturas desabam e a energia roxa toma o templo.',som:'CRAAAASH!'},
+{go:'z_monges',n:'Os monges resistem, mas são derrotados durante o ataque.'},
+{go:'z_c10',n:'GNPEDRIN avança até o salão principal, onde Ronald permanece esperando.'},
+['GN','Finalmente encontrei você.','r'],
+['RN','Você destruiu tudo que havia aqui.','t'],
+['GN','E agora vou destruir o que restou.','b'],
+['RN','Fiquem atrás de mim.','t',1],
+{go:'z_posiciona',n:'Ronald se posiciona diante de GNPEDRIN. Os oito e Sarah observam o confronto.'},
+['RN','Você não vai passar daqui.','b'],
+['GN','Mais um herói querendo bancar o salvador?','t'],
+['RN','Não sou um herói. Sou o mestre do Squad dos Cria.','b',1],
+{go:'risos',n:'GNPEDRIN começa a rir.',foco:'GN'},
+['GN','Então vamos descobrir se você merece esse título!','r',1],
+{go:'z_vs2',n:'RONALD contra GNPEDRIN.'}];
+const R5C=[
+{go:'z_d2',n:'Os protagonistas ficam desesperados.'},
+['L','RONALD!','s',1],
+['W','Não pode ser!','s'],
+{go:'z_anda2',n:'GNPEDRIN caminha em direção ao grupo.'},
+['GN','Parece que acabaram os seus protetores.','r'],
+{go:'z_meio',n:'Ronald, ainda consciente, consegue se levantar parcialmente.',foco:'RN'},
+['RN','Vocês... precisam fugir...','d',1],
+['L','Não vamos deixar você!','b'],
+['RN','Isso não é uma escolha, meu fi!','b',1],
+{go:'z_c11',n:'Ruínas do Templo dos Monges. Ronald reúne a energia que ainda possui. Uma passagem dimensional aparece numa área escondida do salão.',som:'FWOOOSH!'},
+['X','O que está acontecendo?','s'],
+['RN','Essa passagem levará vocês até o território do Vazio.','n'],
+['I','Não! De novo não!','s',1],
+['L','Ronald, nós podemos lutar juntos!','b'],
+['RN','Vocês já fizeram o suficiente. Despertaram seus poderes e agora precisam terminar o que começaram.','t'],
+{go:'z_percebe',n:'GNPEDRIN percebe o portal.',foco:'GN'},
+['GN','De novo essa história de teletransporte?','d'],
+['GN','O roteirista desse jogo não tem criatividade não?','t',1],
+{go:'serio',n:'Ronald olha diretamente para ele.',foco:'RN'},
+['RN','Você pode destruir esse templo, mas nunca vai destruir aquilo que esses meninos representam!','b',1],
+{go:'z_prepara',n:'GNPEDRIN prepara um ataque. Ronald libera toda a energia restante para manter o portal aberto.',som:'VUUUUM!'},
+['RN','AGORA! VÃO!','b',1],
+{go:'z_puxa',n:'Os oito e Sarah são puxados em direção à passagem. Lucas tenta voltar.'},
+['L','RONALD!','s',1],
+['RN','CUIDA CUIDA PAPAI!','r',1],
+{go:'z_fecha2',n:'A passagem se fecha. GNPEDRIN tenta alcançá-los, mas não consegue impedir a fuga.'},
+{go:'z_sozinho',n:'Ronald permanece sozinho diante dele. GNPEDRIN se aproxima.'},
+['RN','O Squad dos Cria vai acabar com você...','t',1],
+{go:'z_luz',n:'GNPEDRIN libera sua energia. Tudo é tomado pela luz roxa.',som:'BOOOOOM!'},
+{go:'z_morteR',n:'Ronald morre. O portal desaparece.',som:'...'},
+{go:'z_c12',n:'Território do Vazio, região desconhecida. O portal se abre e os protagonistas caem.',som:'THUD!'},
+['X','Onde estamos?','d'],
+{go:'z_ajuda',n:'Lucas se levanta e ajuda os outros.',foco:'L'},
+['L','No território do Vazio.','t'],
+{go:'z_david',n:'Isaac permanece em silêncio, abalado pelas perdas. David se aproxima.'},
+['D','Isaac...','d'],
+['I','Primeiro Carmon... depois Silvia... e agora o Ronald...','d',1],
+{go:'z_gab',n:'Sarah também está muito abalada. Gabriel se aproxima dela.'},
+['G','A gente vai fazer isso acabar, Sarah.','t'],
+['X','Eles não podem ter morrido em vão.','d'],
+['X','Está tudo acontecendo igual da última vez, quando o Vazio conquistou esse mundo...','s',1],
+['L','Escutem. Não podemos desistir agora.','b'],
+['S','Depois de tudo que aconteceu, não temos mais como voltar atrás.','t'],
+['A','Então vamos até o fim.','b'],
+['J','Precisamos encontrar o castelo.','n'],
+{go:'z_castelo',n:'Ao longe, uma enorme construção: é o castelo do Vazio.'},
+{go:'z_c13',n:'Arredores do Castelo do Vazio. O grupo observa de uma região escondida e há vários guardas espalhados.'},
+['X','Não podemos simplesmente entrar. Eles vão reconhecer vocês.','t'],
+['D','Precisamos encontrar outra maneira.','d'],
+{go:'z_povo',n:'Lucas observa as pessoas que circulam pelo reino.',foco:'L'},
+['L','Se quisermos chegar até o Vazio, teremos que passar despercebidos.','n'],
+['G','Então vamos nos disfarçar.','n'],
+['A','Primeira vez que o Gabriel dá uma ideia sem ter mulher no meio!','r',1],
+['S','Precisamos de roupas que não chamem atenção.','n'],
+{go:'z_capuz',n:'O grupo consegue roupas e disfarces para se misturar aos habitantes. Sarah também participa da preparação.',som:'PUF!'},
+['I','Ninguém pode descobrir quem somos.','t'],
+['L','Nosso objetivo é chegar ao castelo e encontrar o Vazio.','b'],
+['W','E dessa vez não vamos perder ninguém.','t',1],
+{go:'z_infiltra',n:'Disfarçados, os protagonistas caminham em direção ao reino, misturados aos habitantes.'},
+{go:'z_corte',n:'CORTE PARA PRETO.'},
+{go:'z_c14',n:'Castelo do Vazio, salão do trono. GNPEDRIN está diante do trono. O Vazio observa seu reino por uma enorme abertura mágica.'},
+['GN','Tenho notícias, mulher.','n'],
+['VZ','Diga.','n'],
+['GN','O Squad dos Cria chegou ao nosso reino.','t'],
+{go:'z_observa',n:'O Vazio permanece observando.',foco:'VZ'},
+['GN','E parece que estão mais poderosos do que nunca.','d'],
+{go:'z_sorri',n:'O Vazio começa a sorrir.',foco:'VZ'},
+['VZ','Isso não fará diferença. De qualquer jeito o procedimento do junin vai acontecer!','r'],
+['GN','Tem certeza?','d'],
+{go:'z_ergue',n:'O Vazio se levanta lentamente.',foco:'VZ'},
+['VZ','Eles podem ter despertado seus poderes. Podem ter treinado com Ronald. Podem até acreditar que possuem alguma chance.','n'],
+{go:'z_janela',n:'Ele caminha em direção às enormes janelas do castelo.'},
+['VZ','Mas ainda não compreenderam o que estão prestes a enfrentar.','t'],
+['GN','Então qual será nosso próximo movimento?','n'],
+{go:'z_reino',n:'O Vazio observa seu reino.',foco:'VZ'},
+['VZ','Vou discursar ao meu povo.','n'],
+['GN','Um discurso?','d'],
+['VZ','Quero que todos saibam que uma nova era está prestes a começar.','n'],
+['VZ','Prepare o reino. Temos convidados.','r',1],
+{go:'z_olhos',n:'A câmera se aproxima lentamente do rosto do Vazio. Seus olhos brilham intensamente.',foco:'VZ',zoom:1},
+{go:'preto',n:'FIM DO CAPÍTULO 5.'}];
+// ----- mapas de luta novos (também são cenários da história) -----
+(()=>{const q=cenarios[9]; // Vilarejo Destruído
+ solto(q,geo.b,'#2a1233',1,900,360,2,0,120,-240);solto(q,geo.s,'#a93aff',.55,86,86,4,110,150,-232);solto(q,geo.s,'#e4ccff',1,38,38,4,110,150,-228);
+ [[-215,62,.12],[-122,38,-.2],[118,44,.22],[216,70,-.1]].forEach(([x,h,r],k)=>{peca(q,'b',['#8a7458','#6a6472','#7a5a48','#8a8272'][k],64,h,30,x,h/2,-150,0).rotation.z=r*.25;peca(q,'b','#4a2a22',48,7,36,x+12,h+3,-150,0).rotation.z=r*2.4;peca(q,'b','#140a14',16,22,2,x-10,12,-134,0);
+  solto(q,geo.n,'#ff7a1e',1,17,30,17,x+26,13,-128);solto(q,geo.n,'#ffd24a',1,9,18,9,x+22,9,-124)});
+ for(let k=0;k<34;k++){const x=-330+(k*71)%660,z=-145+(k*29)%66;const p=peca(q,'b',['#6a5a50','#4a3a38','#8a5a3a'][k%3],9+k%4*5,5+k%3*4,9,x,3,z,0);p.rotation.y=k;p.rotation.z=(k%5-2)*.2}
+ for(let k=0;k<10;k++)solto(q,geo.s,'#1a101c',.45,44,26,30,-270+k*60,96+(k*37)%70,-200)})();
+(()=>{const q=cenarios[10]; // Templo dos Monges
+ solto(q,geo.b,'#24120e',1,900,340,2,0,110,-240);
+ for(let k=-4;k<=4;k++){peca(q,'c','#8a1f22',15,k%3==0?210:130+k*k*3,15,k*92+46,k%3==0?105:65+k*k*1.5,-190);solto(q,geo.b,'#e8c880',.8,46,80,2,k*92,92,-224)}
+ const g_=peca(q,'k','#d8a830',76,6,76,0,108,-200);g_.rotation.x=1.5708;solto(q,geo.s,'#f8d868',1,34,34,4,0,108,-195);
+ [[120,16],[86,10]].forEach(([d,y],k)=>peca(q,'k','#a8743a',d,8,d*.7,0,4+k*8,-150,0));
+ [-178,178].forEach(x=>{peca(q,'b','#5a5560',34,26,30,x,13,-140);peca(q,'c','#8a8692',24,36,20,x,44,-140);peca(q,'s','#8a8692',19,19,18,x,70,-140)});
+ for(let k=0;k<20;k++){const x=-280+(k*83)%560,z=-150+(k*31)%60;peca(q,'b',k%2?'#7a5a4a':'#5a3a30',8+k%4*4,5,8,x,3,z,0).rotation.y=k}
+ for(let k=0;k<9;k++)solto(q,geo.b,'#a93aff',.8,1.6,34+k%3*14,1,-250+k*62,40+(k*29)%60,-186).rotation.z=(k%3-1)*.7})();
+// ----- cenários só da história -----
+let c5=null;
+function montarCap5(){
+ if(c5)return;montarCap4();
+ const g5=()=>{const g_=no(mundo,0,0,0);g_.visible=false;return g_};
+ c5={base:g5(),arena:g5(),mesa:g5(),reino:g5(),arredor:g5(),portal:g5(),raio:g5(),orbe:g5(),roxo:g5(),auras:g5(),janela:g5()};
+ // antiga base: montanhas, a construção e as oito estátuas
+ const b=c5.base;solto(b,geo.b,'#8fc4ee',1,900,380,2,0,130,-260);
+ for(let k=0;k<12;k++){const x=-430+k*78,h=130+(k*53)%90;peca(b,'n',k%2?'#6a7a8a':'#54687a',170,h,30,x,h/2,-240,0)}
+ peca(b,'b','#c9d2dc',250,96,24,0,48,-200);peca(b,'b','#8a96a8',190,34,22,0,113,-200);peca(b,'n','#3a6a9a',130,50,30,0,155,-200,0);peca(b,'b','#14101a',60,66,3,0,33,-186,0);solto(b,geo.s,'#39d0ff',1,24,24,4,0,114,-187);
+ for(let k=-4;k<=4;k++)if(k)solto(b,geo.b,'#7fe8ff',1,12,26,2,k*27,66,-187);
+ [-236,-184,-134,-84,84,134,184,236].forEach((x,k)=>{const z=-150-(Math.abs(x)<100?0:(Math.abs(x)-84)*.12);peca(b,'b','#5a6270',40,22,34,x,11,z);const f=figura(b,x,z,{escala:1.75,camisa:'#aab4c0',calca:'#8a94a2',pele:'#bcc6d2',cabelo:k%3?'#7a8492':null});f.position.y=22;peca(f,'b','#9aa4b2',3,46,3,k<4?13:-13,30,6,0)});
+ // arena de treinamento
+ const a=c5.arena;solto(a,geo.b,'#101a34',1,900,360,2,0,120,-240);
+ for(let k=-5;k<=5;k++){peca(a,'b','#2a3a5a',22,150,18,k*76,75,-200);solto(a,geo.b,'#39d0ff',1,3,110,2,k*76,76,-188)}
+ [[236,'#39d0ff'],[176,'#2a3a5a'],[112,'#ffc83d']].forEach(([d,c],k)=>peca(a,'k',c,d,1,d*.6,0,.3+k*.25,-50,0));
+ [-214,214].forEach(x=>{peca(a,'b','#3a4a6a',56,34,26,x,17,-128);solto(a,geo.b,'#8fe04a',1,44,22,2,x,44,-114);peca(a,'c','#8a6a44',7,62,7,x*.82,31,-96);peca(a,'s','#c9a878',16,16,16,x*.82,66,-96)});
+ // mesa do pão de queijo
+ const m=c5.mesa;peca(m,'b','#8a5a36',190,4,30,0,23,-50);peca(m,'b','#f4ecd8',166,.8,22,0,25.6,-50,0);[-86,86].forEach(x=>peca(m,'b','#5a3a22',6,23,22,x,11,-50,0));
+ for(let k=0;k<6;k++){const x=-70+k*28;peca(m,'k','#c8ced6',20,2,16,x,27,-50,0);[[-4,0],[4,1],[0,-4],[0,4],[0,0]].forEach(([dx,dz],j)=>peca(m,'s','#f0b848',7,6,7,x+dx,j==4?34:30,-50+dz,0))}
+ // território do Vazio: céu escuro, rochas e o castelo ao longe
+ const r=c5.reino;solto(r,geo.b,'#170a22',1,1000,420,2,0,140,-300);solto(r,geo.s,'#c3122f',.5,100,100,4,0,170,-292);
+ for(let k=0;k<16;k++){const x=-420+(k*57),h=50+(k*47)%90;if(Math.abs(x)<110)continue;peca(r,'n',k%2?'#1c1028':'#2a1a36',60+k%3*20,h,26,x,h/2,-220,0)}
+ peca(r,'b','#0c0612',150,70,26,0,35,-260);[[-86,130],[-46,108],[0,180],[46,116],[86,140]].forEach(([x,h])=>{peca(r,'c','#0c0612',24,h,20,x,h/2,-258);peca(r,'n','#140a1e',34,44,26,x,h+20,-258,0);solto(r,geo.b,'#ff2a3a',1,6,13,2,x,h-22,-244)});
+ for(let k=0;k<7;k++)solto(r,geo.b,'#ff2a3a',1,7,10,2,-60+k*20,30,-245);
+ for(let k=0;k<26;k++){const x=-300+(k*83)%600,z=-150+(k*37)%70;peca(r,'s','#2a1c30',10+k%4*7,7+k%3*5,12,x,2,z,0)}
+ // arredores: barracas, moradores e guardas
+ const v=c5.arredor;[-196,-128,128,196].forEach((x,k)=>{peca(v,'b','#3a2a22',44,22,22,x,11,-140);peca(v,'b',k%2?'#6a1a2a':'#3a2a5a',52,5,30,x,58,-140,0).rotation.z=.1*(k%2?1:-1);[-20,20].forEach(d=>peca(v,'c','#4a3a2a',3,56,3,x+d,28,-140,0))});
+ v.userData.povo=[-160,-70,10,90,170].map((x,k)=>figura(v,x,-118-k%2*18,{camisa:['#5a4a3a','#3a3a4a','#4a2a3a','#3a4a3a','#5a3a2a'][k],pele:['#c8946c','#e0a878','#a9714b'][k%3],cabelo:'#1a1010',escala:.92}));
+ [-232,232].forEach(x=>{const f=figura(v,x,-96,{camisa:'#1c1024',calca:'#120a18',pele:'#8a6a8a',faixa:'#c3122f',escala:1.2});peca(f,'c','#9a9aaa',2,60,2,x<0?14:-14,30,4,0);peca(f,'n','#c3122f',7,12,7,x<0?14:-14,64,4,0)});
+ // portal, rajada de energia, orbe no céu, auras e a janela mágica
+ const p=c5.portal;p.userData.a=[['#5a1fb8',46],['#a970ff',38],['#e4ccff',29]].map(([c,d])=>{const t=new V.Mesh(new V.TorusGeometry(d,3.6,8,40),basico(c,1));p.add(t);return t});solto(p,geo.s,'#7a3fd0',.6,62,62,3,0,0,-2);
+ c5.raio.userData.r=Array.from({length:16},(_,k)=>solto(c5.raio,geo.s,k%2?'#e4ccff':'#a93aff',1,9,9,9,0,0,0));
+ solto(c5.orbe,geo.s,'#a93aff',.45,1,1,1,0,0,0);solto(c5.orbe,geo.s,'#e4ccff',1,.5,.5,.5,0,0,2);
+ solto(c5.roxo,geo.b,'#5a1a8a',.34,900,300,2,0,120,-118);
+ for(let k=0;k<12;k++){const x=-250+k*46;solto(c5.roxo,geo.n,'#a93aff',.85,11,30+(k*23)%34,11,x,14,-112-(k%2)*3);solto(c5.roxo,geo.b,'#e4ccff',.8,1.6,44,1,x+17,70+(k*31)%46,-116).rotation.z=(k%3-1)*.7}
+ c5.auras.userData.a=['#ffc83d','#ff4f8b','#d9a93a','#ff9a5c','#8fe04a','#e8452c','#39d0ff','#a970ff'].map(c=>solto(c5.auras,geo.s,c,.3,1,1,1,0,0,0));
+ c5.auras.userData.onda=solto(c5.auras,geo.s,'#e4ccff',.3,1,1,1,0,34,-50);
+ const j=c5.janela;const aro=new V.Mesh(new V.TorusGeometry(48,5,8,44),basico('#c3122f',1));j.add(aro);solto(j,geo.s,'#3a1a5a',1,92,92,2,0,0,-3);for(let k=0;k<7;k++){const x=-30+k*10,hh=18+(k*13)%26;solto(j,geo.b,'#0c0612',1,9,hh,1,x,-36+hh/2,0);solto(j,geo.n,'#0c0612',1,11,12,2,x,-30+hh,0);for(let y=0;y<hh-8;y+=8)solto(j,geo.b,'#ffc96a',1,2,2.4,1,x,-32+y,1.2)}
+ solto(j,geo.s,'#e4ccff',1,12,12,1,18,22,0)}
+function cenarioCap5(){
+ if(!c5)return;const h=HQ,m_=h?h.mapa:'',x=h&&h.x5||{};
+ c5.base.visible=m_=='base';c5.arena.visible=m_=='arena';c5.reino.visible=m_=='reino'||m_=='arredor';c5.arredor.visible=m_=='arredor';
+ for(const k of['mesa','portal','raio','orbe','roxo','auras','janela'])c5[k].visible=!!x[k];
+ if(!h)return;
+ c4.monges.children.forEach((m,k)=>{m.rotation.z=x.caem?(k?-1.5:1.5):0;m.position.y=x.caem?7:0});
+ if(x.portal){const[px,py,pz]=x.portal;h.pt=x.fechar?Math.max(0,(h.pt||0)-.02):Math.min(1,(h.pt||0)+.025);c5.portal.position.set(px,py,pz);c5.portal.scale.setScalar(Math.max(.01,h.pt));c5.portal.userData.a.forEach((a,k)=>{a.rotation.z=T*(.02+k*.015)*(k%2?-1:1);a.scale.setScalar(1+Math.sin(T*.1+k*2)*.05)})}
+ if(x.raio){const[i,d,f_]=x.raio,de=h.a[i],ate=h.a[d];if(de&&ate)c5.raio.userData.r.forEach((o,k)=>{const f=((k/16)+T*.035)%1;o.position.set(de.x+(ate.x-de.x)*f,34-f*14+Math.sin(T*.3+k*2)*4,de.z+(ate.z-de.z)*f+6);o.scale.setScalar((f_||8)+Math.sin(T*.4+k)*2)})}
+ if(x.orbe){h.orb=Math.min(1,(h.orb||0)+.006);c5.orbe.position.set(20,74+h.orb*14,-112);c5.orbe.scale.setScalar(12+h.orb*48+Math.sin(T*.1)*3)}
+ if(x.auras){c5.auras.userData.a.forEach((o,i)=>{const a=h.a[i];o.visible=!!a&&!a.some;if(o.visible){o.position.set(a.x,28,a.z-2);o.scale.set(30+Math.sin(T*.2+i)*3,62+Math.sin(T*.15+i*2)*5,18)}});
+  const o=c5.auras.userData.onda;o.visible=x.auras==2;if(x.auras==2){const f=(T%70)/70;o.scale.set(30+f*560,14+f*80,30+f*260)}}
+ if(x.janela){c5.janela.position.set(-132,86,-128);c5.janela.scale.setScalar(1+Math.sin(T*.05)*.03)}}
+// disfarce: capuz e manto
+function capuz(i,sim){const a=ator(i);if(!a.capuz){if(!sim)return;const c=['#4a3a2a','#2f3a30','#3a2a3a','#33343c'][i%4],h=a.m.userData.h,t=a.m.userData.t;const g1=no(h,0,0,0),g2=no(t,0,0,0);
+  peca(g1,'s',c,19,25,23,-4,3,0);[-10,10].forEach(z=>peca(g1,'s',c,13,19,5,1,0,z));peca(g1,'s',c,12,7,19,6,10,0);peca(g2,'b',c,4,34,24,-10,2,0);[-1,1].forEach(z=>peca(g2,'b',c,13,30,3,-2,4,z*13.5));a.capuz=[g1,g2]}
+ a.capuz.forEach(g_=>g_.visible=sim)}
+// ----- passos de cena do Capítulo 5 -----
+function cena5(n,mapa,marcas){if(mapa=='vilad'||mapa=='templof')marcas=Object.fromEntries(Object.entries(marcas).map(([i,[x,z,m]])=>[i,[x<-40?-40+(x+40)*.62:x,z,m]]));for(const i in HQ.a){const a=HQ.a[i];if(a.capuz)a.capuz.forEach(g_=>g_.visible=false)}cena4(n,mapa,marcas);HQ.x5={};HQ.pt=0;HQ.orb=0;HQ.caidos=0;HQ.branco=0}
+const OITO=[0,1,2,3,4,5,6,7];
+const FILA5={0:[-20,-34],1:[-52,-40],2:[-84,-48],3:[-116,-56],4:[-148,-66],5:[14,-74],6:[-36,-78],7:[-100,-86]};
+const MESA5={0:[-78,-76],1:[34,-76],2:[-106,-58],3:[-48,-80],4:[-16,-78],5:[108,-58],6:[-108,-18],7:[110,-20],19:[66,-76],11:[94,-90],10:[-78,-98]};
+const cairam={0:[-30,-24,'ko'],1:[22,-40,'ko'],2:[-74,-34,'ko'],3:[64,-26,'ko'],4:[-118,-52,'ko'],5:[104,-48,'ko'],6:[-150,-68,'ko'],7:[140,-68,'ko'],19:[2,-72,'ko']};
+const andar=(i,x,z,v,modo)=>{irPara(i,x,z,modo);ator(i).passo=v||1};
+const todos5=(cara)=>{for(const i in HQ.a)HQ.a[i].cara=cara};
+const boom=(t,freq)=>{HQ.treme=t;golpeSom(true);som(freq||[60,48,40],1.2)};
+const levantar=lista=>lista.forEach(i=>{const a=ator(i);a.modo='';a.de_pe=true});
+Object.assign(GATILHOS,{
+ z_c1(){cena5(1,'salao',{18:[0,-84],0:[-28,-30],1:[28,-30],2:[-66,-40],3:[68,-42,'chao'],4:[-104,-56],5:[106,-56],6:[-142,-74],7:[144,-74]});encarar(18,3)},
+ z_levantam(){levantar(OITO);andar(18,-200,-60,1.1);OITO.forEach((i,k)=>andar(i,-250-k*16,-30-k*7,1.1))},
+ z_c2(){cena5(2,'montanha',{18:[-110,-20],...Object.fromEntries(OITO.map((i,k)=>[i,[-170-k*24,-24-k%3*16]]))});andar(18,70,-20,.9);OITO.forEach((i,k)=>andar(i,30-k*26,-26-k%3*16,.9))},
+ z_base(){cena5(2,'base',{18:[30,-20],...FILA5});for(const i of OITO){ator(i).vira=null}som([330,440,660],1.4)},
+ z_estatuas(){HQ.longe=0;todos5('s')},
+ z_tour(){andar(18,110,-28,.7);ator(18).vira=Math.PI+.4},
+ z_c3(){cena5(3,'arena',{18:[76,-24],...FILA5});encarar(0,18)},
+ z_treino(){cena5(3,'arena',{18:[0,-100],0:[-40,-30],1:[36,-30],2:[-90,-44],3:[88,-44],4:[-136,-62],5:[134,-62],6:[-70,-82],7:[68,-82]});HQ.x5.auras=1;HQ.treme=24;OITO.forEach((i,k)=>{const a=ator(i);a.pulo={t:0,dur:30+k*4,y:0,x:a.x,z:a.z,x1:a.x,z1:a.z}});golpeSom(true)},
+ z_onda(){HQ.x5.auras=2;HQ.treme=110;som([110,165,220,330],2.2)},
+ z_poder(){HQ.x5.auras=1;HQ.longe=0},
+ z_c4(){cena5(4,'base',{18:[56,-24],...FILA5});encarar(0,18)},
+ z_adeus(){andar(18,280,-24,1.1);som([392,330,262],1.4)},
+ z_c5(){cena5(5,'obra',{19:[40,-28],11:[86,-46],...Object.fromEntries(OITO.map((i,k)=>[i,[-200-k*22,-26-k%3*18]]))});HQ.pronta=true;OITO.forEach((i,k)=>andar(i,-22-k*24+(k>4?120:0),k>4?-80-(k-5)*4:-28-k*7,1.6));encarar(1,19)},
+ z_pergunta(){encarar(0,11)},
+ z_explica(){ator(0).cara='r'},
+ z_carmon(){const c=vivo(10);c.x=c.ax=170;c.z=c.az=-90;andar(10,128,-64,.7)},
+ z_promessa(){andar(4,6,-18,.9);encarar(4,19)},
+ z_cozinha(){irPara(4,0,-90);ator(4).passo=1.1;HQ.x5.mesa=1},
+ z_mesa(){cena5(5,'obra',MESA5);HQ.pronta=true;HQ.x5.mesa=1},
+ z_prova(){ator(19).cara='r';som([660,880],.4)},
+ z_vergonha(){ator(19).cara='r';ator(1).cara='b'},
+ z_afasta(){HQ.longe=1;som([262,330,392],2)},
+ z_ceu(){HQ.longe=0;HQ.x5.orbe=1;HQ.x5.roxo=1;HQ.treme=80;todos5('s');som([55,65,82],2.2)},
+ z_levantaC(){const c=ator(10);c.modo='';c.az=-60},
+ z_explosao(){HQ.branco=1;boom(150)},
+ z_gn(){cena5(6,'vilad',{23:[200,-22],10:[30,-40],0:[-24,-24],1:[-58,-36],2:[-92,-50],3:[-126,-62],4:[-18,-66],5:[-54,-78],6:[-90,-88],7:[-160,-74],19:[-132,-30],11:[-166,-46]});andar(23,112,-24,.6)},
+ z_depe(){encarar(0,23);todos5('b')},
+ z_susto(){ator(19).cara='s'},
+ z_ataque(){HQ.x5.orbe=0;boom(150,[70,55,44]);ator(23).vira=null;for(const i of[5,6,7])ator(i).cara='s'},
+ z_evacua(){andar(19,-196,-34,1.4)},
+ z_frente(){andar(10,46,-24,1);encarar(10,23);ator(23).vira=Math.PI+.45},
+ z_silvia(){andar(11,-200,-96,1.6)},
+ z_atinge(){const s=ator(11);s.x=s.ax=-64;s.z=s.az=6;s.passo=0;s.modo='ko';s.de_pe=false;HQ.caidos=1;HQ.branco=1;boom(150)},
+ z_corre(){HQ.branco=0;HQ.caidos=1;andar(19,-30,2,2);ator(19).vira=Math.PI+.3},
+ z_mao(){irPara(19,-34,0,'chao');ator(19).cara='d';som([392,330,262],1.8)},
+ z_morteV(){HQ.caidos=1;som([262,220,175],2.2)},
+ z_luto(){ator(19).cara='d';OITO.forEach(i=>ator(i).cara='s')},
+ z_c7(){cena5(7,'vilad',{23:[92,-24],10:[-70,-24],4:[-132,-40],0:[-166,-56],1:[-118,-72],2:[-154,-84],19:[-190,-40],11:[-150,6,'ko']});HQ.caidos=1;andar(10,-28,-24,.8);andar(4,-100,-34,.6);encarar(10,23)},
+ z_vs1(){encarar(10,23);cartazVS('CARMON','O MAGO','GNPEDRIN','O BRAÇO DO VAZIO')},
+ z_d1(){cena5(7,'vilad',{23:[76,-24],10:[-24,-22,'chao'],4:[-112,-36],0:[-144,-52],1:[-96,-70],2:[-134,-84],3:[-176,-66],5:[-170,-30],6:[-200,-48],7:[-62,-84],19:[-76,-56]});encarar(10,23)},
+ z_mao1(){andar(0,-80,-32,.6)},
+ z_anda(){andar(23,30,-22,.5);encarar(10,23)},
+ z_olha(){ator(10).vira=Math.PI+.45},
+ z_portal1(){HQ.x5.portal=[-148,50,-108];HQ.treme=80;ator(10).modo='';ator(10).az=-30;som([130,196,262],1.6)},
+ z_interrompe(){andar(23,2,-22,.9);HQ.x5.raio=[23,10,6];HQ.treme=60},
+ z_envia(){HQ.x5.raio=0;HQ.treme=130;[0,1,2,3,4,5,6,7,19].forEach((i,k)=>andar(i,-150,-100,2.2+k*.12));som([220,330,440,660],1.6)},
+ z_fecha(){[0,1,2,3,4,5,6,7,19].forEach(i=>ator(i).some=true);HQ.x5.fechar=1;const p=HQ.x5.portal;if(p)HQ.x5={portal:p,fechar:1};const c=ator(10);c.modo='chao';encarar(10,23);som([262,131],.8)},
+ z_longe1(){HQ.x5={};HQ.longe=1},
+ z_morteC(){HQ.longe=0;const c=ator(10);c.modo='ko';c.de_pe=false;c.vira=null;HQ.caidos=1;som([220,175,131],2.6)},
+ z_c8(){cena5(8,'salao',{18:[0,-100,'chao'],...cairam});HQ.caidos=1;HQ.x5.portal=[0,56,-120];boom(70,[196,130,98])},
+ z_ronald(){HQ.x5={};const r=ator(18);r.modo='';r.az=-90;som([330,495],.5)},
+ z_isaacUp(){levantar([4]);ator(4).az=-44;encarar(4,18)},
+ z_silencio(){ator(4).cara='d'},
+ z_chora(){HQ.caidos=0;levantar([0,1,2,3,5,6,7,19]);ator(19).cara='d'},
+ z_entrada(){andar(18,0,-30,.7);OITO.forEach((i,k)=>andar(i,(k-3.5)*40+(k>3?16:-16),-66-k%2*14,.8));irPara(19,0,-84);ator(19).passo=.8},
+ z_c9(){cena5(9,'templo',{})},
+ z_postos(){[[18,0,-20],[19,0,-78],...OITO.map((i,k)=>[i,(k<4?-1:1)*(40+(k%4)*30),-42-(k%4)*10])].forEach(([i,x,z])=>{const a=vivo(i);a.x=a.ax=x;a.z=a.az=z;a.modo='';a.vira=null})},
+ z_boom(){HQ.branco=1;boom(190)},
+ z_gnT(){HQ.branco=0;const g_=vivo(23);g_.x=g_.ax=210;g_.z=g_.az=-18;g_.modo='';andar(23,88,-20,.6);encarar(18,23);ator(23).vira=Math.PI+.45},
+ z_treme(){HQ.x5.orbe=1;HQ.x5.roxo=1;HQ.treme=190;som([45,55,65],2.4)},
+ z_destroi(){boom(200);for(const i of OITO)ator(i).cara='s';HQ.x4.fumo=2;HQ.enche=0},
+ z_monges(){HQ.x4.fumo=0;HQ.x5.caem=1;HQ.treme=80;golpeSom(true)},
+ z_c10(){cena5(10,'templof',{18:[-34,-26],23:[150,-22],0:[-86,-44],1:[-112,-66],2:[-140,-44],3:[-168,-68],4:[-74,-82],5:[-112,-94],6:[-158,-90],7:[-196,-46],19:[-196,-86]});andar(23,62,-24,.7);encarar(18,23)},
+ z_posiciona(){andar(18,-22,-24,.6);encarar(18,23);ator(23).vira=Math.PI+.45},
+ z_vs2(){encarar(18,23);cartazVS('RONALD','O MESTRE','GNPEDRIN','O BRAÇO DO VAZIO')},
+ z_d2(){cena5(10,'templof',{18:[-20,-22,'ko'],23:[108,-22],0:[-92,-40],6:[-124,-54],1:[-156,-38],2:[-188,-60],3:[-96,-78],4:[-130,-90],5:[-164,-86],7:[-200,-92],19:[-68,-66]});HQ.caidos=1;encarar(0,23)},
+ z_anda2(){andar(23,42,-30,.45)},
+ z_meio(){const r=ator(18);r.modo='chao';r.ax=r.x=-20;encarar(18,23)},
+ z_c11(){cena5(11,'templof',{18:[-4,-28],23:[140,-22],0:[-70,-44],1:[-92,-66],2:[-120,-44],3:[-146,-68],4:[-64,-84],5:[-102,-94],6:[-132,-90],7:[-172,-46],19:[-170,-84]});HQ.x5.portal=[-196,54,-104];encarar(18,23);som([130,196,262],1.6)},
+ z_percebe(){andar(23,100,-24,.7);ator(23).vira=Math.PI+.45},
+ z_prepara(){HQ.treme=140;ator(23).vira=Math.PI+.45;HQ.x5.raio=[23,18,7]},
+ z_puxa(){[1,2,3,4,5,6,7,19].forEach((i,k)=>andar(i,-200,-104,2+k*.15));andar(0,-150,-70,.6);ator(18).vira=-.45},
+ z_fecha2(){[0,1,2,3,4,5,6,7,19].forEach(i=>ator(i).some=true);HQ.x5.fechar=1;HQ.x5.raio=0;andar(23,70,-24,.8);som([262,131],.8)},
+ z_sozinho(){HQ.x5={};andar(23,44,-26,.35);encarar(18,23)},
+ z_luz(){HQ.x5={raio:[23,18,18]};HQ.x4.fumo=2;HQ.enche=0;HQ.treme=200;boom(200)},
+ z_morteR(){HQ.x5={};HQ.x4={};const r=ator(18);r.modo='ko';r.de_pe=false;r.vira=null;HQ.caidos=1;HQ.treme=0;som([220,175,131],2.6)},
+ z_c12(){cena5(12,'reino',cairam);HQ.caidos=1;HQ.x5.portal=[0,66,-110];boom(70,[196,130,98])},
+ z_ajuda(){HQ.x5={};HQ.caidos=0;levantar([0,1,2,3,4,5,6,7,19]);ator(0).vira=-.3},
+ z_david(){ator(4).cara='d';andar(2,-86,-48,.6);encarar(2,4)},
+ z_gab(){andar(1,-24,-70,.7);encarar(1,19)},
+ z_castelo(){OITO.concat(19).forEach(i=>ator(i).vira=Math.PI/2);HQ.longe=1;som([55,65,82],2)},
+ z_c13(){cena5(13,'arredor',{19:[36,-30],0:[-12,-22],1:[-48,-34],2:[-80,-46],3:[-116,-32],4:[-134,-64],5:[78,-42],6:[-58,-72],7:[112,-60]});encarar(0,19)},
+ z_povo(){ator(0).vira=-.1},
+ z_capuz(){OITO.concat(19).forEach(i=>capuz(i,true));HQ.treme=14;som([523,784],.5)},
+ z_infiltra(){OITO.concat(19).forEach((i,k)=>andar(i,300+k*10,-30-(k%4)*14,.8))},
+ z_corte(){HQ.breu=1},
+ z_c14(){cena5(14,'vazio',{23:[58,-30]});HQ.breu=0;HQ.vazio=1;HQ.x5.janela=1;ator(23).vira=Math.PI/2+.5},
+ z_observa(){},z_reino(){},
+ z_sorri(){HQ.vazio=1;som([55,58],1.2)},
+ z_ergue(){HQ.vazio=2;som([55,58,82],1.8)},
+ z_janela(){HQ.vazio=2;som([65,73],1.4)},
+ z_olhos(){HQ.vazio=3;HQ.treme=60;som([40,55,44],2)}});
+// as lutas do Capítulo 5 são derrotas obrigatórias: um round só, e o GNPEDRIN não cai
+let luta5=0,cap5=false;
+const cap5a=()=>abrirHQ(R5A,CAPS7,()=>lutaCap5(1),()=>lutaCap5(1)),cap5b=()=>abrirHQ(R5B,CAPS7,()=>lutaCap5(2),()=>lutaCap5(2)),cap5c=()=>abrirHQ(R5C,CAPS7,fimCapitulo5,fimCapitulo5);
+const LUTAS5={1:[10,9,cap5b,'c5b'],2:[18,10,cap5c,'c5c']};
+function lutaCap5(n){const[eu,mapa]=LUTAS5[n];fecharHQ();guardar('l5'+n,0,P[eu][0]+' contra '+P[23][0]);torre=null;modo=1;sel=[eu,23];arena=mapa;lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=n;lutar();F[0].v=F[1].v=1;tempo=60}
+function fimLuta5(){
+ const n=luta5,[,,segue,depois]=LUTAS5[n];luta5=0;guardar(depois);
+ cena(23,'festa',`<h1>Derrota inevitável</h1><p>${n==1?'O poder do GNPEDRIN é grande demais, até para o mago Carmon.':'Nem o mestre do Squad conseguiu parar o GNPEDRIN.'}</p>`,[['Continuar a história ▶',segue],['Menu principal',inicio]]);
+ som([220,175,131],1.2)}
+function fimCapitulo5(){
+ fecharHQ();const novo_=!cap5;cap5=true;ponto=null;salvar();
+ tela('<h1>FIM DO CAPÍTULO 5</h1><p class="lema">O Despertar e a Queda dos Mestres</p><h2>CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 NOVOS MAPAS: VILAREJO DESTRUÍDO E TEMPLO DOS MONGES!</p>':''));menu.classList.add('epilogo');
+ som([98,147,196,262],2.4);botao('Ver o final de novo',cap5c);botao('Menu principal',inicio)}
 // ===== progresso da história: cada passo fica guardado na conta =====
 const cap2p=(rot,n)=>()=>abrirHQ(rot,CAPS4,()=>lutaCap2(n),()=>lutaCap2(n));
 const ETAPAS={pro:[0,ROTEIRO,prologo],c1a:[1,ROTEIRO1,capitulo1],l1:[1,null,()=>lutaHistoria()],c1b:[1,ROTEIRO2,capitulo1b],lk:[1,null,()=>lutaKetlen()],c1c:[1,ROTEIRO3,revelacao],
  c2a:[2,R2A,capitulo2],l21:[2,null,()=>lutaCap2(1)],c2b:[2,R2B,cap2p(R2B,2)],l22:[2,null,()=>lutaCap2(2)],c2c:[2,R2C,cap2p(R2C,3)],l23:[2,null,()=>lutaCap2(3)],c2d:[2,R2D,cap2p(R2D,4)],l24:[2,null,()=>lutaCap2(4)],c2e:[2,R2E,()=>abrirHQ(R2E,CAPS4,fimCapitulo2,fimCapitulo2)],
  c3a:[3,R3A,cap3a],l31:[3,null,()=>lutaCap3(1)],c3b:[3,R3B,cap3b],l32:[3,null,()=>lutaCap3(2)],c3c:[3,R3C,cap3c],
- c4a:[4,R4A,cap4a],l41:[4,null,()=>lutaCap4(1)],c4b:[4,R4B,cap4p(R4B,2)],l42:[4,null,()=>lutaCap4(2)],c4c:[4,R4C,cap4p(R4C,3)],l43:[4,null,()=>lutaCap4(3)],c4d:[4,R4D,cap4d]};
-const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a'];
+ c4a:[4,R4A,cap4a],l41:[4,null,()=>lutaCap4(1)],c4b:[4,R4B,cap4p(R4B,2)],l42:[4,null,()=>lutaCap4(2)],c4c:[4,R4C,cap4p(R4C,3)],l43:[4,null,()=>lutaCap4(3)],c4d:[4,R4D,cap4d],
+ c5a:[5,R5A,cap5a],l51:[5,null,()=>lutaCap5(1)],c5b:[5,R5B,cap5b],l52:[5,null,()=>lutaCap5(2)],c5c:[5,R5C,cap5c]};
+const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4','Capítulo 5'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a','c5a'];
 function guardar(e,k,t){ponto={e,k:k||0,n:nivel,t:t||''};salvar()}
 const etapaDe=rot=>Object.keys(ETAPAS).find(e=>ETAPAS[e][1]===rot);
-const capAberto=c=>TESTE||c==0||(c==1?!trancado(10)||terras||!trancado(12):c==2?!trancado(12)||castelo:c==3?castelo:cap4||livres_.includes(16));
+const capAberto=c=>TESTE||c==0||(c==1?!trancado(10)||terras||!trancado(12):c==2?!trancado(12)||castelo:c==3?castelo:c==4?cap4||livres_.includes(16):cap4||cap5);
 // volta à fala em que parou: refaz a cena em silêncio até lá
 function retomar(){
  const{e,k}=ponto,[,rot,ir]=ETAPAS[e];ir();
@@ -3780,7 +4240,7 @@ function pausar(){
 function ajustarPausa(){const d=$('#pausa');if(!d)return;const c=d.querySelector('.colunas');d.style.fontSize='';let n=15;while(n>8&&c.scrollHeight>c.clientHeight+1)d.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarPausa);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausar()});
-function tela(html){continuar();estado='menu';menu.classList.remove('loja','sel','inicio','vitoria','vs','epilogo','abertura','dif','login');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
+function tela(html){continuar();estado='menu';menu.classList.remove('loja','sel','inicio','vitoria','vs','epilogo','abertura','dif','login','caps');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
 function botao(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;menu.append(b);return b}
 function retrato(i,pai,dir,pose){const c=document.createElement('canvas');c.width=132;c.height=198;const m=modelo(i);posar(m,pose||'idle',dir||1,10);if(pose=='ko')m.position.x=(dir||1)*18;estudio.add(m);rr.render(estudio,cr);c.getContext('2d').drawImage(rr.domElement,0,0);estudio.remove(m);pai.append(c);return c}
 function dificuldade(paraTorre){telaLogin('<h2>'+(paraTorre===true?'Modo Torre':'Contra a CPU')+'</h2><p>'+(paraTorre===true?'Zere a Torre no Difícil para ganhar o bônus':'Escolha a dificuldade')+'</p>');menu.classList.add('dif');
@@ -3851,7 +4311,7 @@ function masmorra(c){
  const v=x.createRadialGradient(w/2,h*.55,Math.min(w,h)*.3,w/2,h*.55,Math.max(w,h)*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#000d');r(0,0,w,h,v)}
 let dupla=[];
 function inicio(){
- luta2=0;luta3=0;luta4=0;treino=false;torre=null;lutaHist=false;lutaKet=false;
+ luta2=0;luta3=0;luta4=0;luta5=0;treino=false;torre=null;lutaHist=false;lutaKet=false;
  // sorteia dois lutadores diferentes dos da última vez
  const livres=P.map((_,i)=>i).filter(i=>!dupla.includes(i)&&!trancado(i)),sortear=()=>livres.splice(Math.random()*livres.length|0,1)[0];
  dupla=[sortear(),sortear()];
@@ -3971,7 +4431,7 @@ function versus(){tela('<h1>VS</h1>'+(treino?'<p>Treinamento</p>':modo==1?'<p>Di
  mostrar(arena);
  const d=document.createElement('p');d.id='dica';d.textContent='Combos: Leve Leve Leve, Leve Leve Forte ou Leve Forte. No Bar Passos, cuidado com a cerveja; na Sala do Gabriel, com a queda de luz!';menu.append(d);
  botao(treino?'🥋 Treinar':'⚔️ Lutar',lutar).className='forte'}
-function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;if(treino&&est){est.treino++;contarUso('treino',sel[0]);salvar()}religar();mostrarMoedas();controles()}
+function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs','caps');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;if(treino&&est){est.treino++;contarUso('treino',sel[0]);salvar()}religar();mostrarMoedas();controles()}
 function iniciarTorre(eu){
  ganho='';
  const fila=P.map((_,i)=>i).filter(i=>i!=eu&&!chefe(i)&&!trancado(i)).sort(()=>Math.random()-.5).slice(0,8);
@@ -4097,6 +4557,7 @@ function subirTorre(depois){
 function ajustarVitoria(){const r=$('#resultado');if(!r)return;r.style.fontSize='';let n=18;while(n>7&&r.scrollHeight>r.clientHeight+1)r.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarVitoria);
 function vitoria(w){
+ if(luta5)return fimLuta5();
  registrar(w);ganho='';const meu=F[0];if(modo==1)ganharXP(meu.i,w.n==0,F[1].v==0,!!meu.perfeito);
  if(lutaHist)return fimLutaHist(w);
  if(luta2)return fimLuta2(w);
