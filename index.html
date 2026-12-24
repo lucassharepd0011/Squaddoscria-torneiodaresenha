@@ -287,6 +287,7 @@ body.com-aba #moedas{margin-top:40px}
 #tio canvas{width:100%;height:100%}
 #tio b{position:absolute;right:62%;top:8%;white-space:nowrap;padding:6px 12px;border:3px solid #120a24;border-radius:18px;background:#fff;color:#120a24;font-size:clamp(15px,5vmin,24px);font-style:italic;transform:rotate(-6deg)}
 @media (orientation:portrait){#menu.caps #logo-login{max-height:16vh}#menu.caps #portaria{gap:8px}#menu.caps #contas{padding:10px 14px;gap:6px}#menu.caps #contas>button{min-height:40px;padding:4px 8px}}
+@media (orientation:landscape){#mapas button#aleatorio{font-size:9px!important;letter-spacing:-.4px;padding:3px 0!important}}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -4421,16 +4422,22 @@ function fotoMapa(k){
  arena=k;F=[];treme=0;religar();rd.setSize(640,360,false);cam.aspect=16/9;cam.position.set(0,75,336);cam.lookAt(0,45,0);cam.updateProjectionMatrix();
  render3d();c.getContext('2d').drawImage(rd.domElement,0,0,640,360);arena=antes;F=lutadores;medir();
  const url=c.toDataURL('image/jpeg',.86);if(!rd.getContext().isContextLost())fotos[k]=url;return url}
+// mapa aleatório: sorteia, entre os liberados, um diferente do último
+let sorteio=false;
+function sortearMapa(){const l=abertos().filter(k=>k!=arena);arena=l[Math.random()*l.length|0]}
+function dado(){const c=document.createElement('canvas');c.width=320;c.height=180;const x=c.getContext('2d'),f=x.createLinearGradient(0,0,320,180);f.addColorStop(0,'#5a2aa0');f.addColorStop(1,'#16214a');x.fillStyle=f;x.fillRect(0,0,320,180);
+ x.translate(160,90);x.rotate(-.2);x.fillStyle='#fff';x.fillRect(-52,-52,104,104);x.fillStyle='#160b26';for(const[a,b]of[[-28,-28],[28,-28],[0,0],[-28,28],[28,28]]){x.beginPath();x.arc(a,b,11,0,7);x.fill()}return c.toDataURL()}
 function versus(){tela('<h1>VS</h1>'+(treino?'<p>Treinamento</p>':modo==1?'<p>Dificuldade: '+NIVEIS[nivel].nome+'</p>':''));cartaz([[sel[0],1],[sel[1],-1]]);
  const linha=document.createElement('div');linha.id='mapas';menu.append(linha);menu.classList.add('vs');
  const previa=document.createElement('div');previa.id='previa';menu.prepend(previa);
  const mostrar=k=>previa.style.backgroundImage=`linear-gradient(#0d061c99,#0d061c22 45%,#0d061ce6),url(${fotoMapa(k)})`;
  if(!aberto(arena))arena=0;
- MAPAS.forEach((m,k)=>{const b=botao('',()=>{arena=k;[...linha.children].forEach(c=>c.classList.toggle('ativo',c==b));mostrar(k)});
-  const i=document.createElement('img'),t=document.createElement('span');i.alt='';i.src=fotoMapa(k);t.textContent=aberto(k)?m.nome:'🔒 '+COMO_ABRIR[k];b.append(i,t);if(!aberto(k)){b.disabled=true;b.classList.add('fechado')}b.classList.toggle('ativo',k==arena);linha.append(b)});
+ MAPAS.forEach((m,k)=>{const b=botao('',()=>{sorteio=false;arena=k;[...linha.children].forEach(c=>c.classList.toggle('ativo',c==b));mostrar(k)});
+  const i=document.createElement('img'),t=document.createElement('span');i.alt='';i.src=fotoMapa(k);t.textContent=aberto(k)?m.nome:'🔒 '+COMO_ABRIR[k];b.append(i,t);if(!aberto(k)){b.disabled=true;b.classList.add('fechado')}b.classList.toggle('ativo',!sorteio&&k==arena);linha.append(b)});
+ {const b=botao('',()=>{sorteio=true;[...linha.children].forEach(c=>c.classList.toggle('ativo',c==b))}),i=document.createElement('img'),n=document.createElement('span');i.alt='';i.src=dado();n.textContent='Aleatório';b.id='aleatorio';b.append(i,n);b.classList.toggle('ativo',sorteio);linha.append(b)}
  mostrar(arena);
  const d=document.createElement('p');d.id='dica';d.textContent='Combos: Leve Leve Leve, Leve Leve Forte ou Leve Forte. No Bar Passos, cuidado com a cerveja; na Sala do Gabriel, com a queda de luz!';menu.append(d);
- botao(treino?'🥋 Treinar':'⚔️ Lutar',lutar).className='forte'}
+ botao(treino?'🥋 Treinar':'⚔️ Lutar',()=>{if(sorteio)sortearMapa();lutar()}).className='forte'}
 function lutar(){continuar();ligar();menu.classList.remove('sel','inicio','vitoria','vs','caps');menu.style.display='none';F=[novo(sel[0],0),novo(sel[1],1)];tiros=[];fx=[];fim=0;tempo=99;aviso='';estado='luta';intro=treino?0:220;somaDano=dicaDano=0;if(treino&&est){est.treino++;contarUso('treino',sel[0]);salvar()}religar();mostrarMoedas();controles()}
 function iniciarTorre(eu){
  ganho='';
