@@ -276,6 +276,19 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #menu.abertura .frase-abertura{font-style:italic;font-size:clamp(20px,7vmin,38px);line-height:1.4;max-width:22ch;animation:surgir 2.2s ease-in both}
 #menu.abertura button{animation:surgir 1s 1.4s ease-in both}
 @keyframes surgir{from{opacity:0;transform:translateY(10px)}}
+#esc6{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(560px,94vw)}
+#esc6 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;width:auto;margin:0;font-size:13px;min-width:0}#esc6 canvas{width:100%;max-height:24vh;object-fit:contain}
+@media(orientation:landscape){#esc6{grid-template-columns:repeat(8,1fr);width:96vw}}
+#ctl .troca6{position:absolute;left:50%;top:104px;transform:translateX(-50%);pointer-events:auto;width:auto;height:auto;padding:8px 14px;border-radius:20px;font-size:15px}
+@media(orientation:portrait){#ctl .troca6{top:auto;bottom:190px;left:auto;right:12px;transform:none}}
+#creditos{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#241050,#05020c 75%);color:#fff;text-align:center;overflow:hidden;touch-action:none;user-select:none}
+#creditos .rolo{position:absolute;inset:0;overflow:hidden}#creditos .corpo{position:absolute;left:0;right:0;top:0;padding:0 16px;will-change:transform}
+#creditos h1{color:var(--ouro);font-size:clamp(28px,8vmin,46px);margin:6px 0}#creditos h2{color:#ff6f9f;margin:14px 0 6px}#creditos h3{color:#7fe8ff;margin:14px 0 8px}
+#creditos p{margin:10px auto;max-width:36ch;line-height:1.35;font-size:16px}#creditos p small{display:block;color:var(--ouro);font-size:12px}#creditos hr{width:80px;border-color:#ffffff44}
+#creditos .obs{font-size:14px;opacity:.9}#creditos img{display:block;width:min(440px,94vw);margin:28px auto 12px;border-radius:8px}
+#creditos .depois{display:none}#creditos .rolo.final{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px}#creditos .rolo.final .depois{display:block}#creditos .rolo.final p{font-style:italic;font-size:19px}
+#creditos>button{position:absolute;right:12px;bottom:12px;width:auto;margin:0;padding:8px 14px;font-size:14px}
+#menu.esc{justify-content:safe center;overflow-y:auto;gap:8px}#menu.esc>button{width:min(240px,70vw);flex:none}
 #menu.epilogo{background:radial-gradient(circle at 50% 35%,#2f6f8f,#0b0620 70%)}
 #menu.epilogo .lema{font-style:italic;font-size:clamp(14px,4.6vmin,20px);max-width:34ch}
 #aba-musica{position:fixed;top:max(8px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:60;transform:translateX(calc(100% + 30px));visibility:hidden;transition:transform .4s,visibility .4s;pointer-events:none;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis;padding:7px 14px;border:2px solid var(--ouro);border-radius:12px;background:#120a24f2;color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 14px #000a}
@@ -697,6 +710,23 @@ function modelo(i,sk=vestida[i]){
   [-4,0,4].forEach(z=>peca(t,'s','#fff8f0',2.4,2.4,2.4,10.4,z?17:15.5,z,0));
   peca(h,'k','#ffd24a',12,4,12,-1,13,0);for(let k=0;k<5;k++){const a=k*1.2566;peca(h,'b','#ffd24a',2,k?4:7,2,Math.cos(a)*5-1,17,Math.sin(a)*5)}peca(h,'s',det,3,3,3,5.5,13,0,0);
   const m=no(bracos[1],0,-17,0),haste=no(m,2,0,0);haste.rotation.z=-1.57;peca(haste,'c','#d8a830',2.2,40,2.2,0,6,0);peca(haste,'b','#ffd24a',2,2,13,0,26,0);[-5.5,0,5.5].forEach(z=>peca(haste,'b','#ffd24a',2,z?9:12,2,0,z?30:32,z))}
+ if(sk=='armadura'||sk=='lendario'){
+  const cor=['#c3122f','#e0569a','#2f7ad6','#6a4ad6','#2fa86a','#e8762c','#c8a018','#1fa8b8'][i%8],aco=sk=='lendario'?'#d8c06a':'#b8c0d0',fio=sk=='lendario'?'#fff0b0':cor;
+  peca(t,'c',aco,lg+3.6,13,lg+6.4,0,11.6,0);peca(t,'k',fio,lg+4.4,1.6,lg+7.2,0,4.8,0,0);peca(t,'k',fio,lg+2.6,1.4,lg+5.4,0,18.4,0,0);
+  peca(t,'b',cor,1.4,10,7,lg/2+2.4,11.5,0,0);peca(t,'s',fio,2,3.4,3.4,lg/2+3.2,12,0,0);peca(t,'k',cor,lg+2,4,lg+5,0,1.6,0,0);
+  bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s',aco,11.5,8,11.5,0,1.2,z);peca(b,'k',fio,11,1.3,11,0,-.6,z,0);peca(b,'n',aco,4,7,4,0,6.5,z*3).rotation.x=z*.5;peca(b,'c',aco,7,8,7,0,-13,0);peca(b,'k',cor,7.4,1.2,7.4,0,-9.6,0,0)});
+  pernas.forEach(p=>{peca(p,'c',aco,8.4,10,8.4,0,-14.5,0);peca(p,'s',fio,6,6,6,2,-9.6,0,0);peca(p,'s',aco,11.6,6,8,2,-20,0)});
+  if(!capa){capa=no(t,-8,18,0);peca(capa,'b',cor,1.6,32,lg+6,0,-16,0)}}
+ if(sk=='noiva'){
+  const branco='#fbfaf6';peca(q,'n',branco,25,25,27,0,-10,0);peca(t,'c',branco,lg+1,17,lg+4,0,9,0);peca(t,'k','#e8c870',lg+1.6,1.4,lg+4.6,0,2,0,0);
+  peca(h,'k','#e8c870',15,1.6,15,-1,11.5,0,0);peca(h,'b','#eef4ff',2,22,20,-11.5,0,0);peca(h,'s','#eef4ff',10,6,19,-7,11,0);
+  for(let k=0;k<6;k++)peca(bracos[1],'s',['#ff7aa8','#ffffff','#ffd23a'][k%3],4.4,4.4,4.4,3+(k%2)*2,-17+(k%3)*2.4,(k%3-1)*2.6,0)}
+ if(sk=='noivo'){
+  const terno='#16151c';peca(t,'c',terno,lg+1.4,19,lg+4.4,0,9,0);peca(t,'b','#ffffff',1,13,5.6,lg/2+2.3,11.5,0,0);peca(t,'b','#8a1030',1.4,8,1.8,lg/2+2.6,11,0,0);peca(t,'s','#ff7aa8',3,3,3,lg/2+2.2,14,-4.6,0);
+  bracos.forEach(b=>peca(b,'c',terno,5.6,15,5.6,0,-8,0));pernas.forEach(p=>peca(p,'c',terno,6.8,20,6.8,0,-10,0))}
+ if(sk=='padre'){
+  const preta='#121117';peca(q,'n',preta,23,25,25,0,-10,0);peca(t,'c',preta,lg+1.4,19,lg+4.4,0,9,0);peca(t,'k','#ffffff',8,2,9,0,18.6,0,0);
+  peca(t,'b','#e8c870',1.2,8,1.6,lg/2+2.6,10,0,0);peca(t,'b','#e8c870',1.2,1.6,5.4,lg/2+2.7,11.6,0,0);bracos.forEach(b=>peca(b,'c',preta,6,13,6,0,-7,0))}
  raiz.userData={c,q,t,h,pernas,bracos,capa,boch};raiz.scale.setScalar(H/54);return raiz}
 function posar(m,pose,dir,t){
  const u=m.userData,anda=pose=='walk'||pose=='run',v=pose=='run'?.4:.22,s=anda?Math.sin(t*v)*(pose=='run'?1:.6):0;
@@ -882,18 +912,18 @@ function limparEst(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),lin
  return{cpu:porNivel(e&&e.cpu,2),torre:porNivel(e&&e.torre,5),historia:porNivel(e&&e.historia,2),treino:n(e&&e.treino),usos:Object.fromEntries(['cpu','torre','historia','treino'].map(m=>[m,usos(e&&e.usos&&e.usos[m])]))}}
 let est=null,extra=null;
 function contarUso(m,i){est.usos[m][i]=(est.usos[m][i]||0)+1}
-function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta3||luta4||luta5||lutaKet?'historia':torre&&torre.fila?'torre':'cpu',l=est[m][nivel];
+function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta3||luta4||luta5||luta6||lutaKet?'historia':torre&&torre.fila?'torre':'cpu',l=est[m][nivel];
  l[venceu?0:1]++;contarUso(m,F[0].i);
  if(m=='torre'&&venceu){l[3]=Math.max(l[3],torre.andar+1);if(torre.andar+1>=torre.fila.length)l[2]++}
  salvar()}
 const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|l[2345][1-4])$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
-const limpar=d=>({extra:limparExtra(d&&d.extra),est:limparEst(d&&d.est),historia:pontoValido(d&&d.historia),terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
+const limpar=d=>({extra:limparExtra(d&&d.extra),est:limparEst(d&&d.est),historia:pontoValido(d&&d.historia),terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),cap6:!!(d&&d.cap6),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
  chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>i===VAZIO||CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))});
 const nomeLimpo=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
 function gravar(){try{localStorage.setItem('squad-contas',JSON.stringify({conta,contas}))}catch(e){}}
-function salvar(){if(!conta)return;contas[conta]=limpar({extra,est,xp,coroados,chefes:livres_,moedas,historia:ponto,castelo,terras,cap4,cap5,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
-function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;ponto=d.historia;skins=d.skins;vestida=d.vestida;est=d.est;extra=d.extra;avisos=[];dupla=[];gravar()}
+function salvar(){if(!conta)return;contas[conta]=limpar({extra,est,xp,coroados,chefes:livres_,moedas,historia:ponto,castelo,terras,cap4,cap5,cap6,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
+function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;cap6=d.cap6;ponto=d.historia;skins=d.skins;vestida=d.vestida;est=d.est;extra=d.extra;avisos=[];dupla=[];gravar()}
 // a senha nunca é guardada em texto: só um resumo embaralhado com um número sorteado
 function resumo(senha,sal){let a=0x811c9dc5,b=0x01000193;const t=sal+'|'+senha;
  for(let r=0;r<400;r++)for(let k=0;k<t.length;k++){a=Math.imul(a^t.charCodeAt(k),16777619);b=Math.imul(b^(a>>>13),2246822507)}
@@ -909,8 +939,8 @@ function criarConta(nome,senha){
  // a primeira conta herda o que já tinha sido conquistado neste aparelho
  contas[nome]=limpar(primeira?{xp,coroados,chefes:livres_,moedas}:null);if(senha)definirSenha(nome,senha);carregar(nome);
  if(primeira)try{['squad-xp','squad-coroados','squad-chefes','squad-joyce'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
-function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;cap5=false;skins=[];vestida={};est=limparEst();extra=limparExtra()}gravar();telaContas('Conta apagada.')}
-function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;cap5=false;skins=[];vestida={};est=limparEst();extra=limparExtra();gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
+function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;cap5=false;cap6=false;skins=[];vestida={};est=limparEst();extra=limparExtra()}gravar();telaContas('Conta apagada.')}
+function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;cap5=false;cap6=false;skins=[];vestida={};est=limparEst();extra=limparExtra();gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
 const erroSenha=(s,s2)=>s.length<4?'A senha precisa de pelo menos 4 caracteres.':s!==s2?'As senhas não são iguais.':'';
 // entrar numa conta; contas antigas, sem senha, criam a sua aqui
 function telaSenha(n){
@@ -963,7 +993,7 @@ function telaEstatisticas(){
  const item=(r,v)=>`<p><span>${r}</span><b>${v}</b></p>`,cartao=(t,corpo)=>`<section><h3>${t}</h3>${corpo}</section>`;
  const tabela=(cab,linha)=>`<table><tr><th></th>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${['facil','medio','dificil'].map(k=>`<tr><th>${NIVEIS[k].nome}</th>${linha(k).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
  const v=soma('cpu',0)+soma('torre',0)+soma('historia',0),d=soma('cpu',1)+soma('torre',1)+soma('historia',1);
- const caps=[livres_.includes(10),livres_.includes(12),castelo,livres_.includes(16),cap4,cap5],feitos=['Prólogo','Cap. 1','Cap. 2','Cap. 3','Cap. 4','Cap. 5'].filter((_,k)=>caps[k]);
+ const caps=[livres_.includes(10),livres_.includes(12),castelo,livres_.includes(16),cap4,cap5,cap6],feitos=['Prólogo','Cap. 1','Cap. 2','Cap. 3','Cap. 4','Cap. 5','Cap. 6'].filter((_,k)=>caps[k]);
  $('#estat').innerHTML=
   cartao('🏆 Resumo · '+conta,item('Lutas',v+d)+item('Vitórias',v)+item('Derrotas',d)+item('Aproveitamento',pct(v,d))+item('Mais usado',favorito('cpu','torre','historia'))+item('XP total',xp.reduce((a,b)=>a+b,0))+item('Estrelas Diamante',coroados.length))+
   cartao('🤖 Contra a CPU',tabela(['Vit.','Der.','%'],k=>[est.cpu[k][0],est.cpu[k][1],pct(...est.cpu[k])])+item('Mais usado',favorito('cpu')))+
@@ -997,6 +1027,8 @@ function dano(a,d,v,emp,basico){
  if(torre&&torre.fila){if(chefe(a.i)&&a.n==1)v*=1.15;if(chefe(d.i)&&d.n==1)v*=.8}
  if(a.metal&&!a.ult)v*=1.3;
  if(luta5&&a.n==1)v*=2;
+ if(luta6==4&&a.n==1)v*=1.8;
+ if(luta6==3&&d.n==1)v*=.6;
  if(d.confuso)v*=1.4;if(d.frouxo)v*=1.3;
  // o especial não muda com a classe de quem ataca; a defesa de quem recebe vale sempre
  const ca=classe(a.i),cd_=classe(d.i);if(!a.ult)v*=basico?ca.golpe:ca.hab;v*=cd_.defesa;
@@ -1165,6 +1197,7 @@ function cpu(f){
 function passo(){
  T++;
  if(luta5&&F[1].hp<35)F[1].hp=35;
+ if(luta6)regras6();
  if(fim){if(++fim>150)proximo();}
  else if(!treino&&T%60==0&&--tempo<=0)acabar();
  faltarLuz();
@@ -1237,7 +1270,7 @@ function proximo(){
  const w=F.find(f=>f.v>=2);
  // luta contra a Ketlen: melhor de três normal; no fim entra a traição, sem a história declarar vencedor
  if(w){if(!lutaKet)return vitoria(w);registrar(w);return revelacao()}
- F=F.map(f=>Object.assign(novo(f.i,f.n),{v:f.v,perfeito:f.perfeito,en:Math.max(f.en,energiaInicial(f)),k:f.k}));tiros=[];fx=[];fim=0;tempo=99;aviso='';intro=220;religar()}
+ F=F.map(f=>Object.assign(novo(f.i,f.n),{sk:f.sk,bonus:f.bonus||coroados.includes(f.i)&&f.n==0,v:f.v,perfeito:f.perfeito,en:Math.max(f.en,energiaInicial(f)),k:f.k}));tiros=[];fx=[];fim=0;tempo=99;aviso='';intro=220;religar()}
 let audio,mestre,musica,ruido,mudo=false,compasso=0,quando_=0;
 // músicas dos menus (originais do jogo, ao lado do index.html): uma toca depois da outra; ao começar, o nome aparece por 7 segundos
 const FAIXAS=[['Modão do Ditador','modao-do-ditador.mp3'],['Pagode dos Cria','pagode-dos-cria.mp3'],['Resenha ou Morte','resenha-ou-morte.mp3']];
@@ -1680,16 +1713,20 @@ function render3d(){
  const show_=F.find(f=>f.ult&&!f.i),dur=show_?150-show_.ult:0,sobe=show_?Math.min(23,dur):0;
  const u=F.find(f=>f.ult&&(f.i==1||f.i==2||f.i==21||f.i==23)),troca=!!(show_||u),mapa=MAPAS[arena];
  cidade.visible=troca;cenarios.forEach((c,k)=>c.visible=!troca&&k==arena);animarCenario();
+ const ruim=luta6==5&&arena==0&&!troca;if(ruinas)ruinas.visible=ruim;
+ const trono=luta6>0&&luta6<5&&!troca;if(c3){c3.vazio.visible=trono;if(trono)cenarios.forEach(c=>c.visible=false)}
  const breu=arena==2?escuro():0;
  mundo.background=new V.Color(show_?'#05020a':breu>.5?'#07050f':mapa.ceu);luz[0].intensity=(show_?.45:.75)*(1-.7*breu);luz[1].intensity=.6*(1-.75*breu);
  chao.material=mat(show_?'#3a2a40':mapa.chao);fundo.forEach(b=>b.material=mat('#452a72'));
+ if(trono){mundo.background=new V.Color('#08030c');chao.material=mat('#1a1022')}
+ if(ruim){mundo.background=new V.Color('#5a0f14');chao.material=mat('#3a3440')}
  if(u){const est=u.i==1;mundo.background=new V.Color(est?'#06183a':'#5a4326');chao.material=mat(est?'#1f8a45':'#7a5c33');fundo.forEach(b=>b.material=mat(est?'#1b2f66':'#8a6d42'));
   if(u.i==23){mundo.background=new V.Color('#0d0216');chao.material=mat('#43205a');fundo.forEach((b,k)=>b.material=mat(k%2?'#1d0a2c':'#4a0f22'))}
   if(u.i==21){mundo.background=new V.Color('#2a0838');chao.material=mat('#c8323c');fundo.forEach((b,k)=>b.material=mat(k%2?'#f4ecd8':'#d8323c'))}}
  cam.position.x=treme?(Math.random()-.5)*treme:0;if(treme)treme--;
  palco.visible=!!show_;palco.position.y=sobe;
  vivos=vivos.filter(f=>F.includes(f)||(mundo.remove(f.m),false));
- F.forEach(f=>{if(!f.m){f.m=modelo(f.i);mundo.add(f.m);vivos.push(f)}
+ F.forEach(f=>{if(!f.m){f.m=modelo(f.i,f.sk);mundo.add(f.m);vivos.push(f)}
   const noPalco=f==show_,pose=f.hp<=0?'ko':noPalco?(dur>75?'atk':'cast'):show_&&dur>105?'hit':f.acao||(f.y?'jump':f.k.d?'crouch':f.k.b?'block':f.andando?(f.corre?'run':'walk'):'idle');
   let p=pose,y=noPalco?sobe:f.y;
   if(f.ult&&f.i==1){const t=150-f.ult;p=t<75?'run':t<105?'atk':'cast';if(t>108)y=Math.abs(Math.sin(t/5))*20}
@@ -1915,11 +1952,11 @@ function montarHQ(){
  for(let k=0;k<22;k++)peca(terra,'c',k%2?'#39ffd0':'#ff7ad8',7,14+k%4*8,7,-330+k*31,6,-120-k%5*16,0).rotation.z=(k%3-1)*.35;
  Object.assign(efeitos.userData,{portal,aneis,miolo,faiscas,holo,giro,disco,facho,onda,ilhas})}
 function ator(i,sk){
- if(HQ.a[i])return HQ.a[i];const m=modelo(i,sk===undefined?vestida[i]:sk);atores.add(m);
+ if(HQ.a[i])return HQ.a[i];const base=i%100,m=modelo(base,sk===undefined?vestida[base]:sk);atores.add(m);
  const h=m.userData.h,sob=h.children.filter(n=>n.scale.x==1.5&&n.scale.y==1.2&&n.scale.z==5),boca=h.children.find(n=>n.scale.x==1&&n.scale.y==1.2&&n.scale.z==5);
  // o cajado do Carmon e a boca por cima da barba
- if(P[i][6]&&boca)boca.position.x=10.6;
- return HQ.a[i]={i,m,sob,boca,x:0,z:0,ax:0,az:0,modo:'',cara:'n',some:true}}
+ if(P[base][6]&&boca)boca.position.x=10.6;
+ return HQ.a[i]={i:base,m,sob,boca,x:0,z:0,ax:0,az:0,modo:'',cara:'n',some:true}}
 // prólogo, sala do Gabriel: os oito aparecem com roupa do dia a dia; ao saírem dela, voltam o traje de cada um
 function vestirCena(){const casa=HQ.rot===ROTEIRO&&HQ.mapa=='sala';
  for(let i=0;i<8;i++){const a=HQ.a[i];if(!a||!!a.casa==casa)continue;atores.remove(a.m);delete HQ.a[i];const n=ator(i,casa?'casa':undefined);Object.assign(n,{x:a.x,z:a.z,ax:a.ax,az:a.az,modo:a.modo,cara:a.cara,some:a.some,vira:a.vira,alto:a.alto,anda:a.anda,casa})}}
@@ -1952,7 +1989,7 @@ function telaHistoria(html){lutaHist=false;torre=null;F=[];tiros=[];fx=[];telaLo
 function escolherCapitulo(){
  if(!capAberto(1))return escolherNivel(0);
  telaHistoria('<h2>📖 Modo História</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
- ['Uma noite de resenha','Terras Desconhecidas','A Invasão ao Castelo','O Verdadeiro Inimigo','O Legado dos Heróis','O Despertar e a Queda dos Mestres'].forEach((nome,c)=>{const ok=capAberto(c),b=opcao((ok?'':'🔒 ')+NOME_CAP[c],ok?nome:'Conclua o anterior','',()=>escolherNivel(c));b.disabled=!ok});
+ ['Uma noite de resenha','Terras Desconhecidas','A Invasão ao Castelo','O Verdadeiro Inimigo','O Legado dos Heróis','O Despertar e a Queda dos Mestres','O Imperador Vazio'].forEach((nome,c)=>{const ok=capAberto(c),b=opcao((ok?'':'🔒 ')+NOME_CAP[c],ok?nome:'Conclua o anterior','',()=>escolherNivel(c));b.disabled=!ok});
  opcao('Voltar','','volta',ponto?historia:modos)}
 function escolherNivel(c){
  telaHistoria('<h2>📖 '+NOME_CAP[c]+'</h2><p>Escolha a dificuldade das lutas da história.</p>');
@@ -1963,7 +2000,7 @@ function abertura(){
  som([98,147,196],2.2);botao('Começar ▶',prologo)}
 function prologo(){abrirHQ(ROTEIRO,CAPITULOS,()=>fimPrologo(true),()=>fimPrologo(false))}
 function abrirHQ(rot,caps,fimCap,pular){
- montarHQ();montarCap2();montarCap3();montarCap4();lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;montarCap5();ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs','caps');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
+ montarHQ();montarCap2();montarCap3();montarCap4();lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=0;montarCap5();montarCap6();ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs','caps');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
  vivos.forEach(f=>mundo.remove(f.m));vivos=[];atores.children.slice().forEach(m=>atores.remove(m));
  HQ={rot,caps,fimCap,pedras:0,nevoa:0,breu:0,k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
  const d=document.createElement('div');d.id='hq';
@@ -2004,7 +2041,7 @@ function avancarHQ(){
   if(HQ.quem=='T'){for(let i=0;i<8;i++)if(i!=HQ.menos)ator(i).cara=cara;nome.textContent=q=='TG'?'Todos menos o Gabriel':'Todos';nome.style.background='#ffc83d'}
   else if(EXTRAS[q]){nome.textContent=EXTRAS[q].n;nome.style.background=EXTRAS[q].c}
   else if(HQ.quem=='vz'){nome.textContent=q=='QQ'?'Voz desconhecida':'Vazio';nome.style.background='#ff3b4f'}
-  else{const i=NOMES_HQ[q];ator(i).cara=cara;nome.textContent=q=='NJ'?'Ninja':P[i][0];nome.style.background=P[i][11]}
+  else{const k=NOMES_HQ[q],i=k%100;ator(k).cara=cara;nome.textContent=q=='NJ'?'Ninja':P[i][0]+(HQ.x6&&HQ.x6.sq&&i<8?k>=100?' (SQ2)':' (SQ1)':'');nome.style.background=P[i][11]}
   balao.className=t=='...'?'pensa':/!$/.test(t)&&t==t.toUpperCase()?'grito':''}
  else{HQ.texto=s.n;if(s.foco)HQ.quem=NOMES_HQ[s.foco];balao.className='legenda';nome.textContent=''}
  balao.style.display=HQ.texto?'':'none';
@@ -2026,16 +2063,18 @@ function desenharHistoria(){
  vestirCena();
  const s=HQ.rot[HQ.k]||{},sala=HQ.mapa=='sala',e=efeitos.userData,falando=HQ.n<HQ.texto.length&&Array.isArray(s);
  g.clearRect(0,0,W,180);
- cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2||HQ.mapa=='caverna'&&k==4||HQ.mapa=='floresta'&&k==6||HQ.mapa=='montanha'&&k==7||HQ.mapa=='circo'&&k==8||HQ.mapa=='vilad'&&k==9||HQ.mapa=='templof'&&k==10);cenarioCap2();atores.visible=efeitos.visible=true;
- terra.visible=HQ.mapa=='terra';cenarioHist();cenarioHist2();cenarioCap3();cenarioCap4();cenarioCap5();
+ cidade.visible=false;palco.visible=false;cenarios.forEach((c,k)=>c.visible=sala&&k==2||HQ.mapa=='caverna'&&k==4||HQ.mapa=='floresta'&&k==6||HQ.mapa=='montanha'&&k==7||HQ.mapa=='circo'&&k==8||HQ.mapa=='vilad'&&k==9||HQ.mapa=='templof'&&k==10||HQ.mapa=='quadra6'&&k==0);cenarioCap2();atores.visible=efeitos.visible=true;
+ terra.visible=HQ.mapa=='terra';cenarioHist();cenarioHist2();cenarioCap3();cenarioCap4();cenarioCap5();cenarioCap6();
  for(const t in zoo)zoo[t].forEach(a=>a.visible=false);
  if(sala){if(!plateia){const antes=arena;arena=2;animarSala();arena=antes}plateia.forEach(p=>p.m.visible=false);
   pitoco.rabo.rotation.x=Math.sin(T*.3)*.6;tv.material=HQ.tvOff?tvApagada:tvLigada;led.visible=!HQ.tvOff;if(!HQ.tvOff)desenharTV();
   ratosSala.forEach((r,k)=>r.position.x=r.userData.base+Math.sin(T*.03+k*2)*7)}
  const pisca=HQ.luz=='pisca'?(T%22<9?.25:1):HQ.luz=='roxa'?.7:1;
- const LUGAR={base:['#8fc4ee','#8a8a7a'],arena:['#101a34','#24304a'],vilad:['#2a1233','#4a3a38'],templof:['#24120e','#6a4030'],reino:['#170a22','#2a1c30'],arredor:['#170a22','#3a2a30'],ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a'],ponte:['#5a7fb8','#8a8290'],estrada:['#2a2038','#4a4038'],galpao:['#14110f','#3a332c'],obra:['#7aa0c8','#7a6248'],trevas:['#000000','#000000'],vazio:['#05020a','#0d0710'],colecao:['#020104','#08050a'],corredor:['#06040c','#17121f'],floresta:['#0c1a1c','#24352a'],montanha:['#3a1d33','#5a4248'],circo:['#1c1030','#7a5038'],templo:['#8fb8e8','#9a8a72'],passagem:['#1a120e','#4a3a2a'],salao:['#2a1a12','#8a5a36']}[HQ.mapa];
+ const LUGAR={quadra6:['#5a0f14','#3a3440'],camara:['#05030a','#14101c'],base:['#8fc4ee','#8a8a7a'],arena:['#101a34','#24304a'],vilad:['#2a1233','#4a3a38'],templof:['#24120e','#6a4030'],reino:['#170a22','#2a1c30'],arredor:['#170a22','#3a2a30'],ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a'],ponte:['#5a7fb8','#8a8290'],estrada:['#2a2038','#4a4038'],galpao:['#14110f','#3a332c'],obra:['#7aa0c8','#7a6248'],trevas:['#000000','#000000'],vazio:['#05020a','#0d0710'],colecao:['#020104','#08050a'],corredor:['#06040c','#17121f'],floresta:['#0c1a1c','#24352a'],montanha:['#3a1d33','#5a4248'],circo:['#1c1030','#7a5038'],templo:['#8fb8e8','#9a8a72'],passagem:['#1a120e','#4a3a2a'],salao:['#2a1a12','#8a5a36']}[HQ.mapa];
  mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):LUGAR[0]);luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
  chao.material=mat(sala?MAPAS[2].chao:LUGAR[1]);chao.scale.z=420;
+ if(HQ.entardecer)mundo.background=new V.Color('#e8854a');
+ HQ.escuro=HQ.escurece?Math.min(.85,(HQ.escuro||0)+.003):0;
  // atores
  for(const i in HQ.a){const a=HQ.a[i],m=a.m,quem=HQ.quem==i||HQ.quem=='T'&&i!=10&&i!=HQ.menos;
   m.visible=!a.some;if(a.some)continue;
@@ -2071,7 +2110,7 @@ function desenharHistoria(){
  e.holo.visible=!!HQ.holo&&sala;e.giro.rotation.y=T*.02;e.holo.position.y=108+Math.sin(T*.05)*3;
  e.onda.visible=!!HQ.onda&&sala;if(HQ.onda)e.onda.scale.setScalar(Math.min(520,HQ.onda*7));
  if(HQ.mapa=='terra')e.ilhas.forEach((i,k)=>i.position.y=i.userData.y+Math.sin(T*.02+k*2)*6);
- const br=$('#hq-branco');if(br){br.style.transitionDuration=HQ.branco?'.7s':'1.2s';br.style.opacity=HQ.branco||HQ.breu;br.style.background=HQ.breu?'#000':'#fff'}
+ const br=$('#hq-branco');if(br){br.style.transitionDuration=HQ.branco?'.7s':'1.2s';br.style.opacity=HQ.branco||HQ.breu||HQ.escuro;br.style.background=HQ.breu||HQ.escuro?'#000':'#fff'}
  // câmera: fecha em quem fala e abre nas cenas
  const asp=HQ.q.w/HQ.q.h,a=typeof HQ.quem=='number'?HQ.a[HQ.quem]:null;let v;
  if(a&&!a.some){const H=P[a.i][2],sent=a.modo=='sofa'?-2:a.modo=='chao'?-13:a.modo=='ko'&&!a.de_pe?-30:0,perto=Array.isArray(s)?(HQ.quem==10&&HQ.holo?340:205):230;
@@ -2085,7 +2124,7 @@ function desenharHistoria(){
  if(HQ.longe){v={x:0,y:HQ.deitado?60:90,z:-80,d:Math.min(900,(HQ.deitado?330:420)+HQ.t*1.1)/Math.min(1,asp)}}
  // enquadramentos marcados no roteiro (v = [x, altura, z, largura]; pan desliza de um lado ao outro) e o rosto do Vazio
  const quadro=(x,alto,z,larg)=>{const d=Math.max(110,larg/(.536*asp));return{x,z,d,y:alto-(HQ.deitado?.12*.536*d:0)}};
- if(HQ.quem=='vz'){const z=c3.vz.position;v=quadro(0,z.y+46,z.z,HQ.zoom?90:150)}
+ if(HQ.quem=='vz'&&c3.vz.visible){const z=c3.vz.position;v=quadro(0,z.y+46,z.z,HQ.zoom?90:150)}
  else if(EXTRAS[HQ.quem])v=quadro(...EXTRAS[HQ.quem].v);
  else if(s.v)v=quadro(...s.v);
  else if(s.pan){const[x0,x1,alto,z,larg]=s.pan;v=quadro(x0+(x1-x0)*Math.min(1,HQ.t/330),alto,z,larg)}
@@ -2098,7 +2137,7 @@ function desenharHistoria(){
  const rabo=document.querySelector('#hq-balao i');if(rabo){let fx_=.5;if(a&&!a.some)fx_=.5+(a.x-c.x)/(2*(c.z+c.d-a.z)*.268*asp);rabo.style.left=Math.max(8,Math.min(92,fx_*100))+'%'}}
 function fecharHQ(){
  const d=$('#hq');if(d)d.remove();HQ=null;tela3.style.cssText='';chao.scale.z=240;
- if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false;cenarioHist();cenarioHist2();cenarioCap2();cenarioCap3();cenarioCap4();cenarioCap5()}
+ if(atores){atores.children.slice().forEach(m=>atores.remove(m));atores.visible=efeitos.visible=terra.visible=false;cenarioHist();cenarioHist2();cenarioCap2();cenarioCap3();cenarioCap4();cenarioCap5();cenarioCap6()}
  medir()}
 // concluiu = assistiu até o fim; quem pula não desbloqueia o Carmon
 function fimPrologo(concluiu){
@@ -4300,21 +4339,588 @@ function fimLuta5(){
 function fimCapitulo5(){
  fecharHQ();const novo_=!cap5;cap5=true;ponto=null;salvar();zerouNoDificil(5);
  tela('<h1>FIM DO CAPÍTULO 5</h1><p class="lema">O Despertar e a Queda dos Mestres</p><h2>CONTINUA...</h2>'+(novo_?'<p class="premio">🔓 NOVOS MAPAS: VILAREJO DESTRUÍDO E TEMPLO DOS MONGES!</p>':''));menu.classList.add('epilogo');
- som([98,147,196,262],2.4);botao('Ver o final de novo',cap5c);botao('Menu principal',inicio)}
+ som([98,147,196,262],2.4);botao('Continuar ▶ Capítulo 6',cap6a);botao('Ver o final de novo',cap5c);botao('Menu principal',inicio)}
+// ===================== CAPÍTULO 6 — O Imperador Vazio =====================
+const CAPS8={1:'CENA 1 · O LEGADO DOS UNIVERSOS DESTRUÍDOS',2:'CENA 2 · O DISCURSO DO IMPERADOR',3:'CENA 3 · O PLANO FINAL',4:'CENA 4 · A ORDEM DO VAZIO',5:'CENA 5 · A INVASÃO AO CASTELO',6:'CENA 6 · O DESTINO DO OUTRO SQUAD',7:'CENA 7 · O ENCONTRO COM O VAZIO',8:'CENA 8 · A VERDADEIRA IDENTIDADE',9:'CENA 9 · O PODER DO IMPERADOR VAZIO',10:'CENA 10 · O DESPERTAR DAS ARMADURAS',11:'CENA 11 · DE VOLTA PARA CASA',12:'CENA 12 · A DERROTA DO IMPERADOR VAZIO',13:'CENA 13 · O REENCONTRO DOS SQUADS',14:'CENA 14 · DUAS SEMANAS DEPOIS',15:'CENA 15 · A DESPEDIDA DA TERRA 2020767',16:'CENA 16 · ONDE TUDO COMEÇOU'};
+const SQ2=OITO.map(i=>100+i);
+Object.assign(NOMES_HQ,{E:24,SR:19},Object.fromEntries(SQ2.map(k=>['q'+(k-100),k])));
+const R6A=[
+{go:'k_c1',n:'A tela permanece preta... Uma voz desconhecida ecoa.'},
+['VZ','Vocês realmente acreditam que são os primeiros a tentar me impedir?','n'],
+{go:'k_u1',n:'Um planeta completamente destruído. No meio dos destroços, versões alternativas do Squad dos Cria.'},
+{go:'k_joao',n:'Uma versão de João tenta se levantar, mas é derrotada por uma enorme energia escura.',som:'VUOOOM!'},
+{go:'k_u2',n:'Outro universo. Uma versão de David está caída ao lado dos companheiros, e a fumaça preta cobre tudo.'},
+{go:'k_u3',n:'Planetas destruídos. Civilizações apagadas. Castelos e cidades desaparecendo. Mundos consumidos pela escuridão.'},
+['VZ','Eu já destruí incontáveis realidades. Já derrotei incontáveis heróis. E todos eles tinham uma coisa em comum...','n'],
+{go:'k_u4',n:'A última realidade é apagada.',som:'BOOOM!'},
+['VZ','Todos acreditavam que poderiam me vencer.','n'],
+{go:'k_c2',n:'Reino do Vazio, praça central. Uma multidão gigantesca sob um céu avermelhado. GNPEDRIN está ao lado do Vazio.'},
+['VZ','Povo do meu reino! Durante muito tempo, vocês viveram sob a sombra de mundos que acreditavam ser superiores aos nossos!','n'],
+{n:'A multidão permanece em silêncio.'},
+['VZ','Mas essa era acabou! Em breve, não haverá mais universos capazes de desafiar meu poder!','n'],
+{go:'k_vivas',n:'A multidão começa a comemorar.',som:'ÊÊÊÊ!'},
+['VZ','Nenhum herói poderá impedir o que está por vir. Nenhuma realidade estará fora do meu alcance!','n'],
+{go:'k_espia',n:'No meio da multidão, Lucas está disfarçado, observando. Há guardas por toda a praça.'},
+['VZ','Preparem-se! Uma nova era está prestes a começar!','n'],
+{go:'k_sai',n:'Lucas abaixa a cabeça e deixa o local discretamente.'},
+{go:'k_c3',n:'Esconderijo no Reino do Vazio. O Squad está reunido, com Sarah perto de Gabriel.'},
+{go:'k_entra',n:'Lucas entra. Todos olham para ele.'},
+['G','E aí? Descobriu alguma coisa?','n'],
+['L','O negócio é pior do que eu imaginava. O Vazio está planejando destruir mais universos.','t'],
+['D','Alguma informação sobre ele?','t'],
+['L','Nada. O Vazio só ficou fazendo aquele discurso de imperador.','n'],
+['W','Falou muito e não explicou nada. Parece político.','n'],
+['A','Finalmente uma coisa que o Lucas entende!','r'],
+['L','Vai começar?','b'],
+['S','Gente, foco. Estamos dentro do território inimigo.','t'],
+['I','E agora? Vamos ficar esperando ele destruir tudo?','b'],
+['L','Não. Vamos entrar naquele castelo e acabar com isso.','b'],
+['J','Quantos guardas?','n'],
+['L','Muitos. Mas nada que a gente não consiga enfrentar.','n'],
+['X','Eu vou com vocês.','b'],
+['G','Tem certeza?','t'],
+['X','Eu perdi minha casa, meus amigos e pessoas que eram importantes para mim. Não vou ficar escondida enquanto vocês resolvem tudo.','t'],
+['L','Então está decidido.','n'],
+{go:'k_arma',n:'O Squad veste os equipamentos e prepara armas e habilidades.',som:'CLANC!'},
+['J','Hoje é dia de fazer história.','r'],
+['S','Só espero que não seja uma história muito longa.','d'],
+['A','Pela primeira vez concordo com o Samuel.','n'],
+{go:'risos',n:'Todos riem.',som:'KKKKK'},
+['L','Vamos acabar com essa palhaçada.','b',1],
+{go:'k_saem',n:'Os nove deixam o esconderijo.'},
+{go:'k_c4',n:'Castelo do Vazio, salão do trono. O Vazio está sentado, envolto em fumaça.'},
+{go:'k_gn1',n:'GNPEDRIN aparece diante dele.'},
+['GN','Imperador Vazio, tenho informações.','n'],
+['VZ','Fale.','n'],
+['GN','Guardas viram o Squad dos Cria invadir o castelo.','t'],
+{n:'O Vazio fica em silêncio por alguns segundos.'},
+['VZ','Então eles finalmente decidiram aparecer.','n'],
+['GN','Quer que eu cuide deles?','n'],
+['VZ','Destrua todos.','n'],
+['GN','(sorri)','r'],
+['VZ','Mas preste atenção. Se você falhar comigo, terá o mesmo destino de Joyce e suas capangas.','n'],
+['GN','Não vou falhar mulher.','t'],
+['VZ','Espero que não.','n'],
+{go:'k_gnSai',n:'GNPEDRIN deixa o salão.'},
+['VZ','Vamos ver até onde vocês conseguem chegar...','n'],
+{go:'k_c5',n:'Castelo do Vazio, entrada principal.'},
+['L','É agora.','b'],
+['G','Finalmente vamos conhecer o dono dessa espelunca.','r'],
+['S','Se tiver pão de queijo lá dentro, eu fico.','r'],
+['I','Você só pensa em comida?','t'],
+['S','Cada um tem suas prioridades.','n'],
+['X','Temos companhia.','s'],
+{go:'k_sombras',n:'Guerreiros de armadura escura e olhos vermelhos surgem das sombras.',som:'SHHHH!'},
+['D','Essas coisas são feitas de energia?','s'],
+['X','São sombras. O Vazio consegue criar soldados para proteger o castelo.','t'],
+['L','Então vamos abrir caminho!','b'],
+{go:'k_ataca',n:'LUTA! O Squad avança com os poderes despertados.',som:'POW!'},
+{go:'k_onda1',n:'Raios, socos e habilidades. Uma onda de sombras cai atrás da outra.',som:'BOOM!'},
+{go:'k_onda2',n:'Os heróis vencem os inimigos com facilidade e conseguem entrar no castelo.',som:'CRASH!'},
+['S','Se todos os guardas forem assim, vamos ficar aqui até amanhã.','d'],
+['A','Para de reclamar e anda!','b'],
+['D','Vamos com cuidado, tinham muitos deles lá fora!','t'],
+{go:'k_c6',n:'Durante a exploração, Isaac percebe uma porta escondida.'},
+['I','Espera. Tem alguma coisa aqui.','s'],
+['L','Uma passagem?','n'],
+['D','Parece uma sala de armazenamento.','t'],
+{go:'k_camara',n:'Uma câmara escura. Oito corpos preservados em estruturas mágicas, e outros cobertos por fumaça preta. É o Squad dos Cria da Terra 2020767.',som:'...'},
+{go:'k_sarah1',n:'Sarah reconhece os rostos e caminha até uma das estruturas. É o Gabriel que ela conheceu e amou.'},
+['X','Não...','d',1],
+['X','Gabriel...','d',1],
+{n:'Gabriel, do SQ1, observa em silêncio.',foco:'G'},
+['X','Eu sabia que tinha acontecido alguma coisa, mas não imaginava que...','d'],
+{n:'A voz dela falha. Ela percebe os outros amigos daquele universo.'},
+['X','Eles eram meus amigos. Minha família...','d'],
+['G','Sarah...','d'],
+['X','Foi assim que vocês acabaram?','d',1],
+{go:'k_ombro',n:'Lucas coloca a mão no ombro dela.'},
+['L','A gente vai fazer ele pagar.','b',1],
+['X','(enxuga as lágrimas) Vamos terminar isso.','b',1],
+{go:'k_c7',n:'As enormes portas do salão do trono se abrem. O Vazio está sentado, imóvel.'},
+{go:'k_frente',n:'Lucas dá alguns passos à frente.'},
+['L','Finalmente encontramos você.','b'],
+{n:'O Vazio não responde.'},
+['I','Vai ficar quietinho aí?','t'],
+{n:'Silêncio.'},
+['A','Que sujeito educado.','t'],
+['GN','Dessa vez vocês não terão ninguém para salvar vocês!','b'],
+{go:'k_gnVem',n:'Todos se viram. GNPEDRIN está na entrada do salão.'},
+['GN','Não tem mais Carmon. Não tem mais Ronald. Acabou a brincadeira!','r'],
+{go:'k_walk',n:'Walk dá um passo à frente.'},
+['W','Então agora você vai ter que resolver comigo.','b'],
+['L','Walk, espera!','s'],
+['W','Não, Lucas. Esse aí é meu.','b'],
+['GN','Você? Vai me enfrentar sozinho?','r'],
+['W','Vou. E vou te ensinar a respeitar o Squad dos Cria.','b',1],
+{go:'k_vs1',n:''}];
+const R6B=[
+{go:'k_b1',n:'Depois de uma sequência de ataques, Walk derrota GNPEDRIN, que cai de joelhos.'},
+['W','Falei que ia resolver.','r',1],
+['GN','(levanta devagar) Vocês ainda não entenderam...','t'],
+{go:'k_energia',n:'Ele libera uma enorme quantidade de energia.',som:'VRUUUM!'},
+['GN','Eu não estou sozinho!','b',1],
+{go:'k_vs2',n:''}];
+const R6C=[
+{go:'k_c1b',n:'GNPEDRIN, com toda a força da fusão, afasta todos. Sarah vê os amigos tentando se levantar.'},
+['X','Chega!','b',1],
+{go:'k_sarahCorre',n:'Ela concentra a energia e corre em direção ao inimigo.'},
+['GN','Você também quer tentar?','r'],
+['X','Isso é pela Silvia Guedes!','b',1],
+{go:'k_golpe',n:'O golpe final. Uma enorme explosão ilumina o salão.',som:'BOOOOM!'},
+{go:'k_tres',n:'A fumaça desaparece. A fusão se desfaz em três pessoas caídas: Ketlen, Raul e Halrrison.'},
+['L','Pera aí...','s'],
+['S','Não acredito.','s'],
+['A','Então aquele negócio era...','s'],
+['I','Uma fusão dos três?!','s'],
+{go:'k_acordam',n:'Os três começam a recuperar a consciência. O Squad está surpreso.'},
+['S','Rapaz... vocês três juntos eram aquilo?','s'],
+['L','Agora faz sentido muita coisa.','t'],
+{go:'k_fumaca',n:'Uma fumaça preta surge ao redor dos três.',som:'SHHHH!'},
+['K','O que está acontecendo?','s'],
+['R','(tenta se levantar) Ah, não...','s'],
+['N','What the hell é isso?','s'],
+['VZ','Eu disse o que aconteceria se vocês falhassem comigo.','n'],
+{go:'k_apaga',n:'A fumaça consome Ketlen, Raul e Halrrison. Os três desaparecem. Silêncio.',som:'...'},
+['L','Que porra foi essa?','s'],
+['D','Ele simplesmente apagou os três.','s'],
+['I','Quem é você, afinal?','b'],
+['L','Vai ficar escondido atrás dessa fumaça até quando? Aparece, seu medroso!','b',1],
+['S','É! Quer pagar de poderoso, mas nem mostrar a cara consegue!','b'],
+{go:'k_levanta',n:'O Vazio finalmente começa a se levantar. A fumaça se espalha pelo salão.'},
+['VZ','Eu... o grande e poderoso Vazio. Aquele que tem o poder de destruir universos pelo seu próprio prazer. Destinado a ser um deus!','n'],
+{n:'Ele caminha lentamente.'},
+['VZ','Um dia já fui fraco. Inútil. Pisado e humilhado pelo Squad dos Cria!','n'],
+['VZ','Vocês, que se dizem heróis! Um dia já foram nada! Em todos os universos em que existo, sempre fui considerado um vilão na história de vocês!','n'],
+['VZ','Então decidi fazer valer o papel que vocês me deram!','n'],
+['L','Pera aí... a gente já derrotou o Raul.','s'],
+['A','E essa voz é de homem. Não pode ser a treinadora do raça!','t'],
+['G','Acho que ele está confundindo os universos.','t'],
+['VZ','SILÊNCIO! Eu matei vocês em muitas realidades! Hoje não será diferente! Após acabar com vocês, o seu universo será o próximo... É o procedimento...','n'],
+{n:'Isaac olha para Lucas, que está tentando segurar o riso.',foco:'L'},
+['L','Pera aí... você pode repetir a última frase?','r'],
+['I','Mano... não é possível que seja...','s'],
+['VZ','É O PROCEDIMENTO DO JUNIN!','n'],
+['L','MEU DEUS DO CÉU!','s',1],
+{go:'k_eder',n:'A fumaça desaparece. Uma figura humana surge lentamente... É EDER.',som:'PLIM!',foco:'E'},
+['L','NÃO ACREDITO!','s'],
+{go:'risos',n:'Todos começam a rir.',som:'KKKKK'},
+['G','CARA, NÃO É POSSÍVEL!','r'],
+['I','O VAZIO É O EDER?!','r'],
+['X','Espera... por que vocês estão rindo? Não era para esse ser o momento mais importante?','s'],
+['A','É porque, na nossa realidade, esse cara é um talarico, caloteiro, safado, pé de cana... enfim, melhor nem continuar.','r'],
+['X','Então ele é uma versão piorada do Gabriel?','t'],
+['G','Ei! Você deveria me defender!','b'],
+{go:'risos',n:'Todos voltam a rir. Eder observa, irritado.',som:'KKKKK'},
+['E','CHEGA!','b',1],
+['E','Não sou apenas Eder! Meu nome é IMPERADOR VAZIO EDER!','b'],
+{go:'k_armadura',n:'Uma armadura medieval negra surge sobre o corpo dele, deixando só o rosto à mostra.',som:'CLANG!',foco:'E'},
+['E','Agora vocês conhecerão o verdadeiro significado do poder!','b'],
+{go:'k_postos',n:'Os oito se posicionam, com Sarah ao lado deles.'},
+['E','Vocês realmente acham que conseguem me derrotar?','r'],
+['L','Depois dessa revelação, acho que ficou até mais fácil.','r'],
+['E','VOCÊS VÃO SE ARREPENDER!','b'],
+{go:'k_escuro',n:'Uma enorme onda de energia escura. As luzes do salão se apagam.',som:'VUUUM!'},
+['I','Agora o negócio ficou sério.','t'],
+['D','Vamos juntos!','b'],
+{go:'k_vs3',n:''}];
+const R6D=[
+{go:'k_d1',n:'Os oito estão caídos pelo salão, com Sarah perto deles. Eder caminha lentamente.'},
+['E','Acabou. Vocês não são diferentes de todas as outras versões que eu destruí.','r'],
+['L','Ainda... não acabou...','t'],
+['E','Você não aprendeu nada?','t'],
+{go:'k_luz',n:'O Squad começa a reunir energia. Uma luz envolve os protagonistas.'},
+['I','Gente... vocês estão sentindo isso?','s'],
+{go:'k_desperta',n:'O treinamento com Ronald revela o verdadeiro propósito: os oito recebem armaduras medievais, cada uma com a própria aura.',som:'WOOOOW!'},
+['E','O que... é isso?','s'],
+['L','Agora você vai conhecer o verdadeiro Squad dos Cria.','b',1],
+['E','Interessante. Então vamos para um lugar melhor!','r'],
+{go:'k_dobra',n:'Uma enorme distorção dimensional envolve todos. O salão desaparece.',som:'FWOOOSH!'},
+{go:'k_c11',n:'Quadra da Feira, a Terra original. Mas está destruída: céu vermelho, ruínas e fumaça preta no horizonte.'},
+['L','Não acredito...','s'],
+['G','Estamos em casa?','s'],
+['D','É a nossa realidade.','t'],
+['W','Voltamos para casa...','d'],
+['S','Mas não do jeito que esperávamos.','d'],
+['L','Voltamos para casa. Agora é tudo ou nada.','b',1],
+{go:'k_ederVem',n:'Eder aparece diante deles.'},
+['E','O universo de vocês será destruído igual a todos os outros!','b'],
+['I','Você fala demais, hein?','t'],
+['A','Vamos terminar isso!','b'],
+{go:'k_vs4',n:''}];
+const R6E=[
+{go:'k_e1',n:'Lucas faz um sinal.'},
+['L','Agora é todo mundo!','b',1],
+{go:'k_gab',n:'Antes que Eder reaja, todo o Squad avança. Gabriel acerta um golpe.',som:'POW!'},
+{go:'k_dav',n:'David aparece pelo outro lado.',som:'PAF!'},
+{go:'k_dupla',n:'Samuel e Arthur combinam os ataques.',som:'BOOM!'},
+{go:'k_jo',n:'João e Isaac entram na sequência.',som:'TUM!'},
+{go:'k_wal',n:'Walk fecha a combinação com um golpe especial.',som:'VUSH!'},
+['L','Isso é por todos os universos que você destruiu!','b',1],
+{go:'k_luc',n:'Lucas acerta mais um golpe.',som:'POW!'},
+['X','E isso é pelos meus amigos!','b',1],
+{go:'k_fim',n:'Sarah acerta o último ataque. Eder é lançado contra o chão: o Imperador Vazio está derrotado.',som:'BOOOOM!'},
+['E','Vocês... podem ter me vencido... Mas acreditem... eu não sou o único que vocês irão enfrentar. Existe alguém que não será tão piedoso quanto eu...','t'],
+['L','Vai procurar uma mulher, igual você sempre faz!','r',1],
+['A','KKKKKKK!','r'],
+['I','Nem derrotado perde a fama!','r'],
+['E','Vocês não fazem ideia do que está por vir...','b'],
+{go:'k_some',n:'A fumaça cobre o corpo de Eder. Desta vez ele não resiste e desaparece.',som:'SHHHH!'},
+{go:'k_portal',n:'Uma enorme abertura dimensional surge no local.'},
+['D','O que é aquilo?','s'],
+['G','Outro portal?','s'],
+['L','Ah, não...','d'],
+{go:'k_puxa',n:'O portal começa a puxar os protagonistas.',som:'FWOOOSH!'},
+['S','NÃO DE NOVO!','s',1],
+{go:'branco',n:''},
+{go:'k_c13',n:'Castelo do Vazio, Terra 2020767. O portal se abre e o SQ1 cai no salão.'},
+['W','Eu não aguento mais esses portais!','b'],
+['L','Pelo menos chegamos em algum lugar conhecido.','n'],
+['QQ','CUIDADO!','n'],
+{go:'k_sq2',n:'Diante deles estão oito personagens com armaduras de heróis lendários: o SQ2, da Terra 2020767.',som:'TCHAN!'},
+['q0','O Vazio criou ilusões! Vamos acabar com esse maldito!','b'],
+['L','Calma, calma! A gente já derrotou o Vazio.','s'],
+['q1','Como é que é?','s'],
+['I','Isso mesmo. Resolvemos tudo.','r'],
+['A','Não foi fácil, mas demos conta.','n'],
+['q0','Vocês não fizeram mais que a obrigação.','t'],
+['S','Olha o respeito!','b'],
+['G','Até em outra realidade esse cara é ditador!','r'],
+['q2','Vocês deveriam agradecer por ainda estarem vivos.','t'],
+['W','Nossa, que recepção calorosa!','t'],
+{go:'k_perto',n:'Os dois grupos se aproximam.'},
+['J','Então vocês são nossas versões daqui?','s'],
+['q4','Infelizmente.','t'],
+['q1','E vocês são os responsáveis por toda essa confusão?','t'],
+['L','A história é longa.','d'],
+{n:'A tensão desaparece e dá lugar a um momento descontraído. Sarah procura alguém no SQ2...'},
+{go:'k_abraco1',n:'Até que encontra o Gabriel da realidade dela.',foco:'q1'},
+['q1','Sarah?','s',1],
+['X','Gabriel...','s',1],
+{go:'k_abraco2',n:'Os dois se abraçam.'},
+['q1','Eu achei que nunca mais fosse te ver.','d',1],
+['X','(chorando de felicidade) Eu senti tanto sua falta.','r',1],
+{go:'k_beijo',n:'Os dois se beijam. O Gabriel do SQ1 observa, completamente envergonhado.',som:'SMACK!'},
+['W','Ihhhhh!','r'],
+['A','O Gabriel está com ciúmes!','r'],
+['S','Perdeu a namorada para ele mesmo!','r'],
+['G','Vão pra merda vocês...','b'],
+{go:'k_solta',n:'Todos riem. Sarah e o Gabriel do SQ2 se afastam.',som:'KKKKK'},
+['X','Vocês não perdem a piada!','r'],
+['L','É o nosso jeito.','r'],
+['q0','Agora precisamos resolver um problema.','t'],
+['L','Qual?','n'],
+['q1','Nosso mundo foi completamente destruído. Precisamos reconstruir tudo.','t'],
+['q2','E encontrar uma maneira de levar vocês de volta para casa.','n'],
+['I','Depois de tudo que passamos, acho que podemos ajudar.','n'],
+['L','Estamos juntos nessa.','r'],
+{go:'k_maos',n:'Os dois grupos apertam as mãos, lado a lado.'},
+{go:'k_c14',n:'Duas semanas depois. O vilarejo está reconstruído: é o casamento de Sarah e do Gabriel do SQ2. Estão todos lá, menos o Vazio.'},
+{go:'k_resenha',n:'Lucas conversa com Pedro, Kamilly e Zaroio. Walk observa os três.'},
+['W','Não acredito que aqueles três eram protetores dos cristais.','s'],
+['A','Pior que eram mesmo!','r'],
+['S','E a gente nem conheceu eles direito.','d'],
+['I','Pelo menos o Squad desse universo usou os cristais pra trazer todo mundo de volta.','r'],
+['L','Por isso o Yan conseguiu roubar os cristais tão fácil.','t'],
+['L','Com uns guardiões desses!','r'],
+['G','Não fala isso muito alto.','t'],
+{go:'risos',n:'Joyce, Jheny, Emily, Ana Francisca, Pedro, Yan, Ketlen, Raul, Halrrison, Riquelme, Kamilly, Silvia Guedes... e Carmon conversando com os monges. Ronald organiza a cerimônia.'},
+{go:'k_cerimonia',n:'Ronald, vestido de padre, se posiciona diante dos noivos.'},
+['RN','Meus fi, estamos aqui reunidos para celebrar a união desses dois!','n'],
+{n:'Os convidados se levantam.'},
+['RN','Meu fi, você aceita minha fia como sua esposa?','n'],
+['q1','Aceito!','r'],
+{go:'k_lq',n:'O Lucas do SQ2 se levanta.'},
+['q0','Gabriel, ainda dá tempo de fugir!','r'],
+['X','Lucas!','b',1],
+['q0','Foi mal!','s'],
+['RN','E você, minha fia, tem certeza que aceita casar com ele?','t'],
+['X','(rindo muito) Eu aceito!','r'],
+{n:'Os convidados aplaudem.',som:'CLAP!'},
+['RN','Então podem selar essa união!','r'],
+['RN','Eu vós declaro marido e muié!','b'],
+['RN','Pode beijar a noiva, caba safado!','r',1],
+{go:'k_beijoN',n:'Gabriel e Sarah se beijam, e todos comemoram.',som:'VIVA OS NOIVOS!'},
+{go:'k_carmon',n:'Depois da cerimônia, Carmon se aproxima de David.'},
+['C','Vish, tá doidão! Ainda bem que o Squad desse universo é muito poderoso! Conseguiram juntar os cristais dos três guardiões e reviver todo mundo!','r'],
+['D','(olhando os vilões na festa) Até os que não precisavam...','t'],
+['R','Está falando de quem?','b'],
+['D','Se a carapuça serviu...','t'],
+['N','Olha como você fala com a gente, brother!','b'],
+['A','Ih, vai começar!','r'],
+{go:'k_briga',n:'Ketlen entra na discussão. Quando uma briga está quase começando no casamento, Yan aparece.'},
+['Y','Gente, pelo amor de Deus! É o casamento do meu maninho!','b',1],
+['Y','Vocês não conseguem ficar cinco minutos sem arrumar confusão?','t'],
+['L','Olha só... o Yan virou o responsável pela paz!','r'],
+['G','Milagre!','r'],
+{go:'risos',n:'A confusão termina e a comemoração continua.',som:'KKKKK'},
+{go:'k_c15',n:'O sol começa a se pôr. Carmon aparece diante dos dois Squads.'},
+['C','Vish, meus fi! Acho que chegou a hora de vocês voltarem para casa.','t'],
+{go:'k_portal2',n:'Ele começa a preparar um portal dimensional.',som:'VUUUM!'},
+['L','Bom... acho que é isso.','n'],
+['q0','Foi um prazer conhecer vocês.','r'],
+['L','Digo o mesmo, ditador kkkkkkk.','r'],
+['I','Dois ditadores juntos! Tentem não perder pra outro Eder!','r'],
+['q4','Tentem não entrar em outro portal!','r'],
+['W','Não prometemos nada!','r'],
+{go:'k_sarahDesp',n:'Todos riem. Sarah se aproxima do Squad.'},
+['X','Obrigada por tudo. Vocês me ajudaram a recuperar a esperança.','r',1],
+['q1','E agora temos uma vida inteira pela frente.','r'],
+['A','Está tudo bem aí, Biel?','r'],
+['G','Cala a boca!','b'],
+['X','Gabriel, eu não sei o que aconteceu com você e a Sarah do seu universo, mas se em outra realidade nós ficamos juntos!','n'],
+['X','Acho que na sua também vai acontecer!','r'],
+['G','É, acho que sim! kkkkkk','r'],
+['L','É né, Gabriel!','r'],
+['A','Você pensa que a gente não sabe né!','r'],
+['J','Pois é né, Gabriel!','r'],
+['W','É assim que a gente descobre!','r'],
+{go:'k_ronald',n:'Sarah ri e se despede de todos. Ronald se aproxima de Lucas.'},
+['RN','Vocês evoluíram muito, meus fi. Tenho orgulho de cada um.','r'],
+['L','Obrigado por tudo, mestre.','n'],
+['RN','E não esqueçam: poder sem união não significa nada.','n'],
+{n:'O Squad concorda. Carmon termina de abrir o portal.'},
+['C','Bora, meus fi! Hora de voltar!','r'],
+{go:'k_atravessa',n:'Os oito atravessam a passagem. Antes de entrar, Lucas olha uma última vez para todos.'},
+['L','Até qualquer dia!','r',1],
+{go:'branco',n:'O portal se fecha.'},
+{go:'k_c16',n:'Sala do Gabriel, Terra original. Os oito caem no chão, com as roupas normais, como no começo de tudo. O videogame continua no mesmo lugar.'},
+['S','Finalmente! Um sofá!','r'],
+['A','Eu nunca mais quero ver outro castelo na minha vida.','t'],
+['W','Nem outro portal.','n'],
+['I','Nem outro universo.','n'],
+['D','Nem outro vilão.','t'],
+['G','Nem outra versão minha.','t'],
+{go:'k_pe',n:'Lucas se levanta e olha para todos.'},
+['L','Então estamos de acordo?','n'],
+['J','Sobre o quê?','s'],
+['L','Nunca mais entrar em um portal com uma versão alternativa de outro universo de qualquer um dos nossos pais!','b',1],
+{n:'Todos ficam em silêncio por alguns segundos.'},
+['W','Fechado!','r'],
+['I','Completamente fechado!','r'],
+['A','Nunca mais!','b'],
+['S','Agora alguém pede comida?','r'],
+{go:'k_final',n:'Todos riem. A câmera se afasta do quarto, o videogame continua ligado e a tela escurece.',som:'KKKKK'}];
+// ----- cenários só do capítulo 6 -----
+let c6=null;
+function montarCap6(){
+ if(c6)return;montarCap5();
+ const g6=()=>{const g_=no(mundo,0,0,0);g_.visible=false;return g_};
+ c6={camara:g6(),sombras:g6(),palco:g6(),festa:g6(),fumaca:g6()};
+ const k_=c6.camara;solto(k_,geo.b,'#05030a',1,900,360,2,0,120,-230);
+ for(let k=0;k<8;k++){const x=-182+k*52,z=-118;peca(k_,'c','#3a2a5a',36,8,30,x,4,z);solto(k_,geo.c,'#7fe8ff',.14,34,66,28,x,41,z);peca(k_,'c','#3a2a5a',36,6,30,x,77,z);solto(k_,geo.s,'#a93aff',1,5,5,5,x,84,z)}
+ for(let k=0;k<22;k++){const x=-300+k*29;solto(k_,geo.s,'#000000',.8,24,44+(k%4)*8,18,x,24,-196+(k%3)*8)}
+ c6.sombras.userData.f=Array.from({length:14},(_,k)=>{const f=figura(c6.sombras,0,0,{camisa:'#17111f',calca:'#0c0812',pele:'#241a30',faixa:'#4a1020',escala:1.12});
+  [-3,3].forEach(d=>olhoVermelho(f,d,47,8,2.4));peca(f,'c','#8a8a9a',2,46,2,14,30,0,0);peca(f,'n','#c3122f',6,10,6,14,58,0,0);return f});
+ const p=c6.palco;peca(p,'b','#2a1a30',120,56,44,0,28,-168);peca(p,'b','#c3122f',122,4,46,0,57,-168);[-52,52].forEach(x=>peca(p,'c','#c3122f',5,120,5,x,60,-184,0));
+ const f_=c6.festa;[-70,70].forEach(x=>peca(f_,'c','#f4f1ea',7,110,7,x,55,-106));peca(f_,'b','#f4f1ea',150,8,8,0,112,-106);
+ for(let k=0;k<30;k++){const x=-70+(k%15)*10,c=['#ff7aa8','#ffffff','#ffd23a','#c86aff'][k%4];peca(f_,'s',c,9,9,9,x,110+Math.sin(k)*5,-102,0);if(k<14)[-70,70].forEach(px=>peca(f_,'s',c,8,8,8,px+(k%2?4:-4),k*8+4,-101,0))}
+ peca(f_,'b','#f4f1ea',44,1,190,0,.6,-20,0);
+ c6.fumaca.userData.f=Array.from({length:48},(_,k)=>{const m=solto(c6.fumaca,geo.s,k%3?'#050307':'#24102e',.78,1,1,1,0,0,0);m.userData={a:k*2.4,r:4+(k*7)%20,y:4+(k*17)%58,t:12+k%5*4,q:k%3};return m})}
+function cenarioCap6(){
+ if(!c6)return;const h=HQ,m_=h?h.mapa:'',x=h&&h.x6||{};
+ c6.camara.visible=m_=='camara';c6.palco.visible=!!x.palco;c6.festa.visible=!!x.festa;c6.sombras.visible=!!x.sombras;c6.fumaca.visible=!!x.fumaca;
+ if(!h)return;
+ if(m_=='quadra6'){ruinas.visible=true}
+ if(x.sombras){const[n,t0]=[x.sombras,h.ts||0];c6.sombras.userData.f.forEach((f,k)=>{const lado=k%2?1:-1,cai=n>1&&(n>2||k%3!=0)?Math.min(1.55,Math.max(0,(h.t2=(h.t2||0))*.002-k*.01)):0;
+  f.position.set(lado*(86+(k>>1)*24),n>2&&k<14?4:0,-30-((k>>1)*23)%84);f.rotation.z=n>2?lado*-1.55:n>1&&k%2==0?lado*-1.55:0;f.rotation.y=0;f.visible=n<3||k<6;f.position.y+=n==1?Math.abs(Math.sin(T*.12+k))*3:n>2?5:0})}
+ if(x.fumaca){const pts=x.fumaca;h.enche=Math.min(1,(h.enche||0)+.02);c6.fumaca.userData.f.forEach(s=>{const d=s.userData,p=pts[d.q%pts.length],a=d.a+T*.06;s.position.set(p[0]+Math.cos(a)*d.r,d.y+Math.sin(T*.08+d.a)*3,p[1]+Math.sin(a)*d.r*.7);s.scale.setScalar(Math.max(.01,d.t*h.enche))})}}
+// ----- passos de cena -----
+// troca a roupa de um ator sem tirar do lugar
+function vestir(k,sk){const a=HQ.a[k];if(a&&a.sk===sk)return a;const b={...(a||{})};if(a){atores.remove(a.m);delete HQ.a[k]}const n=ator(k,sk);
+ if(a)Object.assign(n,{x:b.x,z:b.z,ax:b.ax,az:b.az,modo:b.modo,cara:b.cara,some:b.some,vira:b.vira,alto:b.alto,de_pe:b.de_pe});n.sk=sk;return n}
+function cena6(n,mapa,marcas,roupa){
+ for(const k in HQ.a)HQ.a[k].some=true;
+ for(const k in marcas){const sk=roupa&&roupa[k]!==undefined?roupa[k]:+k>=100?'lendario':+k==24?'':undefined;
+  if(sk!==undefined)vestir(+k,sk);else{const a=HQ.a[k];if(a&&a.sk!==undefined){vestir(+k,vestida[+k]||'');HQ.a[k].sk=undefined}else ator(+k)}}
+ cena5(n,mapa,marcas);HQ.x6={};HQ.enche=0;HQ.cam=null;for(const k in marcas){const a=HQ.a[k];a.de_pe=false}}
+const linha=(ids,x0,dx,z,dz)=>Object.fromEntries(ids.map((i,k)=>[i,[x0+dx*k,z-(k%2)*(dz||0)]]));
+const deitados=(ids)=>Object.fromEntries(ids.map((i,k)=>[i,[[-30,22,-74,64,-118,104,-150,140,2][k],[-24,-40,-34,-26,-52,-48,-68,-68,-72][k],'ko']]));
+const NOVE=[0,1,2,3,4,5,6,7,19],ARM=Object.fromEntries(OITO.map(i=>[i,'armadura']));
+const RODA6={0:[-20,-24],1:[-52,-36],2:[-84,-48],3:[-116,-60],4:[-146,-44],5:[-50,-74],6:[-90,-82],7:[-134,-84],19:[-70,-24]};
+const golpear=(ids,alvo)=>{const e=HQ.a[alvo];ids.forEach((i,k)=>{const a=vivo(i);a.pulo={t:0,dur:20+k*5,y:0,x:a.x,z:a.z,x1:e.x-22-k*20,z1:e.z-4+k*12}});HQ.treme=34;golpeSom(true)};
+const vsHQ=(a,ta,b,tb)=>cartazVS(a,ta,b,tb);
+Object.assign(GATILHOS,{
+ k_c1(){cena6(1,'colecao',{});HQ.breu=1},
+ k_u1(){cena6(1,'ruinas',{0:[-60,-30,'ko'],3:[50,-44,'ko'],7:[-6,-50,'ko'],5:[104,-32,'ko'],6:[-116,-56,'ko']});HQ.caidos=1;HQ.breu=0},
+ k_joao(){const a=ator(7);a.modo='';a.de_pe=true;HQ.x6.fumaca=[[a.x,a.z]];boom(60)},
+ k_u2(){cena6(1,'vilad',{2:[0,-30,'ko'],1:[-64,-46,'ko'],4:[66,-40,'ko'],7:[-110,-62,'ko'],6:[108,-58,'ko']});HQ.caidos=1;HQ.x6.fumaca=[[-60,-46],[0,-30],[66,-40]];som([60,48],1.4)},
+ k_u3(){cena6(1,'templof',{});HQ.x6.fumaca=[[-110,-60],[0,-50],[110,-60]];HQ.longe=1;boom(120)},
+ k_u4(){HQ.breu=1;boom(150)},
+ k_c2(){cena6(2,'arredor',{23:[58,-60]});HQ.breu=0;HQ.vazio=1;HQ.x6.palco=1;const g_=ator(23);g_.alto=58;g_.x=g_.ax=42;g_.z=g_.az=-160;g_.vira=-Math.PI/2},
+ k_vivas(){HQ.treme=40;som([392,494,587],1.2);som([440,554,659],1,.2)},
+ k_espia(){const l=vivo(0);l.x=l.ax=-20;l.z=l.az=-40;l.vira=Math.PI/2;capuz(0,true)},
+ k_sai(){andar(0,-260,-20,.9);ator(0).cara='d'},
+ k_c3(){cena6(3,'galpao',{1:[-40,-30],19:[-70,-28],2:[10,-70],3:[44,-40],4:[-104,-56],5:[84,-64],6:[-132,-76],7:[118,-40]})},
+ k_entra(){const l=vivo(0);l.x=200;l.ax=20;l.z=l.az=-26;l.passo=1.4;capuz(0,false)},
+ k_arma(){HQ.treme=20;som([880,660,990],.4);OITO.forEach((i,k)=>{const a=ator(i);a.pulo={t:0,dur:24+k*3,y:0,x:a.x,z:a.z,x1:a.x,z1:a.z}})},
+ k_saem(){NOVE.forEach((i,k)=>andar(i,260+k*14,-30-(k%3)*16,1.3))},
+ k_c4(){cena6(4,'vazio',{});HQ.vazio=1},
+ k_gn1(){const g_=vivo(23);g_.x=200;g_.ax=40;g_.z=g_.az=-30;g_.passo=1.2;g_.vira=null},
+ k_gnSai(){andar(23,260,-20,1.3)},
+ k_c5(){cena6(5,'reino',{...RODA6});for(const i of NOVE){ator(i).vira=-.2}},
+ k_sombras(){HQ.x6.sombras=1;HQ.treme=50;som([60,55,70],1.4)},
+ k_ataca(){[0,1,4,6,2].forEach((i,k)=>andar(i,40+k*16,-28-k*13,3));HQ.treme=80;golpeSom(true)},
+ k_onda1(){HQ.x6.sombras=2;HQ.x5.auras=1;[3,5,7,19].forEach((i,k)=>andar(i,56+k*14,-34-k*15,3));HQ.x5.raio=[4,5,7];boom(80,[220,330,440])},
+ k_onda2(){HQ.x6.sombras=3;HQ.x5={};HQ.treme=50;golpeSom(true);NOVE.forEach((i,k)=>andar(i,(k-4)*26,-70-(k%3)*10,1.6))},
+ k_c6(){cena6(6,'passagem',{...RODA6});HQ.x4.porta=0;const a=ator(4);a.x=a.ax=40;a.z=a.az=-40;encarar(4,0)},
+ k_camara(){cena6(6,'camara',{0:[-150,-40],2:[-118,-56],3:[134,-42],4:[102,-58],5:[-88,-30],6:[160,-64],7:[70,-32],19:[-40,-36],1:[-14,-22],...Object.fromEntries(SQ2.map((k,n)=>[k,[-182+n*52,-118]]))});
+  SQ2.forEach(k=>{const a=ator(k);a.alto=8;a.vira=-Math.PI/2});HQ.longe=1;som([110,131,165],2.4)},
+ k_sarah1(){HQ.longe=0;andar(19,-130,-92,.8);ator(19).vira=.3},
+ k_ombro(){andar(0,-106,-88,1.2);ator(19).vira=Math.PI+.4},
+ k_c7(){cena6(7,'vazio',{0:[-36,-22],1:[36,-30],2:[-80,-36],3:[80,-40],4:[-118,-50],5:[118,-52],6:[-150,-66],7:[148,-68],19:[-12,-56]});HQ.vazio=1;for(const i of NOVE)ator(i).vira=Math.PI/2-(ator(i).x/300);som([50,55],1.6)},
+ k_frente(){andar(0,-6,-60,.7)},
+ k_gnVem(){const g_=vivo(23);g_.x=230;g_.ax=130;g_.z=g_.az=-10;g_.passo=1;g_.vira=Math.PI+.4;NOVE.forEach(i=>{ator(i).vira=-.3});HQ.treme=30},
+ k_walk(){andar(6,56,-10,.9);encarar(6,23)},
+ k_vs1(){vsHQ('WALK','O FANTASMA DO TRAP','GNPEDRIN','O BRAÇO DO VAZIO')},
+ k_b1(){cena6(7,'vazio',{6:[-28,-22],23:[34,-22,'chao'],0:[-90,-50],1:[-122,-62],2:[-154,-44],3:[96,-56],4:[130,-66],5:[-62,-70],7:[164,-50],19:[-190,-60]});HQ.vazio=1;encarar(6,23)},
+ k_energia(){const g_=ator(23);g_.modo='';HQ.treme=150;HQ.x6.fumaca=[[34,-22]];boom(150,[70,110,160])},
+ k_vs2(){vsHQ('SQUAD DOS CRIA','JUNTOS','GNPEDRIN','A FUSÃO')},
+ k_c1b(){cena6(7,'vazio',{23:[96,-22],19:[-90,-22],...Object.fromEntries(OITO.map((i,k)=>[i,[(k%2?1:-1)*(96+(k>>1)*24),-50-(k>>1)*9,'ko']]))});HQ.caidos=1;HQ.vazio=1;encarar(19,23)},
+ k_sarahCorre(){andar(19,30,-22,1.8);HQ.x5.auras=0},
+ k_golpe(){HQ.branco=1;golpear([19],23);boom(150)},
+ k_tres(){HQ.branco=0;ator(23).some=true;for(const[i,x]of[[12,44],[17,96],[16,148]]){const a=vivo(i);a.x=a.ax=x;a.z=a.az=-24;a.modo='ko';a.de_pe=false;a.vira=null}HQ.caidos=1},
+ k_acordam(){for(const i of[12,17,16]){const a=ator(i);a.modo='chao';a.de_pe=false}levantar(OITO);OITO.forEach((i,k)=>andar(i,-30-k*22,-26-(k%3)*18,1.3));andar(19,-10,-56,1)},
+ k_fumaca(){HQ.x6.fumaca=[[44,-24],[96,-24],[148,-24]];HQ.enche=0;HQ.treme=90;for(const i of[12,17,16])ator(i).cara='s';som([60,48],1.4)},
+ k_apaga(){for(const i of[12,17,16])ator(i).some=true;som([220,110],1.6);HQ.treme=40},
+ k_levanta(){HQ.cap=8;HQ.x6.fumaca=0;HQ.vazio=2;HQ.treme=80;som([55,58,82],1.8)},
+ k_eder(){HQ.vazio=0;HQ.x6.fumaca=0;NOVE.forEach((i,k)=>{const o=ator(i);o.x=o.ax=(k%2?1:-1)*(60+(k>>1)*22);o.z=o.az=-50-(k>>1)*6});const e=vivo(24);vestir(24,'');const a=HQ.a[24];a.some=false;a.x=a.ax=0;a.z=a.az=-40;a.vira=-Math.PI/2;som([523,659,880],.8)},
+ k_armadura(){HQ.x6.fumaca=0;HQ.treme=90;const a=vestir(24,'vazio');a.some=false;HQ.branco=0;boom(90,[55,110,220])},
+ k_postos(){HQ.cap=9;HQ.x6.fumaca=0;OITO.forEach((i,k)=>andar(i,(k<4?-1:1)*(34+(k%4)*30),-24-(k%4)*12,1.6));andar(19,-8,-20,1.4);NOVE.forEach(i=>{ator(i).modo=''})},
+ k_escuro(){HQ.breu=.6;HQ.treme=120;boom(150,[40,50,60])},
+ k_vs3(){HQ.breu=0;vsHQ('O SQUAD','ESCOLHA UM','EDER','IMPERADOR VAZIO')},
+ k_d1(){cena6(10,'vazio',{24:[110,-24],...deitados(NOVE)},{24:'vazio'});HQ.caidos=1;andar(24,60,-24,.35);encarar(0,24)},
+ k_luz(){HQ.x5.auras=1;HQ.treme=60;som([330,440,554],2)},
+ k_desperta(){OITO.forEach(i=>{vestir(i,'armadura');const a=ator(i);a.modo='';a.de_pe=true});HQ.caidos=0;OITO.forEach((i,k)=>andar(i,-20-k*24,-26-(k%3)*18,1.8));HQ.x5.auras=2;boom(110,[220,330,440,660])},
+ k_dobra(){HQ.branco=1;HQ.treme=120;som([220,440,880],1.6)},
+ k_c11(){HQ.branco=0;cena6(11,'quadra6',{...linha(OITO,-30,-24,-26,26),19:[-60,-76]},ARM);HQ.x6.fumaca=[[-200,-140],[0,-160],[200,-140]];HQ.enche=1;HQ.longe=1},
+ k_ederVem(){HQ.longe=0;const e=vestir(24,'vazio');e.some=false;e.x=240;e.z=e.az=-24;e.ax=74;e.passo=1.2;encarar(0,24);OITO.concat(19).forEach(i=>ator(i).vira=-.4)},
+ k_vs4(){vsHQ('SQUAD DOS CRIA','PODER DESPERTADO','EDER','IMPERADOR VAZIO')},
+ k_e1(){cena6(12,'quadra6',{24:[70,-30,'chao'],...linha(OITO,-40,-24,-22,30),19:[-70,-76]},{...ARM,24:'vazio'});HQ.x5.auras=1;OITO.forEach(i=>encarar(i,24))},
+ k_gab(){golpear([1],24)},k_dav(){const a=vivo(2);a.x=a.ax=170;golpear([2],24);a.pulo.x1=HQ.a[24].x+26},
+ k_dupla(){golpear([3,5],24)},k_jo(){golpear([7,4],24)},k_wal(){golpear([6],24);HQ.branco=1},
+ k_luc(){HQ.branco=0;golpear([0],24)},
+ k_fim(){golpear([19],24);boom(150);const e=ator(24);e.modo='ko';e.de_pe=false;e.vira=null;e.x=e.ax=104;HQ.caidos=1;HQ.x5={}},
+ k_some(){const e=ator(24);HQ.x6.fumaca=[[e.x,e.z]];HQ.enche=0;e.some=true;som([220,110],1.6)},
+ k_portal(){HQ.x6.fumaca=0;HQ.x5.portal=[40,56,-90];HQ.treme=80;som([130,196,262],1.6);NOVE.forEach((i,k)=>andar(i,-70-k*14,-24-(k%3)*20,1.4))},
+ k_puxa(){NOVE.forEach((i,k)=>andar(i,40,-86,1.4+k*.12));HQ.treme=100},
+ k_c13(){HQ.branco=0;cena6(13,'vazio',{...RODA6},ARM);for(const i of NOVE){const a=ator(i);a.vira=-.2}boom(60,[196,130,98])},
+ k_sq2(){SQ2.forEach((k,n)=>{const a=vivo(k);vestir(k,'lendario');const b=HQ.a[k];b.some=false;b.x=280+n*8;b.ax=30+n*25;b.z=b.az=-24-(n%3)*20;b.passo=2.4;b.vira=null});HQ.x6.sq=1},
+ k_perto(){SQ2.forEach((k,n)=>{andar(k,22+n*24,-24-(n%3)*20,.8);ator(k).vira=null});NOVE.forEach(i=>andar(i,ator(i).x+12,ator(i).z,.6))},
+ k_abraco1(){andar(19,-6,-10,.9);andar(101,30,-10,.6);encarar(19,101)},
+ k_abraco2(){andar(19,4,-8,.6);andar(101,17,-8,.6);encarar(19,101)},
+ k_beijo(){andar(19,6,-8,.5);andar(101,15,-8,.5);encarar(19,101);ator(1).cara='s';som([660,880,1100],.6)},
+ k_solta(){andar(19,-10,-10,.7);andar(101,40,-12,.7);encarar(19,101)},
+ k_maos(){andar(0,-12,-30,.7);andar(100,14,-30,.7);encarar(0,100)},
+ k_c14(){cena6(14,'obra',{19:[-13,-92],101:[13,-92],18:[0,-112],0:[-60,-24],20:[-88,-24],22:[-112,-40],21:[-116,-18],6:[-32,-40],5:[-54,-62],3:[-86,-66],4:[-118,-70],1:[-60,-90],2:[-150,-46],7:[-92,-90],
+   100:[54,-26],102:[80,-40],103:[108,-30],104:[58,-64],105:[134,-50],106:[88,-72],107:[152,-28],8:[-176,-58],13:[120,-86],14:[146,-84],15:[170,-66],9:[34,-60],12:[176,-40],17:[-150,-84],16:[-178,-30],10:[-196,-88],11:[196,-84]},{19:'noiva',101:'noivo',18:'padre'});
+  HQ.pronta=true;HQ.x6.festa=1;HQ.x6.sq=1;HQ.longe=1;som([523,659,784,1046],1.6)},
+ k_resenha(){HQ.longe=0;encarar(6,0);encarar(0,20)},
+ k_cerimonia(){ator(18).vira=-Math.PI/2;encarar(19,101);som([523,659,784],1.2)},
+ k_lq(){andar(100,42,-78,1);ator(100).vira=Math.PI+.6},
+ k_beijoN(){andar(19,-5,-92,.5);andar(101,5,-92,.5);encarar(19,101);andar(100,54,-26,1);for(const k in HQ.a)HQ.a[k].cara='r';som([523,659,784,1046],1.6)},
+ k_carmon(){andar(10,-120,-46,2);andar(2,-148,-46,.6);encarar(10,2);andar(17,-172,-40,.8);andar(16,-196,-30,.8)},
+ k_briga(){andar(12,-176,-64,3);encarar(12,2);andar(9,-124,-26,2.4);ator(9).vira=Math.PI+.4;HQ.treme=20},
+ k_c15(){cena6(15,'obra',{10:[0,-70],19:[24,-30],101:[50,-30],18:[-200,-50],...linha(OITO,-24,-24,-24,26),100:[84,-52],102:[108,-34],103:[132,-52],104:[156,-34],105:[96,-78],106:[132,-80],107:[170,-66]});HQ.pronta=true;HQ.entardecer=1;HQ.x6.sq=1},
+ k_portal2(){HQ.x5.portal=[-70,56,-110];ator(10).vira=Math.PI*.8;HQ.treme=50;som([130,196,262],1.6)},
+ k_sarahDesp(){andar(19,4,-24,.8);andar(101,26,-24,.8);NOVE.slice(0,8).forEach(i=>ator(i).vira=-.3)},
+ k_ronald(){andar(18,-52,-10,1.6);encarar(18,0)},
+ k_atravessa(){[1,2,3,4,5,6,7].forEach((i,k)=>andar(i,-70,-96,1.6+k*.1));andar(0,-66,-60,.9);ator(0).vira=-.3},
+ k_c16(){HQ.branco=0;cena6(16,'sala',{0:[-28,-38,'chao'],1:[28,-38,'chao'],2:[-60,-60,'ko'],3:[-108,-114,'sofa'],5:[-74,-116,'sofa'],4:[74,-70,'ko'],6:[108,-64,'ko'],7:[40,-76,'ko']},Object.fromEntries(OITO.map(i=>[i,'casa'])));HQ.caidos=1;HQ.entardecer=0;HQ.tvOff=false},
+ k_pe(){HQ.caidos=0;const l=vivo(0);l.modo='';l.de_pe=true},
+ k_final(){HQ.longe=1;for(const k in HQ.a)HQ.a[k].cara='r';HQ.escurece=1}});
+// ----- as lutas do Capítulo 6 -----
+let luta6=0,cap6=false,time6=0;
+const cap6p=(rot,n)=>()=>abrirHQ(rot,CAPS8,()=>lutaCap6(n),()=>lutaCap6(n));
+const cap6a=cap6p(R6A,2),cap6b=cap6p(R6B,3),cap6c=cap6p(R6C,4),cap6d=cap6p(R6D,5),cap6e=()=>abrirHQ(R6E,CAPS8,fimCapitulo6,fimCapitulo6);
+const DEPOIS6={2:[cap6b,'c6b'],3:[cap6c,'c6c'],4:[cap6d,'c6d'],5:[cap6e,'c6e']};
+function lutaCap6(n){
+ if(n>=4)return escolher6(n);
+ comecar6(n,n==2?6:0)}
+function escolher6(n){
+ fecharHQ();guardar('l6'+n,0,'Escolha do lutador contra Eder');
+ lutaHist=false;torre=null;F=[];tiros=[];fx=[];tela('<h2>'+(n==4?'⚔ Luta 4':'✨ Luta final')+'</h2><p>Escolha quem enfrenta o Imperador Vazio Eder.</p><div id="esc6"></div>');menu.classList.add('esc');
+ const d=$('#esc6');OITO.forEach(i=>{const b=document.createElement('button'),t=document.createElement('span');t.textContent=P[i][0];b.append(lutador(i,1,'frente',n==5?'armadura':vestida[i]),t);b.onclick=()=>{clique();comecar6(n,i)};d.append(b)});
+ botao('Menu principal',inicio)}
+function comecar6(n,eu){
+ fecharHQ();montarCap6();const rival=n<4?23:24;guardar('l6'+n,0,n<4?P[eu][0]+' contra GNPEDRIN':'Escolha do lutador contra Eder');
+ torre=null;modo=1;sel=[eu,rival];arena=n==5?0:5;lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=n;lutar();
+ if(n>=4)F[1].sk='vazio';
+ if(n==5){F[0].sk='armadura';F[0].bonus=true;F[0].en=30}
+ if(n==3){time6=0;F[0].v=F[1].v=1;tempo=99;botaoTroca()}
+ if(n==4){F[0].v=F[1].v=1;tempo=60}}
+// luta 3: o time inteiro divide uma vida só; trocar traz outro lutador, com habilidades recarregadas
+function botaoTroca(){
+ const b=document.createElement('button');b.className='troca6';b.textContent='🔄 Trocar';
+ b.onpointerdown=e=>{e.preventDefault();const f=F[0];if(fim||intro||f.ult||F[1].ult||f.hp<=0||T-time6<90)return;time6=T;
+  const n=Object.assign(novo((f.i+1)%8,0),{x:f.x,y:f.y,d:f.d,hp:f.hp,en:f.en,v:f.v,k:f.k});F[0]=n;som([440,660,880],.25);
+  fx.push({x:n.x,y:135-n.y-P[n.i][2]-14,vx:0,vy:-.4,t:45,txt:P[n.i][0]+'!',c:'#ffd84a'})};
+ ctl.append(b)}
+function regras6(){
+ const[a,e]=F;
+ if(luta6==3&&!fim&&T%240==0&&a.en<100)a.en=Math.min(100,a.en+12);
+ if(luta6==5&&!fim&&!a.ult)a.en=Math.min(100,a.en+.12);
+ if(luta6!=4||fim)return;
+ // derrota obrigatória: Eder não cai, bloqueia o especial e encerra com uma onda de energia
+ if(e.hp<55)e.hp=55;
+ if(!a.ult&&!a.usou&&!intro)a.en=Math.min(100,a.en+.35);
+ if(!intro&&a.cont6===undefined&&T%400==0)fx.push({x:e.x,y:135-P[24][2]-20,vx:0,vy:-.3,t:90,txt:'É só isso que vocês conseguem fazer?',c:'#d8a0ff'});
+ if(a.ult&&!a.usou){a.usou=1;e.janela=1;bloquear(1);fx.push({x:e.x,y:135-P[24][2]-32,vx:0,vy:-.2,t:100,txt:'PATÉTICO!',c:'#ff4f6d'});a.cont6=a.ult+70}
+ if(a.cont6&&!--a.cont6){treme=40;golpeSom(true);som([60,45],1);for(let k=0;k<40;k++)fx.push({x:e.x,y:100,vx:Math.cos(k*.157)*7,vy:Math.sin(k*.157)*4,t:40,c:k%2?'#a93aff':'#111'});a.hp=0}}
+function fimLuta6(w){
+ const n=luta6,[segue,depois]=DEPOIS6[n],perdeu=n!=4&&w.n==1;luta6=0;if(!perdeu)guardar(depois);
+ if(n==4){cena(24,'festa','<h1>Derrota inevitável</h1><p>“Patético!” O Imperador Vazio Eder é poderoso demais.</p>',[['Continuar a história ▶',segue],['Menu principal',inicio]]);retrato6(24,'vazio');som([220,175,131],1.2);return}
+ const nome=n==3?'O Squad':P[F[0].i][0];
+ cena(perdeu?w.i:F[0].i,'festa',(perdeu?`<h1>Você perdeu</h1><p>Vença ${n<4?'GNPEDRIN':'Eder'} para continuar a história.</p>`:`<h1>Vitória!</h1><p>${nome} venceu ${n<4?'GNPEDRIN':'o Imperador Vazio Eder'}.</p>`)+ganho,
+  [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaCap6(n):segue],['Menu principal',inicio]]);
+ if(n==5)retrato6(perdeu?24:F[0].i,perdeu?'vazio':'armadura');
+ som([262,330,392],.3);som([392,523,659],.8,.3)}
+const retrato6=(i,sk)=>$('#campeao').replaceChildren(lutador(i,1,'festa',sk));
+function fimCapitulo6(){
+ fecharHQ();const novo_=!cap6;cap6=true;ponto=null;const skin=!skins.includes('vazio');if(skin)skins.push('vazio');salvar();zerouNoDificil(6);mostrarMoedas();
+ creditos(()=>{tela('<h1>FIM DO JOGO</h1><p class="lema">Obrigado por jogar!</p>'+(skin?'<p class="premio">🔓 NOVA SKIN: IMPERADOR VAZIO EDER!</p>':''));menu.classList.add('epilogo');
+  botao('Ver os créditos de novo',()=>creditos(inicio));botao('Ver o final de novo',cap6e);botao('Menu principal',inicio)})}
+const ELENCO=[['Ditador Sertanejo','Lucas'],['O Don Juan','Gabriel'],['O Senhor do Tempo','David'],['O Fantasma do Trap','Walk'],['O Mestre da Preguiça','Samuel'],['O Trabalhador Sofredor','Arthur'],['O Guardião da Resenha','João'],['O Senhor das Feras','Isaac']];
+const ELENCO2=[['O Mestre Monge','Ronald'],['A Rainha dos Mares','Joyce'],['A Rainha da Curtição','Ketlen'],['A Velocista Implacável','Jhenyfer'],['A Rainha do Silêncio','Emily'],['A Chef do Caos','Ana Francisca'],['A Fusão do Caos','Pedro'],['O Senhor da Neblina','Yan'],['O Gringo do Brasil','Halrrison'],['O Moleque do Platinado','Raul'],['O Mago das Latinhas','Carmon'],['A Mãezona do Squad','Silvia Guedes'],['A Ninja Assassina','Sarah'],['O Guardião do Cristal','Pedro'],['O Palhaço do Caos','Riquelme'],['A Guardiã do Cristal','Kamilly']];
+function creditos(depois){
+ document.getElementById('creditos')?.remove();
+ const d=document.createElement('div');d.id='creditos';
+ const lista=l=>l.map(([a,b])=>`<p><small>${a}</small>${b}</p>`).join('');
+ d.innerHTML=`<div class="rolo"><div class="corpo">
+ <h1>SQUAD DOS CRIA</h1><h2>O FIM DO VAZIO</h2><h2>FIM</h2><p>Obrigado por jogar!</p>
+ <h3>O Squad dos Cria: O Torneio da Resenha</h3><h2>Personagens</h2><h3>Squad</h3>${lista(ELENCO)}<hr>${lista(ELENCO2)}
+ <p class="obs">Obs: esse jogo foi criado com o objetivo de se divertir e zoar. Caso tenha deixado alguém chateado por sua adaptação dentro do jogo, desde já peço desculpas!! “Se for verdade o que está no jogo, retiro as desculpas”.</p>
+ <p class="obs">Assinado: Lucas</p><p class="obs">A imagem de todos foi utilizada sem autorização, mas não tem problema né</p>
+ <img src="aniversario.jpg" alt="Fotos do aniversário"><p>15/12/2026</p><p>Obrigado a todos que participaram desse momento!</p>
+ <p class="obs">Provérbios 17:17: “O amigo ama em todos os momentos, mas na adversidade nasce um irmão.”</p>
+ </div><p class="depois">O squad retornará em vingadores guerras secretas...</p><h1 class="depois">FIM DO JOGO.</h1></div><button>Pular ⏭</button>`;
+ document.body.append(d);
+ const rolo=d.querySelector('.rolo'),corpo=d.querySelector('.corpo'),botao_=d.querySelector('button');
+ let y=0,ant=0,parado=0,rapido=0,acabou=false;
+ const sair=()=>{d.remove();depois()};botao_.onclick=sair;
+ rolo.onpointerdown=()=>rapido=1;rolo.onpointerup=rolo.onpointercancel=()=>rapido=0;
+ const passo_=t=>{if(!d.isConnected)return;const dt=Math.min(60,t-(ant||t));ant=t;
+  if(!acabou){y+=dt*(rapido?.3:.045);const alvo=corpo.offsetHeight+innerHeight;
+   corpo.style.transform=`translateY(${innerHeight-y}px)`;
+   if(y>=alvo){acabou=true;corpo.remove();rolo.classList.add('final');botao_.textContent='Continuar ▶'}}
+  requestAnimationFrame(passo_)};
+ requestAnimationFrame(passo_);som([98,147,196,262],2.4)}
+
 // ===== progresso da história: cada passo fica guardado na conta =====
 const cap2p=(rot,n)=>()=>abrirHQ(rot,CAPS4,()=>lutaCap2(n),()=>lutaCap2(n));
 const ETAPAS={pro:[0,ROTEIRO,prologo],c1a:[1,ROTEIRO1,capitulo1],l1:[1,null,()=>lutaHistoria()],c1b:[1,ROTEIRO2,capitulo1b],lk:[1,null,()=>lutaKetlen()],c1c:[1,ROTEIRO3,revelacao],
  c2a:[2,R2A,capitulo2],l21:[2,null,()=>lutaCap2(1)],c2b:[2,R2B,cap2p(R2B,2)],l22:[2,null,()=>lutaCap2(2)],c2c:[2,R2C,cap2p(R2C,3)],l23:[2,null,()=>lutaCap2(3)],c2d:[2,R2D,cap2p(R2D,4)],l24:[2,null,()=>lutaCap2(4)],c2e:[2,R2E,()=>abrirHQ(R2E,CAPS4,fimCapitulo2,fimCapitulo2)],
  c3a:[3,R3A,cap3a],l31:[3,null,()=>lutaCap3(1)],c3b:[3,R3B,cap3b],l32:[3,null,()=>lutaCap3(2)],c3c:[3,R3C,cap3c],
  c4a:[4,R4A,cap4a],l41:[4,null,()=>lutaCap4(1)],c4b:[4,R4B,cap4p(R4B,2)],l42:[4,null,()=>lutaCap4(2)],c4c:[4,R4C,cap4p(R4C,3)],l43:[4,null,()=>lutaCap4(3)],c4d:[4,R4D,cap4d],
- c5a:[5,R5A,cap5a],l51:[5,null,()=>lutaCap5(1)],c5b:[5,R5B,cap5b],l52:[5,null,()=>lutaCap5(2)],c5c:[5,R5C,cap5c]};
-const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4','Capítulo 5'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a','c5a'];
-// zerar a história no Difícil = concluir os capítulos 1 a 5 nessa dificuldade
+ c5a:[5,R5A,cap5a],l51:[5,null,()=>lutaCap5(1)],c5b:[5,R5B,cap5b],l52:[5,null,()=>lutaCap5(2)],c5c:[5,R5C,cap5c],
+ c6a:[6,R6A,cap6a],l62:[6,null,()=>lutaCap6(2)],c6b:[6,R6B,cap6b],l63:[6,null,()=>lutaCap6(3)],c6c:[6,R6C,cap6c],l64:[6,null,()=>lutaCap6(4)],c6d:[6,R6D,cap6d],l65:[6,null,()=>lutaCap6(5)],c6e:[6,R6E,cap6e]};
+const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4','Capítulo 5','Capítulo 6'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a','c5a','c6a'];
+// zerar a história no Difícil = concluir os capítulos 1 a 6 nessa dificuldade
 function zerouNoDificil(c){if(nivel!='dificil'||!extra)return;if(!extra.dif.includes(c))extra.dif.push(c);salvar();
- if([1,2,3,4,5].every(n=>extra.dif.includes(n))&&libertar(VAZIO)){avisos.push('🌑 O Vazio se abriu: Eder desbloqueado!');mostrarAvisos()}}
+ if([1,2,3,4,5,6].every(n=>extra.dif.includes(n))&&libertar(VAZIO)){avisos.push('🌑 O Vazio se abriu: Eder desbloqueado!');mostrarAvisos()}}
 function guardar(e,k,t){ponto={e,k:k||0,n:nivel,t:t||''};salvar()}
 const etapaDe=rot=>Object.keys(ETAPAS).find(e=>ETAPAS[e][1]===rot);
-const capAberto=c=>TESTE||c==0||(c==1?!trancado(10)||terras||!trancado(12):c==2?!trancado(12)||castelo:c==3?castelo:c==4?cap4||livres_.includes(16):cap4||cap5);
+const capAberto=c=>TESTE||c==0||(c==1?!trancado(10)||terras||!trancado(12):c==2?!trancado(12)||castelo:c==3?castelo:c==4?cap4||livres_.includes(16):c==5?cap4||cap5:cap5||cap6);
 // volta à fala em que parou: refaz a cena em silêncio até lá
 function retomar(){
  const{e,k}=ponto,[,rot,ir]=ETAPAS[e];ir();
@@ -4331,7 +4937,7 @@ function assentar(){
 function limparExtra(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),o=e&&typeof e=='object'?e:{},d=o.dia&&typeof o.dia=='object'?o.dia:{};
  return{cont:Object.fromEntries(['vitoria','ult','combo','bloq','invicto','perfeito','torre','torneio','missao'].map(k=>[k,n(o.cont&&o.cont[k])])),
   feitas:Array.isArray(o.feitas)?[...new Set(o.feitas.filter(x=>typeof x=='string'&&/^[a-z0-9]{1,12}$/.test(x)))]:[],
-  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>k===0||k===1))]:[]}}
+  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5,6].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>k===0||k===1))]:[]}}
 const soma_=(m,k)=>Object.values(est[m]).reduce((a,l)=>a+l[k],0);
 const vitoriasTotais=()=>soma_('cpu',0)+soma_('torre',0)+soma_('historia',0);
 // [id, ícone, nome, o que fazer, meta, quanto já tem, prêmio]
@@ -4353,10 +4959,10 @@ const CONQUISTAS=[
  ['e8','🎭','Versátil','Lute com 8 lutadores diferentes',8,()=>new Set(['cpu','torre','historia'].flatMap(m=>Object.keys(est.usos[m]))).size,250],
  ['m10','📅','Cria dedicado','Complete 10 missões diárias',10,()=>extra.cont.missao,300]];
 // Modo História: só o número do capítulo, sem nomes, lugares ou acontecimentos, para não dar spoiler
-const FEITOS_HISTORIA=[()=>livres_.includes(10),()=>livres_.includes(12),()=>castelo,()=>livres_.includes(16),()=>cap4,()=>cap5];
-[['h0','📖','Era uma vez...','Conclua o Prólogo',100],['h1','📘','Primeira página virada','Conclua o Capítulo 1',150],['h2','📗','Pegando o ritmo','Conclua o Capítulo 2',150],['h3','📙','Metade do caminho','Conclua o Capítulo 3',200],['h4','📕','Sem parar agora','Conclua o Capítulo 4',200],['h5','📔','Última página','Conclua o Capítulo 5',300]]
+const FEITOS_HISTORIA=[()=>livres_.includes(10),()=>livres_.includes(12),()=>castelo,()=>livres_.includes(16),()=>cap4,()=>cap5,()=>cap6];
+[['h0','📖','Era uma vez...','Conclua o Prólogo',100],['h1','📘','Primeira página virada','Conclua o Capítulo 1',150],['h2','📗','Pegando o ritmo','Conclua o Capítulo 2',150],['h3','📙','Metade do caminho','Conclua o Capítulo 3',200],['h4','📕','Sem parar agora','Conclua o Capítulo 4',200],['h5','📔','Última página','Conclua o Capítulo 5',300],['h6','🎬','Créditos finais','Conclua o Capítulo 6',500]]
  .forEach(([id,ic,nome,desc,premio_],k)=>CONQUISTAS.push([id,ic,nome,desc,1,()=>FEITOS_HISTORIA[k]()?1:0,premio_]));
-CONQUISTAS.push(['htudo','🌟','Resenha completa','Conclua o Prólogo e os 5 capítulos',6,()=>FEITOS_HISTORIA.filter(f=>f()).length,500],
+CONQUISTAS.push(['htudo','🌟','Resenha completa','Conclua o Prólogo e os 6 capítulos',7,()=>FEITOS_HISTORIA.filter(f=>f()).length,500],
  ['hdif','🔥','Leitor casca-grossa','Vença 5 lutas da história no Difícil',5,()=>est.historia.dificil[0],300]);
 // Loja: todos os visuais, personagens e mapas à venda
 const itensDaLoja=()=>[...SKINS.filter(k=>!k.historia).map(k=>skins.includes(k.id)),...Object.keys(PRECO).map(i=>livres_.includes(+i)),...Object.keys(PRECO_MAPA).map(k=>extra.mapas.includes(+k))];
@@ -4653,7 +5259,7 @@ function pausar(){
 function ajustarPausa(){const d=$('#pausa');if(!d)return;const c=d.querySelector('.colunas');d.style.fontSize='';let n=15;while(n>8&&c.scrollHeight>c.clientHeight+1)d.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarPausa);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausar()});
-function tela(html){continuar();tutorial=null;estado='menu';menu.classList.remove('loja','sel','inicio','vitoria','vs','epilogo','abertura','dif','login','caps');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
+function tela(html){continuar();tutorial=null;estado='menu';menu.classList.remove('esc','loja','sel','inicio','vitoria','vs','epilogo','abertura','dif','login','caps');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
 function botao(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;menu.append(b);return b}
 function retrato(i,pai,dir,pose){const c=document.createElement('canvas');c.width=132;c.height=198;const m=modelo(i);posar(m,pose||'idle',dir||1,10);if(pose=='ko')m.position.x=(dir||1)*18;estudio.add(m);rr.render(estudio,cr);c.getContext('2d').drawImage(rr.domElement,0,0);estudio.remove(m);pai.append(c);return c}
 function dificuldade(paraTorre){torneio=null;telaLogin('<h2>'+(paraTorre===true?'Modo Torre':paraTorre=='torneio'?'Torneio da Resenha':'Contra a CPU')+'</h2><p>'+(paraTorre===true?'Zere a Torre no Difícil para ganhar o bônus':paraTorre=='torneio'?'8 lutadores, mata-mata. Vença 3 lutas para ser campeão.':'Escolha a dificuldade')+'</p>');menu.classList.add('dif');
@@ -4747,7 +5353,7 @@ function masmorra(c){
  const v=x.createRadialGradient(w/2,h*.55,Math.min(w,h)*.3,w/2,h*.55,Math.max(w,h)*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#000d');r(0,0,w,h,v)}
 let dupla=[];
 function inicio(){
- luta2=0;luta3=0;luta4=0;luta5=0;treino=false;torre=null;torneio=null;lutaHist=false;lutaKet=false;
+ luta2=0;luta3=0;luta4=0;luta5=0;luta6=0;treino=false;torre=null;torneio=null;lutaHist=false;lutaKet=false;
  // sorteia dois lutadores diferentes dos da última vez
  const livres=P.map((_,i)=>i).filter(i=>!dupla.includes(i)&&!trancado(i)),sortear=()=>livres.splice(Math.random()*livres.length|0,1)[0];
  dupla=[sortear(),sortear()];
@@ -5015,11 +5621,13 @@ function ajustarVitoria(){const r=$('#resultado');if(!r)return;r.style.fontSize=
 addEventListener('resize',ajustarVitoria);
 function vitoria(w){
  if(luta5)return fimLuta5();
+ if(luta6==4)return fimLuta6(w);
  registrar(w);ganho='';const meu=F[0];if(modo==1)ganharXP(meu.i,w.n==0,F[1].v==0,!!meu.perfeito);
  if(lutaHist)return fimLutaHist(w);
  if(luta2)return fimLuta2(w);
  if(luta3)return fimLuta3(w);
  if(luta4)return fimLuta4(w);
+ if(luta6)return fimLuta6(w);
  if(modo==1)ganho+=progressoDaLuta(w);
  const fim_=()=>torneio?fimTorneio(w):torre&&torre.fila?fimDaLuta(w):resultado(w);
  return finalizacao(w.i,F[1-w.n].i,fim_)}
