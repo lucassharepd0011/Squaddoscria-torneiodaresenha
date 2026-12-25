@@ -288,13 +288,14 @@ body.com-aba #moedas{margin-top:40px}
 #tio b{position:absolute;right:62%;top:8%;white-space:nowrap;padding:6px 12px;border:3px solid #120a24;border-radius:18px;background:#fff;color:#120a24;font-size:clamp(15px,5vmin,24px);font-style:italic;transform:rotate(-6deg)}
 @media (orientation:portrait){#menu.caps #logo-login{max-height:16vh}#menu.caps #portaria{gap:8px}#menu.caps #contas{padding:10px 14px;gap:6px}#menu.caps #contas>button{min-height:40px;padding:4px 8px}}
 @media (orientation:landscape){#mapas button#aleatorio{font-size:9px!important;letter-spacing:-.4px;padding:3px 0!important}}
-#opcoes,#opcoes.x{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#opcoes button{width:100%!important;grid-column:auto!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px!important;padding-right:4px!important}
-#opcoes button:first-child,#opcoes #historia{grid-column:1/-1!important}
-#opcoes button:not(:first-child){font-size:14px!important}
-@media (orientation:portrait){#opcoes{width:min(360px,92vw)}#duelo figure{height:48%;margin-bottom:max(300px,62%)}#nome{max-height:calc(100% - 560px)!important;min-height:110px;object-fit:contain}}
-@media (orientation:landscape){#opcoes{width:min(420px,46vw)}}
-@media (orientation:landscape) and (max-height:420px){#opcoes{gap:5px}#opcoes button{min-height:30px!important;font-size:12px!important}#nome{max-height:calc(100% - 205px)!important}}
+#opcoes{display:block!important;width:min(280px,70vw)!important}
+#opcoes button{width:100%!important;min-height:62px!important;font-size:26px!important;letter-spacing:2px}
+#cantos{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:3;display:flex;flex-direction:column;gap:8px}
+#menu #cantos button{width:54px;height:54px;min-height:0;padding:0;margin:0;border:2px solid #ffc83d88;border-radius:16px;background:#160b26d9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:20px;line-height:1.1}
+#menu #cantos small{font:700 9px system-ui,sans-serif;color:#fff;opacity:.9;margin:0}
+@media (orientation:portrait){#duelo figure{height:52%;margin-bottom:max(120px,24%)}#nome{max-height:calc(100% - 420px)!important;min-height:130px;object-fit:contain}}
+@media (orientation:landscape){#nome{max-height:calc(100% - 100px)!important}}
+@media (max-height:420px){#cantos{gap:5px}#menu #cantos button{width:48px;height:44px;border-radius:12px;font-size:16px}#opcoes button{min-height:48px!important;font-size:21px!important}}
 .meta{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff1f;font:13px system-ui,sans-serif}.meta i{font-style:normal;font-size:22px;width:28px;text-align:center}.meta div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.meta span{opacity:.75;font-size:12px}
 .meta em{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc83d var(--p),#ffffff1f var(--p))}.meta small{text-align:right;font:12px system-ui,sans-serif;color:#ffc83d}.meta small img{width:14px;height:14px;vertical-align:middle}.meta.feita i{color:#3fe070}.meta.feita b{color:#3fe070}
 textarea#cod{width:min(320px,80vw);box-sizing:border-box;border-radius:10px;border:2px solid var(--ouro);background:#0b0616;color:#fff;font:11px monospace;padding:8px;word-break:break-all;resize:none;user-select:text;-webkit-user-select:text}
@@ -309,6 +310,9 @@ textarea#cod{width:min(320px,80vw);box-sizing:border-box;border-radius:10px;bord
 @media (orientation:portrait){#tuto{bottom:172px;width:92vw;font-size:13px}}
 #menu.dif #contas>.larga{grid-column:1/-1!important}
 @media (orientation:landscape){#tuto{left:calc(max(8px,env(safe-area-inset-left)) + 144px);right:auto;transform:none;width:min(340px,calc(100vw - 440px));font-size:11px}#tuto b{font-size:13px}}
+@media (orientation:portrait){#nome{max-width:calc(100% - 132px)!important}}
+#opcoes #jogar{font-size:26px!important}
+@media (max-height:420px){#opcoes #jogar{font-size:22px!important}}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -1841,17 +1845,17 @@ function historia(){
  telaHistoria('<h2>📖 Modo História</h2><p>Progresso salvo: '+NOME_CAP[ETAPAS[ponto.e][0]]+' · '+(ponto.t||'do começo')+'</p>');
  opcao('▶ Continuar de onde parou','Dificuldade: '+NIVEIS[ponto.n].nome,'cor-facil',()=>{nivel=ponto.n;treino=false;ligar();retomar()});
  opcao('📚 Escolher capítulo','Começar um capítulo do início','',escolherCapitulo);
- opcao('Voltar','','volta',inicio)}
+ opcao('Voltar','','volta',modos)}
 function telaHistoria(html){lutaHist=false;torre=null;F=[];tiros=[];fx=[];telaLogin(html);menu.classList.add('dif')}
 function escolherCapitulo(){
  if(!capAberto(1))return escolherNivel(0);
  telaHistoria('<h2>📖 Modo História</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
  ['Uma noite de resenha','Terras Desconhecidas','A Invasão ao Castelo','O Verdadeiro Inimigo','O Legado dos Heróis','O Despertar e a Queda dos Mestres'].forEach((nome,c)=>{const ok=capAberto(c),b=opcao((ok?'':'🔒 ')+NOME_CAP[c],ok?nome:'Conclua o anterior','',()=>escolherNivel(c));b.disabled=!ok});
- opcao('Voltar','','volta',ponto?historia:inicio)}
+ opcao('Voltar','','volta',ponto?historia:modos)}
 function escolherNivel(c){
  telaHistoria('<h2>📖 '+NOME_CAP[c]+'</h2><p>Escolha a dificuldade das lutas da história.</p>');
  niveis(k=>{treino=false;nivel=k;if(c)ETAPAS[INICIO_CAP[c]][2]();else abertura()});
- opcao('Voltar','','volta',capAberto(1)?escolherCapitulo:inicio)}
+ opcao('Voltar','','volta',capAberto(1)?escolherCapitulo:modos)}
 function abertura(){
  ligar();tela('<p class="frase-abertura">Essa história realmente aconteceu, acredite se quiser...</p>');menu.classList.add('abertura');
  som([98,147,196],2.2);botao('Começar ▶',prologo)}
@@ -4477,7 +4481,7 @@ function retrato(i,pai,dir,pose){const c=document.createElement('canvas');c.widt
 function dificuldade(paraTorre){torneio=null;telaLogin('<h2>'+(paraTorre===true?'Modo Torre':paraTorre=='torneio'?'Torneio da Resenha':'Contra a CPU')+'</h2><p>'+(paraTorre===true?'Zere a Torre no Difícil para ganhar o bônus':paraTorre=='torneio'?'8 lutadores, mata-mata. Vença 3 lutas para ser campeão.':'Escolha a dificuldade')+'</p>');menu.classList.add('dif');
  niveis(k=>{nivel=k;modo=1;sel=[];torre=paraTorre===true?{}:null;torneio=paraTorre=='torneio'?{}:null;escolher()});
  if(!paraTorre||paraTorre.type)opcao('🥋 Treinamento','Sem tempo e sem derrota, para praticar golpes e combos.','cor-treino',()=>{treino=true;boneco=0;nivel='medio';modo=1;sel=[];torre=null;escolher()});
- opcao('Voltar','','volta',inicio)}
+ opcao('Voltar','','volta',modos)}
 const retratos={};
 let abaLoja=0;
 function loja(msg,quem){
@@ -4549,13 +4553,18 @@ function inicio(){
  tela('<canvas id="fundo"></canvas><div class="tocha" style="left:20%"></div><div class="tocha" style="left:80%"></div><img id="nome" alt="Squad dos Cria: O Torneio da Resenha" src="'+LOGO+'"><div id="duelo"></div><div id="opcoes"></div>');
  menu.classList.add('inicio');masmorra($('#fundo'));
  dupla.forEach((i,n)=>{const d=document.createElement('figure'),t=document.createElement('figcaption');t.textContent=P[i][0];d.append(lutador(i,n?-1:1,'guarda'),t);$('#duelo').append(d)});
- [['⚔️ Jogar contra a CPU',()=>dificuldade()],['🗼 Modo Torre',()=>dificuldade(true)],['🏆 Torneio',()=>dificuldade('torneio')]].forEach(([t,fn])=>$('#opcoes').append(botao(t,fn)));
- const h=botao('📖 Modo História',historia);h.id='historia';$('#opcoes').append(h);
-
- const mt=botao('🎯 Missões',telaMetas);$('#opcoes').append(mt);
- const l=botao('🛒 Loja',()=>loja());l.id='loja_';$('#opcoes').append(l);
- const tu=botao('🎓 Como jogar',comecarTutorial);$('#opcoes').append(tu);
- const c=botao('👤 '+conta,()=>telaContas());c.id='conta_';$('#opcoes').append(c)}
+ const j=botao('▶ JOGAR',modos);j.id='jogar';$('#opcoes').append(j);
+ const cantos=document.createElement('div');cantos.id='cantos';menu.append(cantos);
+ [['conta_','👤','Conta',()=>telaContas()],['metas_','🎯','Missões',telaMetas],['loja_','🛒','Loja',()=>loja()],['tutorial_','🎓','Tutorial',comecarTutorial]].forEach(([id,ic,nome,fn])=>{const q=botao('',()=>{ligar();clique();fn()});q.id=id;q.innerHTML=ic+'<small>'+nome+'</small>';q.setAttribute('aria-label',nome);cantos.append(q)})}
+// os modos de jogo ficam atrás do botão Jogar
+function modos(){
+ ligar();torneio=null;torre=null;treino=false;
+ telaLogin('<h2>Modos de jogo</h2>');menu.classList.add('dif');
+ opcao('⚔️ Contra a CPU','Uma luta rápida ou treinamento.','cor-dificil larga',()=>dificuldade());
+ opcao('📖 Modo História','Os capítulos da resenha.','cor-treino larga',historia);
+ opcao('🗼 Modo Torre','8 andares e um chefe.','cor-medio',()=>dificuldade(true));
+ opcao('🏆 Torneio','Mata-mata com 8.','cor-medio',()=>dificuldade('torneio'));
+ opcao('Voltar','','volta',inicio)}
 addEventListener('resize',()=>{if($('#fundo'))masmorra($('#fundo'))});
 // força, estilo de luta, personalidade, frase, habilidades, ultimate
 const FICHA=[
