@@ -409,6 +409,11 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
  {id:'galatico',p:1,nome:'Gabriel Galático',curto:'Galático',desc:'Uniforme branco de gala, escudo no peito e a camisa 10 nas costas.',preco:1500},
  {id:'supremo',p:0,nome:'Lucas Ditador Supremo',curto:'Supremo',desc:'Deus imperador da resenha: armadura branca, manto escarlate, diadema de ouro, cetro e um planeta na mão.',preco:3000},
  {id:'heroina',p:14,nome:'Emily Super-Heroína',curto:'Heroína',desc:'Versão de outro universo: traje tecnológico com linhas de energia, visor, ombreiras e capa.',preco:1500},
+ {id:'paodequeijo',p:19,nome:'Sarah Pão de Queijo',curto:'Pão de queijo',desc:'Fantasiada de um pão de queijo gigante, douradinho e quentinho.',preco:1500},
+ {id:'heroi_ana',p:15,nome:'Ana Francisca Super-Heroína',curto:'Heroína',desc:'Uniforme vermelho e dourado, tiara, capa e uma colher no peito.',preco:1500},
+ {id:'heroi_joyce',p:8,nome:'Joyce Super-Heroína',curto:'Heroína',desc:'Uniforme azul do mar, tiara, capa e um tridente dourado no peito.',preco:1500},
+ {id:'heroi_jheny',p:13,nome:'Jheny Super-Heroína',curto:'Heroína',desc:'Uniforme de velocista, tiara, raio no peito e asinhas nas botas.',preco:1500},
+ {id:'gesso',p:7,nome:'João de Braço Quebrado',curto:'Gesso',desc:'Roupa do dia a dia, braço engessado e tipoia.',preco:1500},
  {id:'vazio',p:24,historia:true,nome:'Imperador Vazio Eder',curto:'Imperador',desc:'A armadura negra do Imperador do Vazio.',preco:0}];
 // armaduras brancas dos oito: só aparecem (loja e seleção) depois de zerar o Modo História
 ['Lucas','Gabriel','David','Samuel','Isaac','Arthur','Walk','João'].forEach((n,i)=>SKINS.push({id:'armadura'+i,p:i,zerou:true,nome:n+' de Armadura',curto:'Armadura',desc:'A armadura branca do despertar: capa e detalhes na cor de '+n+'.',preco:2000}));
@@ -416,11 +421,14 @@ const skinVisivel=k=>!k.zerou||cap6||TESTE||skins.includes(k.id);
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
  if(sk=='armadura'+i)sk='armadura';
- const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
+ const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,heroi={heroi_ana:15,heroi_joyce:8,heroi_jheny:13}[sk]===i,pao=sk=='paodequeijo'&&i==19,gesso=sk=='gesso'&&i==7,casa=heroi||pao||gesso||sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  if(i==0){est=7;cab='#17100c'}
  // roupas do dia a dia: [camiseta, calça ou bermuda, tênis, é bermuda?]
  const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]||{8:['#f08aa8','#3b5b8c','#f4f4f4'],13:['#f4f4f4','#33486b','#ff2f6d',1],14:['#8d929c','#2c3f66','#e8e8ee'],15:['#f2c42c','#4a6a9a','#ffffff'],19:['#8a3fd0','#2f3138','#f4f4f4']}[i]:0;
  if(casa){top=dia[0];calca=dia[1];pe=dia[2]}
+ if(heroi){[top,calca,pe,det]={15:['#c0202f','#2a1830','#ffc83d','#ffc83d'],8:['#0d7fa6','#0a4f6e','#ffd24a','#ffd24a'],13:['#ff2f6d','#1b1d2b','#d8ff3a','#d8ff3a']}[i];dia[3]=0}
+ if(gesso){top='#7d8591';calca='#34507a';pe='#f4f4f4';dia[3]=0}
+ if(pao){top='#e9ad45';calca='#6a4a2a';pe='#8a5a2c';dia[3]=0}
  if(heroina){top='#173055';calca='#122340';pe='#e9eef5';det='#35e0ff'}
  if(craque){barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
  if(supremo){top='#f4f4f8';calca='#e6e7ee';pe='#f8f8fb'}
@@ -725,6 +733,28 @@ function modelo(i,sk=vestida[i]){
   [-4,0,4].forEach(z=>peca(t,'s','#fff8f0',2.4,2.4,2.4,10.4,z?17:15.5,z,0));
   peca(h,'k','#ffd24a',12,4,12,-1,13,0);for(let k=0;k<5;k++){const a=k*1.2566;peca(h,'b','#ffd24a',2,k?4:7,2,Math.cos(a)*5-1,17,Math.sin(a)*5)}peca(h,'s',det,3,3,3,5.5,13,0,0);
   const m=no(bracos[1],0,-17,0),haste=no(m,2,0,0);haste.rotation.z=-1.57;peca(haste,'c','#d8a830',2.2,40,2.2,0,6,0);peca(haste,'b','#ffd24a',2,2,13,0,26,0);[-5.5,0,5.5].forEach(z=>peca(haste,'b','#ffd24a',2,z?9:12,2,0,z?30:32,z))}
+ if(heroi){
+  [-5.8,5.8].forEach(z=>peca(h,'b',det,1.4,2.4,5,9.6,5,z,0));peca(h,'b',det,1.4,2,6,10,5,0,0);[-9.8,9.8].forEach(z=>peca(h,'b',det,12,2,1.4,3,3,z,0));
+  peca(t,'k',det,lg+1.4,2.4,lg+4.4,0,2,0,0);peca(t,'k',det,9,2.4,11,0,18.6,0);const fx_=lg/2+2.6;
+  if(i==15){peca(t,'b',det,1.4,8,1.8,fx_,9,0,0);peca(t,'s',det,1.8,5,4.4,fx_,15,0,0)}
+  if(i==8){const x=i==8?fx_+1.5:fx_;peca(t,'b',det,1.6,11,1.6,x,10.5,0,0);peca(t,'b',det,1.6,1.6,9,x,14,0,0);[-4,0,4].forEach(z=>peca(t,'n',det,2,5,2,x,z?16.8:17.6,z,0))}
+  if(i==13){peca(t,'b',det,1.4,7,2.6,fx_,13,1,0).rotation.x=.6;peca(t,'b',det,1.4,2,5,fx_,10.5,0,0);peca(t,'b',det,1.4,7,2.6,fx_,8,-1,0).rotation.x=.6}
+  bracos.forEach(b=>{peca(b,'c',det,i==8?8.6:6.2,8,i==8?8.6:6.2,0,-13,0)});
+  pernas.forEach(p=>{const w=i==8?11.4:7.4;peca(p,'c',det,w,8,w,0,-15.5,0);if(i==13)peca(p,'n',det,2,8,4,-4,-12,0,0).rotation.z=.9});
+  if(i!=13&&!capa){capa=no(t,i==8?-13:-8,18,0);peca(capa,'b',i==15?det:'#3fe0d0',1.4,30,lg+5,0,-15,0,0)}}
+ if(pao){
+  const massa='#eab04a',tostado='#b8742a',claro='#f8d88a';
+  peca(t,'s',massa,31,29,33,0,7,0);peca(q,'s',massa,24,14,26,0,-1,0,0);
+  [[14,12,5,tostado,6],[13,3,-9,tostado,5],[15,6,1,claro,5],[9,17,-10,claro,6],[10,-2,9,tostado,4],[3,19,11,tostado,5],[5,2,15,claro,5],[-13,13,7,tostado,6],[-12,2,-8,claro,6],[13,14,-6,tostado,3]].forEach(([x,y,z,c_,r])=>peca(t,'s',c_,r,r*.8,r,x,y,z,0));
+  bracos.forEach(b=>b.position.z=Math.sign(b.position.z)*17.5);
+  // chapeuzinho de pão de queijo
+  peca(h,'s',massa,17,10,17,-2,12,0);peca(h,'s',tostado,5,3,5,0,16.4,3,0);peca(h,'s',claro,4,3,4,-5,15.6,-4,0)}
+ if(gesso){
+  const branco='#f4f2ea',pano='#2f5fb0';bracos[1].visible=false;const z=lg/2+2.5;
+  peca(t,'s',top,7,7,7,0,16,z);peca(t,'c',top,5.5,10,5.5,0,11,z);
+  const ante=peca(t,'c',branco,7,15,7,6,6.5,z*.55);ante.rotation.set(.75,0,-1.15);
+  peca(t,'s',pele,5.6,5.6,5.6,11.5,9,1);
+  peca(t,'b',pano,2,6,12,9,3.6,z*.45,0).rotation.x=.3;peca(t,'b',pano,1.4,19,2.2,lg/2+2.4,12.5,2,0).rotation.x=-.5}
  if(sk=='armadura'||sk=='lendario'){
   const cor=['#c3122f','#e0569a','#2f7ad6','#6a4ad6','#2fa86a','#e8762c','#c8a018','#1fa8b8'][i%8],aco=sk=='lendario'?'#d8c06a':'#b8c0d0',fio=sk=='lendario'?'#fff0b0':cor;
   peca(t,'c',aco,lg+3.6,13,lg+6.4,0,11.6,0);peca(t,'k',fio,lg+4.4,1.6,lg+7.2,0,4.8,0,0);peca(t,'k',fio,lg+2.6,1.4,lg+5.4,0,18.4,0,0);
