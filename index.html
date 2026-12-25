@@ -313,6 +313,8 @@ textarea#cod{width:min(320px,80vw);box-sizing:border-box;border-radius:10px;bord
 @media (orientation:portrait){#nome{max-width:calc(100% - 132px)!important}}
 #opcoes #jogar{font-size:26px!important}
 @media (max-height:420px){#opcoes #jogar{font-size:22px!important}}
+#brinde{position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:20;width:min(320px,86vw);box-sizing:border-box;padding:8px 12px;border:2px solid #ffc83d;border-radius:14px;background:#160b26f2;color:#fff;font:700 13px system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0}
+#brinde p{margin:3px 0}#brinde.vai{animation:brinde 4.5s ease forwards}@keyframes brinde{0%{opacity:0;margin-top:14px}8%,85%{opacity:1;margin-top:0}100%{opacity:0;visibility:hidden}}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -4264,6 +4266,15 @@ const CONQUISTAS=[
  ['n3','⭐','Três estrelas','Leve um lutador ao nível 3',1,()=>P.filter((_,i)=>nivelDe(i)==3).length,250],
  ['e8','🎭','Versátil','Lute com 8 lutadores diferentes',8,()=>new Set(['cpu','torre','historia'].flatMap(m=>Object.keys(est.usos[m]))).size,250],
  ['m10','📅','Cria dedicado','Complete 10 missões diárias',10,()=>extra.cont.missao,300]];
+// Modo História: só o número do capítulo, sem nomes, lugares ou acontecimentos, para não dar spoiler
+const FEITOS_HISTORIA=[()=>livres_.includes(10),()=>livres_.includes(12),()=>castelo,()=>livres_.includes(16),()=>cap4,()=>cap5];
+[['h0','📖','Era uma vez...','Conclua o Prólogo',100],['h1','📘','Primeira página virada','Conclua o Capítulo 1',150],['h2','📗','Pegando o ritmo','Conclua o Capítulo 2',150],['h3','📙','Metade do caminho','Conclua o Capítulo 3',200],['h4','📕','Sem parar agora','Conclua o Capítulo 4',200],['h5','📔','Última página','Conclua o Capítulo 5',300]]
+ .forEach(([id,ic,nome,desc,premio_],k)=>CONQUISTAS.push([id,ic,nome,desc,1,()=>FEITOS_HISTORIA[k]()?1:0,premio_]));
+CONQUISTAS.push(['htudo','🌟','Resenha completa','Conclua o Prólogo e os 5 capítulos',6,()=>FEITOS_HISTORIA.filter(f=>f()).length,500],
+ ['hdif','🔥','Leitor casca-grossa','Vença 5 lutas da história no Difícil',5,()=>est.historia.dificil[0],300]);
+// aviso rápido do que foi conquistado fora de uma luta
+function mostrarAvisos(){if(!avisos.length)return;const q=avisos.length;let d=document.getElementById('brinde');if(!d){d=document.createElement('div');d.id='brinde';document.body.append(d)}
+ d.innerHTML=(q>3?avisos.slice(0,3).concat('e mais '+(q-3)+' em 🎯 Missões'):avisos).map(a=>'<p>'+a+'</p>').join('');avisos=[];d.classList.remove('vai');void d.offsetWidth;d.classList.add('vai')}
 // três missões por dia, sorteadas pela data (iguais para todo mundo no mesmo dia)
 const MISSOES=[['luta','Faça 3 lutas',3,30],['vitoria','Vença 2 lutas',2,50],['ult','Use o especial 3 vezes',3,40],['combo','Acerte 8 sequências de golpes',8,40],['bloq','Bloqueie 1 especial',1,60],['invicto','Vença uma luta sem perder round',1,60],['medio','Vença no Médio ou no Difícil',1,70],
  ['tanque','Vença com um Tanque',1,50],['assassino','Vença com um Assassino',1,50],['controlador','Vença com um Controlador',1,50],['lutador','Vença com um Lutador',1,50],['suporte','Vença com um Suporte',1,50],['invocador','Vença com um Invocador',1,50]];
@@ -4286,8 +4297,9 @@ function telaMetas(){
  tela('<div id="barra"><button id="voltar">Voltar</button><h2>🎯 Missões e Conquistas</h2></div><div id="estat"></div>');
  menu.classList.add('sel','loja');fundoPedra();mostrarMoedas();$('#voltar').onclick=()=>{ligar();clique();inicio()};
  const linha=(ic,nome,desc,tem,meta,premio_)=>`<div class="meta${tem>=meta?' feita':''}"><i>${tem>=meta?'✔':ic}</i><div><b>${nome}</b>${desc?`<span>${desc}</span>`:''}<em style="--p:${Math.min(100,100*tem/meta)}%"></em></div><small>${Math.min(tem,meta)}/${meta}<br>${premio_} ${MOEDA_IMG}</small></div>`;
+ const grupo=hist=>CONQUISTAS.filter(c=>(c[0][0]=='h')==hist).map(([id,ic,nome,desc,meta,quanto,premio_])=>linha(ic,nome,desc,extra.feitas.includes(id)?meta:quanto(),meta,premio_)).join('');
  $('#estat').innerHTML=`<section><h3>📅 Missões de hoje</h3>${lista.map(([,nome,meta,premio_],k)=>linha('🎯',nome,'',extra.dia.p[k],meta,premio_)).join('')}<p>Novas missões todo dia. O prêmio entra sozinho.</p></section>
-  <section><h3>🏅 Conquistas ${extra.feitas.length}/${CONQUISTAS.length}</h3>${CONQUISTAS.map(([id,ic,nome,desc,meta,quanto,premio_])=>linha(ic,nome,desc,extra.feitas.includes(id)?meta:quanto(),meta,premio_)).join('')}</section>`;
+  <section><h3>🏅 Conquistas ${extra.feitas.length}/${CONQUISTAS.length}</h3>${grupo(false)}</section><section><h3>📖 Modo História</h3>${grupo(true)}</section>`;
  avisos=[]}
 // ===== backup: o progresso vira um código que pode ser levado para outro aparelho =====
 const paraBase64=t=>btoa(unescape(encodeURIComponent(t))),deBase64=t=>decodeURIComponent(escape(atob(t)));
@@ -4629,8 +4641,10 @@ function inicio(){
  dupla.forEach((i,n)=>{const d=document.createElement('figure'),t=document.createElement('figcaption');t.textContent=P[i][0];d.append(lutador(i,n?-1:1,'guarda'),t);$('#duelo').append(d)});
  const j=botao('▶ JOGAR',modos);j.id='jogar';$('#opcoes').append(j);
  const cantos=document.createElement('div');cantos.id='cantos';menu.append(cantos);
- [['conta_','👤','Conta',()=>telaContas()],['metas_','🎯','Missões',telaMetas],['loja_','🛒','Loja',()=>loja()],['tutorial_','🎓','Tutorial',comecarTutorial]].forEach(([id,ic,nome,fn])=>{const q=botao('',()=>{ligar();clique();fn()});q.id=id;q.innerHTML=ic+'<small>'+nome+'</small>';q.setAttribute('aria-label',nome);cantos.append(q)})}
+ [['conta_','👤','Conta',()=>telaContas()],['metas_','🎯','Missões',telaMetas],['loja_','🛒','Loja',()=>loja()],['tutorial_','🎓','Tutorial',comecarTutorial]].forEach(([id,ic,nome,fn])=>{const q=botao('',()=>{ligar();clique();fn()});q.id=id;q.innerHTML=ic+'<small>'+nome+'</small>';q.setAttribute('aria-label',nome);cantos.append(q)});
+ if(extra&&est){conferirConquistas();if(avisos.length){salvar();mostrarAvisos();mostrarMoedas()}}}
 // os modos de jogo ficam atrás do botão Jogar
+// (ao voltar ao menu, entrega as conquistas pendentes, como as de fim de capítulo)
 function modos(){
  ligar();torneio=null;torre=null;treino=false;
  telaLogin('<h2>Modos de jogo</h2>');menu.classList.add('dif');
