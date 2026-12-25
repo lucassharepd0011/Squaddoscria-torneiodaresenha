@@ -4255,7 +4255,7 @@ function assentar(){
 function limparExtra(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),o=e&&typeof e=='object'?e:{},d=o.dia&&typeof o.dia=='object'?o.dia:{};
  return{cont:Object.fromEntries(['vitoria','ult','combo','bloq','invicto','perfeito','torre','torneio','missao'].map(k=>[k,n(o.cont&&o.cont[k])])),
   feitas:Array.isArray(o.feitas)?[...new Set(o.feitas.filter(x=>typeof x=='string'&&/^[a-z0-9]{1,12}$/.test(x)))]:[],
-  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>k==11||k==12||k==13))]:[]}}
+  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>k===0||k===1))]:[]}}
 const soma_=(m,k)=>Object.values(est[m]).reduce((a,l)=>a+l[k],0);
 const vitoriasTotais=()=>soma_('cpu',0)+soma_('torre',0)+soma_('historia',0);
 // [id, ícone, nome, o que fazer, meta, quanto já tem, prêmio]
@@ -4282,6 +4282,11 @@ const FEITOS_HISTORIA=[()=>livres_.includes(10),()=>livres_.includes(12),()=>cas
  .forEach(([id,ic,nome,desc,premio_],k)=>CONQUISTAS.push([id,ic,nome,desc,1,()=>FEITOS_HISTORIA[k]()?1:0,premio_]));
 CONQUISTAS.push(['htudo','🌟','Resenha completa','Conclua o Prólogo e os 5 capítulos',6,()=>FEITOS_HISTORIA.filter(f=>f()).length,500],
  ['hdif','🔥','Leitor casca-grossa','Vença 5 lutas da história no Difícil',5,()=>est.historia.dificil[0],300]);
+// Loja: todos os visuais, personagens e mapas à venda
+const itensDaLoja=()=>[...SKINS.map(k=>skins.includes(k.id)),...Object.keys(PRECO).map(i=>livres_.includes(+i)),...Object.keys(PRECO_MAPA).map(k=>extra.mapas.includes(+k))];
+CONQUISTAS.push(['loja','🛍️','Zerou a loja','Compre todos os itens da Loja',SKINS.length+Object.keys(PRECO).length+Object.keys(PRECO_MAPA).length,()=>itensDaLoja().filter(Boolean).length,500]);
+// a última: todas as outras. Fica no fim da lista para ser conferida depois delas
+CONQUISTAS.push(['tudo','🐐','Lenda do Squad','Complete todas as outras conquistas',CONQUISTAS.length,()=>CONQUISTAS.filter(c=>c[0]!='tudo'&&extra.feitas.includes(c[0])).length,1000]);
 // aviso rápido do que foi conquistado fora de uma luta
 function mostrarAvisos(){if(!avisos.length)return;const q=avisos.length;let d=document.getElementById('brinde');if(!d){d=document.createElement('div');d.id='brinde';document.body.append(d)}
  d.innerHTML=(q>3?avisos.slice(0,3).concat('e mais '+(q-3)+' em 🎯 Missões'):avisos).map(a=>'<p>'+a+'</p>').join('');avisos=[];d.classList.remove('vai');void d.offsetWidth;d.classList.add('vai')}
@@ -4600,6 +4605,7 @@ function vitrineDeCompras(){
  $('#vitrines').append(sec)}
 function loja(msg,quem){
  if(quem!==undefined)abaLoja=quem;
+ if(extra&&est){conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
  const donos=[...new Set(SKINS.map(k=>k.p))];donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
  const antes=$('#vitrines'),onde=antes?antes.scrollTop:0;
  tela('<div id="barra"><button id="voltar">Voltar</button><h2>🛒 Loja</h2></div><div id="secoes-loja"></div><div id="abas"></div><p id="msg"></p><div id="vitrines"></div>');
