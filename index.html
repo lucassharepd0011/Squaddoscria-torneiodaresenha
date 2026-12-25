@@ -410,8 +410,12 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
  {id:'supremo',p:0,nome:'Lucas Ditador Supremo',curto:'Supremo',desc:'Deus imperador da resenha: armadura branca, manto escarlate, diadema de ouro, cetro e um planeta na mão.',preco:3000},
  {id:'heroina',p:14,nome:'Emily Super-Heroína',curto:'Heroína',desc:'Versão de outro universo: traje tecnológico com linhas de energia, visor, ombreiras e capa.',preco:1500},
  {id:'vazio',p:24,historia:true,nome:'Imperador Vazio Eder',curto:'Imperador',desc:'A armadura negra do Imperador do Vazio.',preco:0}];
+// armaduras brancas dos oito: só aparecem (loja e seleção) depois de zerar o Modo História
+['Lucas','Gabriel','David','Samuel','Isaac','Arthur','Walk','João'].forEach((n,i)=>SKINS.push({id:'armadura'+i,p:i,zerou:true,nome:n+' de Armadura',curto:'Armadura',desc:'A armadura branca do despertar: capa e detalhes na cor de '+n+'.',preco:2000}));
+const skinVisivel=k=>!k.zerou||cap6||TESTE||skins.includes(k.id);
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
+ if(sk=='armadura'+i)sk='armadura';
  const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  if(i==0){est=7;cab='#17100c'}
  // roupas do dia a dia: [camiseta, calça ou bermuda, tênis, é bermuda?]
@@ -5452,7 +5456,7 @@ function vitrineDeCompras(){
 function loja(msg,quem){
  if(quem!==undefined)abaLoja=quem;
  if(extra&&est){conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
- const donos=[...new Set(SKINS.map(k=>k.p))];donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
+ const donos=[...new Set(SKINS.filter(skinVisivel).map(k=>k.p))];donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
  const antes=$('#vitrines'),onde=antes?antes.scrollTop:0;
  tela('<div id="barra"><button id="voltar">Voltar</button><h2>🛒 Loja</h2></div><div id="secoes-loja"></div><div id="abas"></div><p id="msg"></p><div id="vitrines"></div>');
  menu.classList.add('sel','loja');fundoPedra();
@@ -5463,7 +5467,7 @@ function loja(msg,quem){
  const secoes={},marcar=i=>{abaLoja=i;[...$('#abas').children].forEach((b,n)=>{const eu=donos[n]==i;if(eu&&!b.classList.contains('ativo'))$('#abas').scrollLeft=b.offsetLeft-$('#abas').offsetLeft-20;b.classList.toggle('ativo',eu)})};
  donos.forEach(i=>{const b=document.createElement('button');b.textContent=i==VAZIO&&trancado(i)?'???':P[i][0];b.style.setProperty('--cor','#ffc83d');b.onclick=()=>{ligar();clique();marcar(i);$('#vitrines').scrollTop=secoes[i].offsetTop};$('#abas').append(b)});
  donos.forEach(i=>{
-  const preso=trancado(i),vazio=i==VAZIO&&preso,todas=SKINS.filter(k=>k.p==i),deles=todas.filter(k=>!k.historia),meus=deles.filter(k=>skins.includes(k.id)).length,sec=document.createElement('section');
+  const preso=trancado(i),vazio=i==VAZIO&&preso,todas=SKINS.filter(k=>k.p==i&&skinVisivel(k)),deles=todas.filter(k=>!k.historia),meus=deles.filter(k=>skins.includes(k.id)).length,sec=document.createElement('section');
   sec.className='secao';sec.innerHTML='<h3><b></b><span></span></h3><div class="grade"></div>';secoes[i]=sec;
   sec.querySelector('h3 b').textContent=vazio?'???':P[i][0];
   sec.querySelector('h3 span').textContent=preso?'🔒 Libere no Modo História':!deles.length?'Visual de história':meus==deles.length?'✔ Coleção completa':meus+' de '+deles.length+' visual comprado';
@@ -5578,7 +5582,7 @@ function realinhar(){const r=$('#rolo');if(!r)return;const i=escolhido;ajustar()
 addEventListener('resize',()=>{realinhar();setTimeout(realinhar,300)});
 // troca de visual direto na seleção de personagens; o que não foi comprado leva à Loja
 function seletorDeSkin(i,quadro){const d=document.createElement('div');d.className='visuais';
- [{id:'',curto:'Original'},...SKINS.filter(k=>k.p==i)].forEach(k=>{const tem=!k.id||skins.includes(k.id)||!!(k.historia&&TESTE),b=document.createElement('button');
+ [{id:'',curto:'Original'},...SKINS.filter(k=>k.p==i&&skinVisivel(k))].forEach(k=>{const tem=!k.id||skins.includes(k.id)||!!(k.historia&&TESTE),b=document.createElement('button');
   b.textContent=!tem&&k.historia?'🔒 ???':(tem?'':'🔒 ')+k.curto;b.dataset.sk=k.id;b.classList.toggle('ativo',(vestida[i]||'')==k.id);
   b.onclick=()=>{ligar();clique();
    const marcar=()=>[...d.children].forEach(c=>c.classList.toggle('ativo',c==b)),tela_=quadro.querySelector('canvas,.sombra-skin');
@@ -5613,7 +5617,7 @@ function escolher(){
    <ul>${p[12].map((h,k)=>`<li><b>${h.split(':')[2]||h.split(':')[0]}</b> ${RESUMO[i][k]}</li>`).join('')}</ul><p><b class="ult">Ultimate:</b> ${p[13]}</p>${coroados.includes(i)?`<p><b>💎 Estrela Diamante:</b> ${BONUS}</p>`:''}</div>`;
   pg.firstChild.append(lutador(i,1,'frente'));
   const [nl,cl]=lado(i),selo=document.createElement('span');selo.className='lado';selo.textContent=nl;selo.style.color=selo.style.borderColor=cl;pg.firstChild.append(selo);
-  SKINS.filter(k=>k.p==i).length&&seletorDeSkin(i,pg.firstChild);
+  SKINS.filter(k=>k.p==i&&skinVisivel(k)).length&&seletorDeSkin(i,pg.firstChild);
   const ok=document.createElement('button');ok.textContent='Escolher '+p[0];
   if(HISTORIA.includes(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent=i==16?'🔒 Conclua o Capítulo 3':i==12?'🔒 Conclua o Capítulo 1':'🔒 Conclua o Prólogo';ok.disabled=true}
   if(porCodigo(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Desbloqueie com um código';ok.disabled=true}
