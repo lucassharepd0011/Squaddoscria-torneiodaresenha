@@ -637,8 +637,8 @@ function posar(m,pose,dir,t){
  m.rotation.y=dir>0?-.5:Math.PI+.5;u.c.rotation.z=pose=='ko'?1.55:0;u.c.position.y=pose=='ko'?8:0;
  u.q.position.y=pose=='sit'?9:pose=='crouch'?14:22+(anda?Math.abs(s)*2:0);if(pose=='guarda'){u.q.position.y=19;u.t.rotation.z=-.12;u.pernas.forEach((p,n)=>p.rotation.z=n?.55:-.5);u.bracos.forEach((b,n)=>b.rotation.z=n?1.5:1)}
  if(pose=='guarda')return;
- if(pose=='frente'||pose=='festa'){m.rotation.y=-Math.PI/2;u.t.position.y=0;u.t.rotation.z=0;u.pernas.forEach((p,n)=>p.rotation.set(n?-.1:.1,0,0));
-  u.bracos.forEach((b,n)=>b.rotation.set((n?-1:1)*(pose=='festa'?2.5:.3),0,0));if(u.capa)u.capa.rotation.z=-.15;return}
+ if(pose=='frente'||pose=='festa'||pose=='trofeu'){m.rotation.y=-Math.PI/2;u.t.position.y=0;u.t.rotation.z=0;u.pernas.forEach((p,n)=>p.rotation.set(n?-.1:.1,0,0));
+  u.bracos.forEach((b,n)=>b.rotation.set((n?-1:1)*(pose=='trofeu'?2.85:pose=='festa'?2.5:.3),0,0));if(u.capa)u.capa.rotation.z=-.15;return}
  u.t.position.y=pose=='idle'?Math.sin(t*.08):0;
  u.t.rotation.z=pose=='atk'?-.25:pose=='hit'?.35:pose=='run'?-.3:pose=='crouch'?-.3:0;
  u.pernas.forEach((p,n)=>p.rotation.z=pose=='sit'?1.55:pose=='jump'?(n?1:-.4):pose=='crouch'?(n?1:-.8):pose=='atk'?(n?.5:-.4):anda?(n?s:-s):(n?.18:-.18));
@@ -4296,7 +4296,7 @@ function telaBackup(restaurar){
 // ===== finalização: cena cômica do vencedor depois da luta =====
 // [nome do golpe, frase, o que voa, cor] na ordem dos personagens
 const FINAIS=[
-['Decreto Sertanejo','Tá decretado: perdeu! Aqui quem manda sou eu!',['🎤','🤠','🎶'],'#ffc83d'],
+['Decreto Sertanejo','Ajoelhe-se perante o Ditador Supremo!',['🎤','🤠','🎶'],'#ffc83d'],
 ['Beijinho de Despedida','Não chora não... o próximo da fila sou eu que consolo.',['💘','⚽','🌹'],'#ff4f8b'],
 ['Lição de Antigamente','No meu tempo, apanhava e ainda agradecia. Ai, meu joelho!',['🕰️','👴','🦴'],'#a970ff'],
 ['Soneca Esmagadora','Pronto, acabou. Me acorda só na hora do lanche.',['💤','🛏️','🥱'],'#8ad0ff'],
@@ -4368,6 +4368,61 @@ function finalizacao(v,p,depois){
  // o primeiro meio segundo ignora toques, para os botões da luta não pularem a cena sem querer
  const aberta=performance.now();c.onpointerdown=()=>{if(performance.now()-aberta>600)acabar()};
  requestAnimationFrame(quadro)}
+// cerimônia do campeão do torneio: o troféu desce, o lutador pega e ergue sobre a cabeça
+function cerimonia(i,depois){
+ tela('<canvas id="taca" style="position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer"></canvas>');menu.classList.add('vitoria');
+ const m=document.getElementById('moedas');if(m)m.style.display='none';
+ const c=$('#taca'),x=c.getContext('2d'),w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;x.scale(dpr,dpr);
+ const frente=lutador(i,1,'frente'),ergue=lutador(i,1,'trofeu');
+ // acha a mão do personagem (ponto mais à direita da metade de cima) e o topo da cabeça
+ const px=ergue.getContext('2d').getImageData(0,0,480,600).data,cheio=(a,b)=>px[(b*480+a)*4+3]>128;
+ let maoX=360,maoY=180,topo=60;
+ busca:for(let a=479;a>240;a--){const ys=[];for(let b=0;b<390;b+=2)if(cheio(a,b))ys.push(b);if(ys.length>8){maoX=a-22;maoY=ys[ys.length>>1];break busca}}
+ cabeca:for(let b=0;b<600;b+=2)for(let a=200;a<280;a+=4)if(cheio(a,b)){topo=b;break cabeca}
+ const chao=h*(w>h?.96:.9),fh=Math.min(h*(w>h?.56:.46),w*.85),lw=fh*.8,u=fh/600,cx=w/2;
+ const lim=t=>t<0?0:t>1?1:t,fase=(a,b,s)=>lim((s-a)/(b-a)),suave=t=>t*t*(3-2*t),mola=t=>t<=0?0:t>=1?1:1-Math.cos(t*9)*Math.pow(1-t,3);
+ const titulo=(t,cy,tam,k)=>{if(tam<2)return;const fonte=p=>x.font='900 '+p+'px Bungee,system-ui,sans-serif';fonte(tam);while(tam>10&&x.measureText(t).width>w-24)fonte(--tam);x.textAlign='center';x.textBaseline='middle';x.lineWidth=tam/4;x.lineJoin='round';x.strokeStyle='#160b26';x.strokeText(t,cx,cy);x.fillStyle=k;x.fillText(t,cx,cy)};
+ const taca=(tx,base,e)=>{const a=fh*.3*e,l=a*.95;x.save();x.translate(tx,base);
+  const ouro=x.createLinearGradient(-l/2,0,l/2,0);ouro.addColorStop(0,'#a86a00');ouro.addColorStop(.35,'#ffe680');ouro.addColorStop(.55,'#ffc21f');ouro.addColorStop(1,'#8a5200');
+  x.fillStyle=ouro;x.strokeStyle='#3a2000';x.lineWidth=Math.max(1.5,a*.025);x.lineJoin='round';
+  const forma=f=>{x.beginPath();f();x.closePath();x.fill();x.stroke()};
+  forma(()=>x.rect(-l*.3,-a*.14,l*.6,a*.14));forma(()=>x.rect(-l*.21,-a*.24,l*.42,a*.1));
+  forma(()=>{x.moveTo(-l*.09,-a*.24);x.lineTo(-l*.06,-a*.45);x.lineTo(l*.06,-a*.45);x.lineTo(l*.09,-a*.24)});
+  forma(()=>{x.moveTo(-l*.4,-a);x.bezierCurveTo(-l*.4,-a*.62,-l*.2,-a*.43,0,-a*.43);x.bezierCurveTo(l*.2,-a*.43,l*.4,-a*.62,l*.4,-a)});
+  forma(()=>x.ellipse(0,-a,l*.44,a*.06,0,0,7));
+  x.fillStyle='#fff8';x.beginPath();x.ellipse(-l*.23,-a*.76,l*.045,a*.16,.25,0,7);x.fill();
+  x.fillStyle='#fff';x.font='700 '+a*.26+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('★',0,-a*.72);
+  x.fillStyle='#3a2000';x.font='900 '+a*.085+'px system-ui,sans-serif';x.fillText('CAMPEÃO',0,-a*.07);x.restore();return{a,l}};
+ // alças compridas que descem da taça até as mãos
+ const alcas=(tx,base,a,l,hx,hy)=>{[-1,1].forEach(d=>[['#3a2000',a*.11],['#ffc21f',a*.065]].forEach(([k,g_])=>{x.strokeStyle=k;x.lineWidth=g_;x.lineCap='round';x.beginPath();x.moveTo(tx+d*l*.38,base-a*.9);x.bezierCurveTo(tx+d*(hx+l*.2),base-a*1.02,tx+d*(hx+l*.08),base-a*.4,tx+d*hx,hy);x.stroke()}))};
+ let ini=null,fim_=false,tocou=0;
+ const acabar=()=>{if(fim_)return;fim_=true;depois()};
+ const quadro=agora=>{if(fim_||!c.isConnected)return;if(ini==null)ini=agora;const s=(agora-ini)/1000;
+  const toca=(n,t,f)=>{if(s>t&&tocou<n){tocou=n;f()}};
+  toca(1,.1,()=>som([196,262],.5));toca(2,1.2,()=>som([262,330,392],.4));toca(3,2.1,()=>{som([523,659,784],.9);som([262,330,392],1.2,.35)});
+  x.fillStyle='#0b0616';x.fillRect(0,0,w,h);
+  const f=x.createRadialGradient(cx,h*.45,10,cx,h*.45,Math.max(w,h)*.7);f.addColorStop(0,'#ffc83d'+(s>2.1?'88':'44'));f.addColorStop(1,'#0b0616');x.fillStyle=f;x.fillRect(0,0,w,h);
+  x.fillStyle='#ffe68022';for(let k=0;k<14;k++){const a=k*.4488+s*.3,r=Math.max(w,h);x.beginPath();x.moveTo(cx,h*.45);x.arc(cx,h*.45,r,a,a+.16);x.fill()}
+  // pódio
+  x.fillStyle='#2a1650';x.fillRect(cx-lw*.62,chao-fh*.02,lw*1.24,h);x.fillStyle='#ffc83d';x.fillRect(cx-lw*.62,chao-fh*.02,lw*1.24,4);
+  const ergueu=suave(fase(1.3,2.1,s)),pulo=s>2.4?Math.abs(Math.sin((s-2.4)*4.5))*fh*.035:0,pe=chao-pulo,alto=pe-fh;
+  x.drawImage(s<1.55?frente:ergue,cx-lw/2,alto,lw,fh);
+  // o troféu: desce do céu até a barriga e depois sobe acima da cabeça
+  const barriga=alto+fh*.78,cima=alto+topo*u+fh*.015,desce=mola(fase(.2,1.2,s));
+  const base=s<1.3?barriga-(1-desce)*h*.9:barriga+(cima-barriga)*ergueu;
+  if(s>1.55){const a=fh*.3,l=a*.95;alcas(cx,base,a,l,(maoX-240)*u,alto+maoY*u)}
+  const{a}=taca(cx,base,1);
+  if(s>2.1){for(let k=0;k<7;k++){const q=(s*1.4+k*.37)%1,ang=k*2.4;x.globalAlpha=Math.sin(q*Math.PI);x.fillStyle='#fff';x.font=fh*.07*Math.sin(q*Math.PI)+4+'px system-ui';x.textAlign='center';x.fillText('✦',cx+Math.cos(ang)*a*.75,base-a*.65+Math.sin(ang)*a*.5)}x.globalAlpha=1;
+   for(let k=0;k<5;k++){const q=((s-2.1)*.9+k*.23)%1,fx_=w*[.14,.86,.25,.76,.5][k],fy=h*[.3,.26,.52,.56,.2][k];x.globalAlpha=1-q;x.fillStyle=['#ffc83d','#ff4f8b','#39d0ff','#8fe04a','#fff'][k];for(let n=0;n<14;n++){x.beginPath();x.arc(fx_+Math.cos(n*.449)*q*70,fy+Math.sin(n*.449)*q*70+q*q*22,3.2*(1-q)+.5,0,7);x.fill()}}x.globalAlpha=1;
+   for(let k=0;k<90;k++){const g_=s*4+k;x.fillStyle=['#ffc83d','#ff4f8b','#39d0ff','#8fe04a'][k%4];x.fillRect((k*61+Math.sin(g_)*24+w*3)%w,((k*47+(s-2.1)*(120+k%5*45))%(h+20))-10,4+Math.sin(g_*2)*3,8)}}
+  if(s>2.1&&s<2.35){x.fillStyle=`rgba(255,255,255,${.8*(1-fase(2.1,2.35,s))})`;x.fillRect(0,0,w,h)}
+  const tam=Math.min(34,h*.08);
+  titulo('CAMPEÃO DA RESENHA!',h*.08,Math.round(tam*mola(fase(2.1,2.6,s))),'#ffd84a');
+  titulo(P[i][0].toUpperCase(),h*.08+tam*1.15,Math.round(tam*.7*mola(fase(2.35,2.85,s))),'#fff');
+  if(s>3.2){x.globalAlpha=.6+Math.sin(s*5)*.4;x.textAlign='center';x.textBaseline='alphabetic';x.font='700 13px system-ui,sans-serif';x.fillStyle='#fff';x.fillText('toque para continuar',cx,h-8);x.globalAlpha=1}
+  if(s>12)return acabar();requestAnimationFrame(quadro)};
+ const aberta=performance.now();c.onpointerdown=()=>{if(performance.now()-aberta>1500)acabar()};
+ requestAnimationFrame(quadro)}
 // ===== torneio: 8 lutadores, quartas, semifinal e final =====
 let torneio=null;
 const FASES=['Quartas de final','Semifinal','Final'],PREMIO_TORNEIO={facil:80,medio:150,dificil:250};
@@ -4394,7 +4449,7 @@ function fimTorneio(w){
  const prox=[];for(let k=0;k<atual.length;k+=2)prox.push(k==0?atual[venceu?0:1]:atual[k+(Math.random()<.5?0:1)]);
  t.chaves.push(prox);t.fase++;
  if(!venceu){t.fora=true;while(t.chaves[t.chaves.length-1].length>1){const a=t.chaves[t.chaves.length-1],n=[];for(let k=0;k<a.length;k+=2)n.push(a[k+(Math.random()<.5?0:1)]);t.chaves.push(n)}}
- else if(t.fase==3){moedas+=PREMIO_TORNEIO[nivel];extra.cont.torneio++;ganho+=`<p class="moeda">${MOEDA_IMG}<b>+${PREMIO_TORNEIO[nivel]} de prêmio do Torneio</b></p>`;conferirConquistas();ganho+=tirarAvisos();salvar()}
+ else if(t.fase==3){moedas+=PREMIO_TORNEIO[nivel];extra.cont.torneio++;ganho+=`<p class="moeda">${MOEDA_IMG}<b>+${PREMIO_TORNEIO[nivel]} de prêmio do Torneio</b></p>`;conferirConquistas();ganho+=tirarAvisos();salvar();return cerimonia(t.eu,telaTorneio)}
  telaTorneio();som(venceu?[392,523,659]:[220,165],.7)}
 // ===== tutorial: aprende jogando, um passo de cada vez =====
 let tutorial=null,aprendendo=false;
@@ -4817,7 +4872,7 @@ function vitoria(w){
 function resultado(w){
  const l=F[1-w.n],perdeu=modo==1&&w.n==1,titulo=modo==2?'Jogador '+(w.n+1)+' venceu':perdeu?'Você perdeu':'Vitória!';
  tela(`<canvas id="fundo"></canvas><div id="confete"></div><div id="campeao"></div><div id="resultado">
-  <h1>${titulo}</h1><h2>${P[w.i][0]}</h2><p>${P[w.i][1]}</p><p class="frase">“${FICHA[w.i][3]}”</p>
+  <h1>${titulo}</h1><h2>${P[w.i][0]}</h2><p>${P[w.i][1]}</p><p class="frase">“${w.i?FICHA[w.i][3]:FINAIS[0][1]}”</p>
   <p id="placar">${w.v} x ${l.v} contra ${P[l.i][0]}</p>${ganho}</div><div id="acoesv"></div>`);
  menu.classList.add('vitoria');masmorra($('#fundo'));$('#campeao').append(lutador(w.i,1,'festa'));
  if(!perdeu)for(let k=0;k<40;k++){const c=document.createElement('i');c.style.cssText=`left:${Math.random()*100}%;background:${['#ffc83d','#ff4f8b','#39d0ff','#8fe04a'][k%4]};animation-delay:${-Math.random()*3}s;animation-duration:${2+Math.random()*2}s`;$('#confete').append(c)}
