@@ -379,7 +379,7 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
  {id:'churrasqueiro',p:10,nome:'Carmon Churrasqueiro',curto:'Churrasco',desc:'Avental, boné, chinelo, espeto na mão e latinha gelada.',preco:1500},
  {id:'academia',p:3,nome:'Samuel Rato de Academia',curto:'Maromba',desc:'Músculos exagerados, regata cavada, cinturão de treino e halter na mão.',preco:1500},
  {id:'galatico',p:1,nome:'Gabriel Galático',curto:'Galático',desc:'Uniforme branco de gala, escudo no peito e a camisa 10 nas costas.',preco:1500},
- {id:'supremo',p:0,nome:'Lucas Ditador Supremo',curto:'Supremo',desc:'Deus imperador da resenha: coroa solar, manto escarlate, armadura dourada, cetro e um planeta na mão.',preco:3000}];
+ {id:'supremo',p:0,nome:'Lucas Ditador Supremo',curto:'Supremo',desc:'Deus imperador da resenha: armadura branca, manto escarlate, diadema de ouro, cetro e um planeta na mão.',preco:3000}];
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
  const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&i<8,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
@@ -388,7 +388,7 @@ function modelo(i,sk=vestida[i]){
  const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]:0;
  if(casa){top=dia[0];calca=dia[1];pe=dia[2]}
  if(craque){barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
- if(supremo){top='#1a1230';calca='#120c22';pe='#e0ac2b'}
+ if(supremo){top='#f4f4f8';calca='#e6e7ee';pe='#f8f8fb'}
  if(galatico){top='#f8f8f6';calca='#f1f1ee';pe='#17172a'}
  if(maromba){top='#e3242b';calca='#17171d';pe='#f4f4f4'}
  if(churras){top='#f4f1ea';calca='#33486b';pe='#1f7ad6'}
@@ -457,19 +457,17 @@ function modelo(i,sk=vestida[i]){
  else if(i==0&&!casa&&!supremo){capa=no(t,-7,18,0);peca(capa,'b','#1e9e45',1.5,34,22,0,-17,0);
   extra('#c92a2a',2,4,9,7,17,0);extra(det,2,4,5,6,1,0);const m=no(bracos[1],0,-17,0);peca(m,'c','#b8860b',3,9,3,4,0,0).rotation.z=-1.57;peca(m,'s',det,7,7,7,10,0,0)}
  if(supremo){
-  const ouro='#f2bc2f',ouro2='#a8740f',verm='#a50f26',escuro='#6a0818',luz='#ffe79a';
-  // coroa solar atrás da cabeça, diadema de ouro e olhos acesos
-  const sol=no(h,-8,3,0),aro=new V.Mesh(new V.TorusGeometry(16,1.5,8,36),mat(ouro));aro.rotation.y=Math.PI/2;sol.add(aro);
-  for(let k=0;k<9;k++){const a=-.5+k*(Math.PI+1)/8,d=new V.Vector3(0,Math.sin(a),Math.cos(a)),comp=k%2?7:11,r=peca(sol,'n',k%2?luz:ouro,3.6,comp,3.6,0,d.y*(17+comp/2),d.z*(17+comp/2));r.quaternion.setFromUnitVectors(new V.Vector3(0,1,0),d)}
+  const ouro='#f2bc2f',ouro2='#a8740f',verm='#a50f26',escuro='#6a0818',luz='#ffe79a',branco='#fbfbff',sombra_='#c9cdda';
+  // diadema de ouro e olhos acesos
   peca(h,'k',ouro,20.6,2.2,20.2,-.5,6.8,0,0);peca(h,'n','#ff3b4f',3,5,3,10,8.4,0,0);
   [-4,4].forEach(z=>peca(h,'s',luz,1,1.6,1.6,11,1,z,0));
   // peitoral e cinturão dourados, com a joia do império
-  extra(ouro,1.4,9,lg-1,lg/2+.7,13,0);extra(ouro2,1.6,1.4,lg-1,lg/2+.9,8.8,0);peca(t,'n','#ff3b4f',4,5,4,lg/2+2,14,0,0).rotation.z=Math.PI;peca(t,'n','#ff8a96',4,3,4,lg/2+2,18,0,0);
+  extra(branco,1.4,9,lg-1,lg/2+.7,13,0);extra(ouro,1.6,1.4,lg-1,lg/2+.9,8.8,0);extra(ouro,1.6,1,lg-1,lg/2+.9,17.6,0);peca(t,'n','#ff3b4f',4,5,4,lg/2+2,14,0,0).rotation.z=Math.PI;peca(t,'n','#ff8a96',4,3,4,lg/2+2,18,0,0);
   peca(t,'k',ouro,lg+1.6,3.4,lg+4.6,0,1.6,0,0);peca(q,'b',verm,1.4,17,7,lg/2+1.2,-7,0,0);[-4,4].forEach(z=>peca(q,'b',ouro,1.6,17,1,lg/2+1.3,-7,z,0));
   // ombreiras de imperador e gola alta
-  [-1,1].forEach(z=>{peca(t,'s',ouro,13,8,12,0,19,z*(lg/2+4),0);peca(t,'n',luz,4,9,4,0,25,z*(lg/2+6),0).rotation.x=z*.45;peca(t,'b',escuro,3,13,7,-8,24,z*6,0).rotation.x=z*.35});
-  bracos.forEach(b=>{peca(b,'k',ouro,6.8,6,6.8,0,-12,0,0);peca(b,'k',ouro2,7,1.2,7,0,-9,0,0)});
-  pernas.forEach(p=>{peca(p,'c',ouro,7.6,9,7.6,0,-15,0);peca(p,'s',ouro2,8,8,8,1,-10,0,0)});
+  [-1,1].forEach(z=>{peca(t,'s',branco,13,8,12,0,19,z*(lg/2+4),0);peca(t,'k',ouro,12,1.4,11.4,0,16.6,z*(lg/2+4),0);peca(t,'n',ouro,4,9,4,0,25,z*(lg/2+6),0).rotation.x=z*.45;peca(t,'b',escuro,3,13,7,-8,24,z*6,0).rotation.x=z*.35});
+  bracos.forEach(b=>{peca(b,'k',branco,6.8,6,6.8,0,-12,0,0);peca(b,'k',ouro,7,1.2,7,0,-9,0,0)});
+  pernas.forEach(p=>{peca(p,'c',branco,7.6,9,7.6,0,-15,0);peca(p,'s',sombra_,8,8,8,1,-10,0,0);peca(p,'k',ouro,8,1.2,8,0,-18,0,0)});
   // manto escarlate comprido com barra dourada
   capa=no(t,-8,19,0);peca(capa,'b',verm,1.6,37,26,0,-18,0);[-13,13].forEach(z=>peca(capa,'b',ouro,2,37,2,0,-18,z,0));peca(capa,'b',ouro,2,2.4,28,0,-36,0,0);peca(capa,'b',escuro,1.9,26,9,0,-17,0,0);
   // cetro imperial na mão da frente e um planeta em miniatura na outra
