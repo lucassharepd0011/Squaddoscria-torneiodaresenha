@@ -324,6 +324,7 @@ textarea#cod{width:min(320px,80vw);box-sizing:border-box;border-radius:10px;bord
 @media (orientation:portrait){#mapas{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#mapas button{font-size:9px!important;padding:2px!important}
 #secoes-loja{margin-top:8px}body.com-aba #secoes-loja{margin-top:40px}}
 .quem.vazio{position:relative;background:radial-gradient(ellipse 36% 42% at 50% 50%,#000 55%,#1a0b30 70%,#4a2a8633 85%,transparent)}
+.quem .sombra-skin{position:absolute;inset:0}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -393,10 +394,11 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
  {id:'churrasqueiro',p:10,nome:'Carmon Churrasqueiro',curto:'Churrasco',desc:'Avental, boné, chinelo, espeto na mão e latinha gelada.',preco:1500},
  {id:'academia',p:3,nome:'Samuel Rato de Academia',curto:'Maromba',desc:'Músculos exagerados, regata cavada, cinturão de treino e halter na mão.',preco:1500},
  {id:'galatico',p:1,nome:'Gabriel Galático',curto:'Galático',desc:'Uniforme branco de gala, escudo no peito e a camisa 10 nas costas.',preco:1500},
- {id:'supremo',p:0,nome:'Lucas Ditador Supremo',curto:'Supremo',desc:'Deus imperador da resenha: armadura branca, manto escarlate, diadema de ouro, cetro e um planeta na mão.',preco:3000}];
+ {id:'supremo',p:0,nome:'Lucas Ditador Supremo',curto:'Supremo',desc:'Deus imperador da resenha: armadura branca, manto escarlate, diadema de ouro, cetro e um planeta na mão.',preco:3000},
+ {id:'vazio',p:24,historia:true,nome:'Imperador Vazio Eder',curto:'Imperador',desc:'A armadura negra do Imperador do Vazio.',preco:0}];
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
- const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&i<8,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
+ const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&i<8,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  if(i==0){est=7;cab='#17100c'}
  // roupas do dia a dia: [camiseta, calça ou bermuda, tênis, é bermuda?]
  const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]:0;
@@ -404,6 +406,7 @@ function modelo(i,sk=vestida[i]){
  if(craque){barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
  if(supremo){top='#f4f4f8';calca='#e6e7ee';pe='#f8f8fb'}
  if(galatico){top='#f8f8f6';calca='#f1f1ee';pe='#17172a'}
+ if(imperador){top='#0e0d13';calca='#0e0d13';pe='#08070b';det='#23212c'}
  if(maromba){top='#e3242b';calca='#17171d';pe='#f4f4f4'}
  if(churras){top='#f4f1ea';calca='#33486b';pe='#1f7ad6'}
  if(rock){cab='#120c16';est=7;ocu=0;top='#1b1822';calca='#23212c';pe='#0b0a0e'}
@@ -461,6 +464,7 @@ function modelo(i,sk=vestida[i]){
   peca(h,'s',cab,21.2,8,20.2,-1.2,7.6,0,0);[-6,-3,0,3].forEach((z,k)=>{const m=peca(h,'s',cab,15,3.4,4.2,1.6,11-k*.15,z,0);m.rotation.y=-.45;m.rotation.z=-.12});peca(h,'s',cab,9,4.4,7,6.4,9,6.6,0).rotation.x=.5;peca(h,'b','#8a6a50',11,.5,.8,1,12,-7.6,0);[-9.6,9.6].forEach(z=>peca(h,'b',cab,6,9,1.6,-1,3,z,0));
   // cavanhaque e bigode bem definidos
   peca(h,'s',cab,4,4.6,6.4,8.2,-8.6,0,0);peca(h,'b',cab,1,.9,7.4,10.1,-3.9,0,0);[-3.4,3.4].forEach(z=>peca(h,'b',cab,1,4.4,.9,9.6,-5.8,z,0));
+  if(!imperador){
   // óculos Juliet: lentes espelhadas, armação de metal e hastes
   [-4.4,4.4].forEach(z=>{peca(h,'s',prata,1.8,4.4,8.2,10.6,1.3,z,0);peca(h,'s',lente,2,3.9,7.6,11,1.2,z,0);peca(h,'b','#7a5cff',.4,.7,2.8,12.1,2.2,z-1,0)});
   peca(h,'b',prata,1,1.2,2.6,11.2,2.8,0,0);[-9.6,9.6].forEach(z=>peca(h,'b',prata,11,1,.8,5,1.8,z,0));
@@ -471,6 +475,18 @@ function modelo(i,sk=vestida[i]){
   // relógio, pulseira e anéis
   peca(bracos[0],'k',ouro,6.4,3,6.4,0,-13.4,0,0);peca(bracos[0],'s',prata,3.4,3.4,3.4,3,-13.4,0,0);peca(bracos[1],'k',ouro,6,1.6,6,0,-13.6,0,0);bracos.forEach(b=>peca(b,'k',ouro,6.6,1,6.6,0,-18,0,0));
   pernas.forEach(p=>peca(p,'b',ouro,9,1,7.4,2,-21.6,0,0))}
+  else{
+  // armadura toda preta: peitoral, ombreiras com pontas, manoplas, grevas, coroa e capa
+  const aco='#14131b',borda='#2b2836';
+  [-4,4].forEach(z=>peca(h,'s','#b060ff',1.6,1.8,2.6,10.9,1,z,0));
+  peca(h,'k',aco,21.6,3,20.8,-.6,9.4,0,0);[[10,6,0],[7,5,6],[7,5,-6],[0,5,10],[0,5,-10],[-9,6,0]].forEach(([x,a,z])=>peca(h,'n',aco,4,a+1,4,x*.95-.6,11+a*.5,z));
+  peca(t,'c',aco,lg+4,14,lg+7,0,11.5,0);peca(t,'k',borda,lg+5,1.6,lg+8,0,4.6,0,0);peca(t,'k',borda,lg+3,1.4,lg+6,0,18.6,0,0);
+  peca(t,'b',borda,1.4,11,2,lg/2+2.6,11.5,0,0);[-1,1].forEach(z=>peca(t,'b',borda,1.2,9,1.4,lg/2+2.4,12.5,z*3.8,0).rotation.x=z*.6);
+  peca(t,'k',aco,lg+2,5,lg+5,0,1.6,0,0);peca(t,'n','#b060ff',3,5,3,lg/2+3,1.6,0,0).rotation.z=Math.PI;
+  bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s',aco,13,9,13,0,1.5,z*1.5);peca(b,'k',borda,12.4,1.4,12.4,0,-.6,z*1.5,0);peca(b,'n',aco,5,11,5,0,8,z*4).rotation.x=z*.55;peca(b,'n',aco,3.6,7,3.6,-4,6,z*2);
+   peca(b,'c',aco,8,9,8,0,-13,0);peca(b,'k',borda,8.4,1.2,8.4,0,-9.4,0,0);peca(b,'s',aco,8,8,8,0,-18,0)});
+  pernas.forEach(p=>{peca(p,'c',aco,9,11,9,0,-14.5,0);peca(p,'s',borda,7,7,7,2,-9.5,0,0);peca(p,'s',aco,12.4,6.4,8.4,2,-20,0)});
+  capa=no(t,-8,18,0);peca(capa,'b','#08070c',1.6,35,lg+8,0,-17,0);[-7,0,7].forEach(z=>peca(capa,'n','#08070c',2,7,6,0,-37,z,0).rotation.x=Math.PI)}}
  // Lucas: o mesmo corte nos dois visuais
  if(i==0){
   // cabelo curto, laterais baixas e trancinhas no alto
@@ -4342,8 +4358,8 @@ const FEITOS_HISTORIA=[()=>livres_.includes(10),()=>livres_.includes(12),()=>cas
 CONQUISTAS.push(['htudo','🌟','Resenha completa','Conclua o Prólogo e os 5 capítulos',6,()=>FEITOS_HISTORIA.filter(f=>f()).length,500],
  ['hdif','🔥','Leitor casca-grossa','Vença 5 lutas da história no Difícil',5,()=>est.historia.dificil[0],300]);
 // Loja: todos os visuais, personagens e mapas à venda
-const itensDaLoja=()=>[...SKINS.map(k=>skins.includes(k.id)),...Object.keys(PRECO).map(i=>livres_.includes(+i)),...Object.keys(PRECO_MAPA).map(k=>extra.mapas.includes(+k))];
-CONQUISTAS.push(['loja','🛍️','Zerou a loja','Compre todos os itens da Loja',SKINS.length+Object.keys(PRECO).length+Object.keys(PRECO_MAPA).length,()=>itensDaLoja().filter(Boolean).length,500]);
+const itensDaLoja=()=>[...SKINS.filter(k=>!k.historia).map(k=>skins.includes(k.id)),...Object.keys(PRECO).map(i=>livres_.includes(+i)),...Object.keys(PRECO_MAPA).map(k=>extra.mapas.includes(+k))];
+CONQUISTAS.push(['loja','🛍️','Zerou a loja','Compre todos os itens da Loja',SKINS.filter(k=>!k.historia).length+Object.keys(PRECO).length+Object.keys(PRECO_MAPA).length,()=>itensDaLoja().filter(Boolean).length,500]);
 // a última: todas as outras. Fica no fim da lista para ser conferida depois delas
 CONQUISTAS.push(['tudo','🐐','Lenda do Squad','Complete todas as outras conquistas',CONQUISTAS.length,()=>CONQUISTAS.filter(c=>c[0]!='tudo'&&extra.feitas.includes(c[0])).length,1000]);
 // aviso rápido do que foi conquistado fora de uma luta
@@ -4666,7 +4682,7 @@ function vitrineDeCompras(){
 function loja(msg,quem){
  if(quem!==undefined)abaLoja=quem;
  if(extra&&est){conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
- const donos=[...new Set(SKINS.map(k=>k.p))];donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
+ const donos=[...new Set(SKINS.filter(k=>!k.historia).map(k=>k.p))];donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
  const antes=$('#vitrines'),onde=antes?antes.scrollTop:0;
  tela('<div id="barra"><button id="voltar">Voltar</button><h2>🛒 Loja</h2></div><div id="secoes-loja"></div><div id="abas"></div><p id="msg"></p><div id="vitrines"></div>');
  menu.classList.add('sel','loja');fundoPedra();
@@ -4677,7 +4693,7 @@ function loja(msg,quem){
  const secoes={},marcar=i=>{abaLoja=i;[...$('#abas').children].forEach((b,n)=>{const eu=donos[n]==i;if(eu&&!b.classList.contains('ativo'))$('#abas').scrollLeft=b.offsetLeft-$('#abas').offsetLeft-20;b.classList.toggle('ativo',eu)})};
  donos.forEach(i=>{const b=document.createElement('button');b.textContent=P[i][0];b.style.setProperty('--cor','#ffc83d');b.onclick=()=>{ligar();clique();marcar(i);$('#vitrines').scrollTop=secoes[i].offsetTop};$('#abas').append(b)});
  donos.forEach(i=>{
-  const preso=trancado(i),deles=SKINS.filter(k=>k.p==i),meus=deles.filter(k=>skins.includes(k.id)).length,sec=document.createElement('section');
+  const preso=trancado(i),deles=SKINS.filter(k=>k.p==i&&!k.historia),meus=deles.filter(k=>skins.includes(k.id)).length,sec=document.createElement('section');
   sec.className='secao';sec.innerHTML='<h3><b></b><span></span></h3><div class="grade"></div>';secoes[i]=sec;
   sec.querySelector('h3 b').textContent=P[i][0];
   sec.querySelector('h3 span').textContent=preso?'🔒 Libere no Modo História':meus==deles.length?'✔ Coleção completa':meus+' de '+deles.length+' visual comprado';
@@ -4790,11 +4806,15 @@ function realinhar(){const r=$('#rolo');if(!r)return;const i=escolhido;ajustar()
 addEventListener('resize',()=>{realinhar();setTimeout(realinhar,300)});
 // troca de visual direto na seleção de personagens; o que não foi comprado leva à Loja
 function seletorDeSkin(i,quadro){const d=document.createElement('div');d.className='visuais';
- [{id:'',curto:'Original'},...SKINS.filter(k=>k.p==i)].forEach(k=>{const tem=!k.id||skins.includes(k.id),b=document.createElement('button');
-  b.textContent=(tem?'':'🔒 ')+k.curto;b.dataset.sk=k.id;b.classList.toggle('ativo',(vestida[i]||'')==k.id);
-  b.onclick=()=>{ligar();clique();if(!tem)return loja('',i);
+ [{id:'',curto:'Original'},...SKINS.filter(k=>k.p==i)].forEach(k=>{const tem=!k.id||skins.includes(k.id)||!!(k.historia&&TESTE),b=document.createElement('button');
+  b.textContent=!tem&&k.historia?'🔒 ???':(tem?'':'🔒 ')+k.curto;b.dataset.sk=k.id;b.classList.toggle('ativo',(vestida[i]||'')==k.id);
+  b.onclick=()=>{ligar();clique();
+   const marcar=()=>[...d.children].forEach(c=>c.classList.toggle('ativo',c==b)),tela_=quadro.querySelector('canvas,.sombra-skin');
+   if(!tem&&k.historia){const v=document.createElement('div');v.className='quem vazio sombra-skin';tela_.replaceWith(v);marcar();return}
+   if(!tem)return loja('',i);
+   if(k.historia&&!skins.includes(k.id))skins.push(k.id);
    if(k.id)vestida[i]=k.id;else delete vestida[i];trocouVisual();
-   quadro.querySelector('canvas').replaceWith(lutador(i,1,'frente'));[...d.children].forEach(c=>c.classList.toggle('ativo',c==b))};
+   tela_.replaceWith(lutador(i,1,'frente'));marcar()};
   d.append(b)});
  quadro.append(d)}
 function telaCodigo(){
