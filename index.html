@@ -220,7 +220,7 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #hq-balao b{position:absolute;left:14px;top:-12px;font-weight:400;font-size:13px;padding:2px 10px;border:2px solid #000;border-radius:8px;color:#140b1c}
 #hq-balao p{font:700 clamp(14px,4.4vmin,19px)/1.3 system-ui,sans-serif}
 #hq-balao i{position:absolute;top:-13px;width:18px;height:18px;background:#fff;border-left:3px solid #000;border-top:3px solid #000;transform:translateX(-50%) rotate(45deg) skew(8deg,8deg)}
-#hq-balao.grito{border-width:5px;border-radius:6px;background:#fff6c2}#hq-balao.grito i{background:#fff6c2}
+#hq-balao.grito{border-width:5px;border-radius:6px}
 #hq-balao.pensa{border-style:dashed;border-radius:50px}#hq-balao.pensa i{width:12px;height:12px;border:3px solid #000;border-radius:50%;top:-22px}
 #hq-balao.legenda{background:#fff3d6;border-radius:4px}#hq-balao.legenda b,#hq-balao.legenda i{display:none}#hq-balao.legenda p{font-style:italic;font-weight:600}
 #hq-botoes{position:absolute;top:max(5px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between}
@@ -279,8 +279,7 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #esc6{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(560px,94vw)}
 #esc6 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;width:auto;margin:0;font-size:13px;min-width:0}#esc6 canvas{width:100%;max-height:24vh;object-fit:contain}
 @media(orientation:landscape){#esc6{grid-template-columns:repeat(8,1fr);width:96vw}}
-#ctl .troca6{position:absolute;left:50%;top:104px;transform:translateX(-50%);pointer-events:auto;width:auto;height:auto;padding:8px 14px;border-radius:20px;font-size:15px}
-@media(orientation:portrait){#ctl .troca6{top:auto;bottom:190px;left:auto;right:12px;transform:none}}
+#ctl .acoes button.troca6{background:#c8871a;color:#fff;font-size:10px}
 #creditos{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#241050,#05020c 75%);color:#fff;text-align:center;overflow:hidden;touch-action:none;user-select:none}
 #creditos .rolo{position:absolute;inset:0;overflow:hidden}#creditos .corpo{position:absolute;left:0;right:0;top:0;padding:0 16px;will-change:transform}
 #creditos h1{color:var(--ouro);font-size:clamp(28px,8vmin,46px);margin:6px 0}#creditos h2{color:#ff6f9f;margin:14px 0 6px}#creditos h3{color:#7fe8ff;margin:14px 0 8px}
@@ -355,7 +354,7 @@ const P=[
 ['Samuel','O Mestre da Preguiça',50,'#b87a4f','#1a100c',1,0,0,'#eeeef4','#23233a','#444','#ff9a5c',['Bochecha de Aço:m:Bochecha','Sopro Preguiçoso:n:Sopro','Modo Economia de Energia:q:Economia'],'A Grande Bochechada'],
 ['Isaac','O Senhor das Feras',51,'#f1c6a6','#2e1c12',2,1,2,'#b09a62','#6b5a3a','#3a2a18','#8fe04a',['Apolo, o Guardião:A:Apolo','Pretinha, a Protetora:P:Pretinha','Exército dos Ratos:M:Ratos'],'O Reino Animal'],
 ['Arthur','O Trabalhador Sofredor',56,'#c8946c','#3a2416',3,1,0,'#e9e9f0','#2a2a33','#1a120c','#e8452c',['Hora Extra:E:Hora Extra','Coração Partido:C:Coração','Sem Tempo Irmão:S:Sem Tempo'],'Expediente Sem Fim'],
-['Walk','O Fantasma do Trap',59,'#c8946c','#170f14',0,1,0,'#231a38','#141018','#39ffd0','#b44dff',['Modo Stealth:I:Stealth','Glitch:G:Glitch','Trap Bass:W:Trap Bass'],'404: Walk Não Encontrado'],
+['Walk','O Fantasma do Trap',59,'#c8946c','#170f14',0,1,0,'#231a38','#141018','#39ffd0','#b44dff',['Modo Furtivo:I:Furtivo','Falha no Sistema:G:Falha','Grave do Trap:W:Grave'],'404: Walk Não Encontrado'],
 ['João','O Guardião da Resenha',50,'#f0c5a2','#3d2415',0,1,0,'#2f9e6a','#3b5a88','#6b4a32','#4fd0ff',['Aqui Ninguém Fica Para Trás:K:Escudo','Resenha Infinita:Z:Resenha','Instinto Protetor:N:Instinto'],'Dispara João'],
 ['Joyce','A Rainha dos Mares',52,'#f8dcc8','#4a2412',4,0,0,'#127fa8','#0b5574','#9fe8ff','#3fe0d0',['Maré Alta:Y:Maré','Redemoinho:T:Redemoinho','Bênção do Mar:F:Bênção'],'A Fúria dos Mares'],
 ['Yan','O Senhor da Neblina',56,'#eec3a0','#15101c',5,1,0,'#1d1a26','#2a1f3d','#d8d8e0','#a970ff',['Cortina de Fumaça:h:Fumaça','Desaparecimento:v:Sumiço','Névoa Tóxica:x:Névoa'],'O Último Gole da Neblina'],
@@ -4847,15 +4846,15 @@ function comecar6(n,eu){
  torre=null;modo=1;sel=[eu,rival];arena=n==5?0:5;lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=n;lutar();
  if(n>=4)F[1].sk='vazio';
  if(n==5){F[0].sk='armadura';F[0].bonus=true;F[0].en=30}
- if(n==3){time6=0;F[0].v=F[1].v=1;tempo=99;botaoTroca()}
+ if(n==3){time6=0;F[0].v=F[1].v=1;tempo=99}
  if(n==4){F[0].v=F[1].v=1;tempo=60}}
 // luta 3: o time inteiro divide uma vida só; trocar traz outro lutador, com habilidades recarregadas
 function botaoTroca(){
- const b=document.createElement('button');b.className='troca6';b.textContent='🔄 Trocar';
+ const b=document.createElement('button');b.className='troca6';b.dataset.n='Trocar';b.textContent='🔄 Trocar';
  b.onpointerdown=e=>{e.preventDefault();const f=F[0];if(fim||intro||f.ult||F[1].ult||f.hp<=0||T-time6<90)return;time6=T;
   const n=Object.assign(novo((f.i+1)%8,0),{x:f.x,y:f.y,d:f.d,hp:f.hp,en:f.en,v:f.v,k:f.k});F[0]=n;som([440,660,880],.25);
   fx.push({x:n.x,y:135-n.y-P[n.i][2]-14,vx:0,vy:-.4,t:45,txt:P[n.i][0]+'!',c:'#ffd84a'})};
- ctl.append(b)}
+ return b}
 function regras6(){
  const[a,e]=F;
  if(luta6==3&&!fim&&T%240==0&&a.en<100)a.en=Math.min(100,a.en+12);
@@ -5239,6 +5238,7 @@ function controles(){
    bt.onpointerdown=e=>{bt.setPointerCapture(e.pointerId);bt.classList.add('on');k=='b'?F[n].k.b=1:agir(F[n],k)};
    bt.onpointerup=bt.onpointercancel=()=>{bt.classList.remove('on');if(k=='b')F[n].k.b=0};
    ac.append(bt)});
+  if(luta6==3)ac.append(botaoTroca());
   const bq=document.createElement('button');bq.className='barreira';bq.dataset.p=n;bq.textContent='BLOQUEAR!';bq.style.left=dois?(n?'75%':'25%'):'50%';
   bq.onpointerdown=e=>{e.preventDefault();bloquear(n)};
   ctl.append(pad,ac,bq)}
