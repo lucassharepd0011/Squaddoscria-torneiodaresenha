@@ -1286,7 +1286,21 @@ const SAIDA=1000;let temaGanho=null,temaSaindo=0;
 function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=VOL_TEMA*v}else tema.volume=VOL_TEMA*v}
 // só o iPhone ignora o volume do elemento; só nele o som passa pelo áudio do jogo
 const SEM_VOLUME=(()=>{const a=new Audio();a.volume=.5;return a.volume!=.5})();
-function cuidarTema(){const q=!temaFalhou&&!document.hidden&&['menu','escolha'].includes(qualMusica());tema.muted=mudo;
+// Modo História: cada cena tem o seu clima (t tranquila, d drama, s suspense, a ação); a de ação também toca nos créditos
+const TRILHAS={t:'cena-tranquila.mp3',d:'cena-drama.mp3',s:'cena-tensao.mp3',a:'cena-acao.mp3'},VOL_CENA=.3;
+const cenaA=new Audio();cenaA.loop=true;let cenaQ='',cenaV=0,cenaG=null,climas=null;
+function climaDe(titulo){if(!climas){climas={};for(const[caps,m]of[[CAPITULOS,'tsdst'],[CAPS1,'tdss'],[CAPS2,'tdtddtsttsd'],[CAPS4,'tsssssss'+'t'],[CAPS5,'sstdtsdttdsds'],[CAPS6,'dttssssssstts'],[CAPS7,'ttsdtdddssddss'],[CAPS8,'dstssdsssddattdt']])Object.values(caps).forEach((t,k)=>climas[t]=m[k])}return climas[titulo]||'t'}
+// momentos que mudam o clima no meio de uma cena
+const GO_CLIMA={piscar:'s',k_eder:'d',k_armadura:'s',k_abraco1:'d',k_solta:'t'};
+const climaAtual=()=>document.getElementById('creditos')?'a':estado=='historia'&&HQ?HQ.clima||'':'';
+function cuidarCena(){const q=document.hidden?'':climaAtual();cenaA.muted=mudo;
+ if(q&&q==cenaQ)cenaV=Math.min(1,cenaV+.02);
+ else{cenaV=Math.max(0,cenaV-.04);if(!cenaV){if(!cenaA.paused)cenaA.pause();if(q){cenaQ=q;cenaA.src=TRILHAS[q]}}}
+ if(cenaG){cenaA.volume=1;cenaG.gain.value=VOL_CENA*cenaV}else cenaA.volume=VOL_CENA*cenaV;
+ if(q&&q==cenaQ&&cenaA.paused)cenaA.play().catch(()=>{});
+ return !!q&&!cenaA.error}
+for(const ev of['pointerdown','click'])addEventListener(ev,()=>{if(cenaQ&&climaAtual()&&cenaA.paused)cenaA.play().catch(()=>{})},true);
+function cuidarTema(){const q=!document.getElementById('creditos')&&!temaFalhou&&!document.hidden&&['menu','escolha'].includes(qualMusica());tema.muted=mudo;
  if(q){temaSaindo=0;volumeTema(1);if(tema.ended)proximaFaixa();if(tema.paused)tema.play().then(abaMusica).catch(()=>{})}
  if(!q&&estado!='menu'){const d=document.getElementById('aba-musica');if(d&&d.classList.contains('on')){d.classList.remove('on');document.body.classList.remove('com-aba')}}
  if(!q&&!tema.paused){if(!temaSaindo)temaSaindo=performance.now();const v=1-(performance.now()-temaSaindo)/SAIDA;
@@ -1295,7 +1309,7 @@ function cuidarTema(){const q=!temaFalhou&&!document.hidden&&['menu','escolha'].
 function ligar(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  if(!audio){audio=new AC();mestre=audio.createGain();mestre.connect(audio.destination);musica=audio.createGain();musica.connect(mestre);
   ruido=audio.createBuffer(1,audio.sampleRate*.3,audio.sampleRate);const d=ruido.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
-  if(SEM_VOLUME&&location.protocol.startsWith('http')){temaGanho=audio.createGain();audio.createMediaElementSource(tema).connect(temaGanho).connect(mestre)}
+  if(SEM_VOLUME&&location.protocol.startsWith('http')){temaGanho=audio.createGain();audio.createMediaElementSource(tema).connect(temaGanho).connect(mestre);cenaG=audio.createGain();audio.createMediaElementSource(cenaA).connect(cenaG).connect(mestre)}
   setInterval(trilha,25)}
  if(!document.hidden)audio.resume();cuidarTema()}
 function nota(freq,t,dur,vol,tipo,destino,fim_){const o=audio.createOscillator(),v=audio.createGain();o.type=tipo;o.frequency.setValueAtTime(freq,t);if(fim_)o.frequency.exponentialRampToValueAtTime(fim_,t+dur);
@@ -1379,7 +1393,7 @@ function qualMusica(){
  if(estado=='historia')return HQ&&(HQ.mapa=='palacio'||HQ.mapa=='corredor')?'vilao':'aventura';
  const c=menu.classList;return c.contains('vitoria')||c.contains('epilogo')?'vitoria':c.contains('sel')||c.contains('vs')?'escolha':'menu'}
 let tocando='';
-function trilha(){if(!audio||audio.state!='running')return;if(cuidarTema())return;const nome=qualMusica(),M=MUSICAS[nome],dur=M.dur,agora=audio.currentTime;
+function trilha(){if(!audio||audio.state!='running')return;const tema_=cuidarTema();if(cuidarCena()||tema_)return;const nome=qualMusica(),M=MUSICAS[nome],dur=M.dur,agora=audio.currentTime;
  if(nome!=tocando){tocando=nome;compasso=0}
  if(quando_<agora)quando_=agora+.05;
  while(quando_<agora+.15){const k=compasso,t=quando_,p=k%16,raiz=M.baixo[(k/8|0)%4],m=M.mel[k%M.mel.length],b=M.passo[p],d=M.bateria[p];
@@ -2040,12 +2054,13 @@ function avancarHQ(){
   if(HQ.quem=='T'){for(let i=0;i<8;i++)if(i!=HQ.menos)ator(i).cara=cara;nome.textContent=q=='TG'?'Todos menos o Gabriel':'Todos';nome.style.background='#ffc83d'}
   else if(EXTRAS[q]){nome.textContent=EXTRAS[q].n;nome.style.background=EXTRAS[q].c}
   else if(HQ.quem=='vz'){nome.textContent=q=='QQ'?'Voz desconhecida':'Vazio';nome.style.background='#ff3b4f'}
-  else{const k=NOMES_HQ[q],i=k%100;ator(k).cara=cara;nome.textContent=q=='NJ'?'Ninja':P[i][0]+(HQ.x6&&HQ.x6.sq&&i<8?k>=100?' (SQ2)':' (SQ1)':'');nome.style.background=P[i][11]}
+  else{const k=NOMES_HQ[q],i=k%100;ator(k).cara=cara;nome.textContent=q=='NJ'?'Ninja':P[i][0];nome.style.background=P[i][11]}
   balao.className=t=='...'?'pensa':/!$/.test(t)&&t==t.toUpperCase()?'grito':''}
  else{HQ.texto=s.n;if(s.foco)HQ.quem=NOMES_HQ[s.foco];balao.className='legenda';nome.textContent=''}
  balao.style.display=HQ.texto?'':'none';
  somE.textContent=(!fala&&s.som)||'';somE.classList.remove('pula');void somE.offsetWidth;if(somE.textContent)somE.classList.add('pula');
  $('#hq-cap').textContent=HQ.caps[HQ.cap];
+ const tit=HQ.caps[HQ.cap];if(tit!==HQ.tit){HQ.tit=tit;HQ.clima=climaDe(tit)}if(!fala&&GO_CLIMA[s.go])HQ.clima=GO_CLIMA[s.go];
  if(fala)som([HQ.quem=='vz'?62:HQ.quem==10?180:320+(HQ.quem|0)*25],HQ.quem=='vz'?.5:.07);
  escreverHQ()}
 function escreverHQ(){const p=document.querySelector('#hq-balao p');if(p)p.innerHTML='';if(!p)return;p.textContent=HQ.texto.slice(0,HQ.n);
@@ -4427,7 +4442,7 @@ const R6A=[
 {go:'k_sarah1',n:'Sarah reconhece os rostos e caminha até uma das estruturas. É o Gabriel que ela conheceu e amou.'},
 ['X','Não...','d',1],
 ['X','Gabriel...','d',1],
-{n:'Gabriel, do SQ1, observa em silêncio.',foco:'G'},
+{n:'Gabriel observa em silêncio.',foco:'G'},
 ['X','Eu sabia que tinha acontecido alguma coisa, mas não imaginava que...','d'],
 {n:'A voz dela falha. Ela percebe os outros amigos daquele universo.'},
 ['X','Eles eram meus amigos. Minha família...','d'],
@@ -4572,11 +4587,11 @@ const R6E=[
 {go:'k_puxa',n:'O portal começa a puxar os protagonistas.',som:'FWOOOSH!'},
 ['S','NÃO DE NOVO!','s',1],
 {go:'branco',n:''},
-{go:'k_c13',n:'Castelo do Vazio, Terra 2020767. O portal se abre e o SQ1 cai no salão.'},
+{go:'k_c13',n:'Castelo do Vazio, Terra 2020767. O portal se abre e o Squad cai no salão.'},
 ['W','Eu não aguento mais esses portais!','b'],
 ['L','Pelo menos chegamos em algum lugar conhecido.','n'],
 ['QQ','CUIDADO!','n'],
-{go:'k_sq2',n:'Diante deles estão oito personagens com armaduras de heróis lendários: o SQ2, da Terra 2020767.',som:'TCHAN!'},
+{go:'k_sq2',n:'Diante deles estão oito personagens com armaduras de heróis lendários: o Squad dos Cria da Terra 2020767.',som:'TCHAN!'},
 ['q0','O Vazio criou ilusões! Vamos acabar com esse maldito!','b'],
 ['L','Calma, calma! A gente já derrotou o Vazio.','s'],
 ['q1','Como é que é?','s'],
@@ -4592,19 +4607,19 @@ const R6E=[
 ['q4','Infelizmente.','t'],
 ['q1','E vocês são os responsáveis por toda essa confusão?','t'],
 ['L','A história é longa.','d'],
-{n:'A tensão desaparece e dá lugar a um momento descontraído. Sarah procura alguém no SQ2...'},
+{n:'A tensão desaparece e dá lugar a um momento descontraído. Sarah procura alguém no outro Squad...'},
 {go:'k_abraco1',n:'Até que encontra o Gabriel da realidade dela.',foco:'q1'},
 ['q1','Sarah?','s',1],
 ['X','Gabriel...','s',1],
 {go:'k_abraco2',n:'Os dois se abraçam.'},
 ['q1','Eu achei que nunca mais fosse te ver.','d',1],
 ['X','(chorando de felicidade) Eu senti tanto sua falta.','r',1],
-{go:'k_beijo',n:'Os dois se beijam. O Gabriel do SQ1 observa, completamente envergonhado.',som:'SMACK!'},
+{go:'k_beijo',n:'Os dois se beijam. O nosso Gabriel observa, completamente envergonhado.',som:'SMACK!'},
 ['W','Ihhhhh!','r'],
 ['A','O Gabriel está com ciúmes!','r'],
 ['S','Perdeu a namorada para ele mesmo!','r'],
 ['G','Vão pra merda vocês...','b'],
-{go:'k_solta',n:'Todos riem. Sarah e o Gabriel do SQ2 se afastam.',som:'KKKKK'},
+{go:'k_solta',n:'Todos riem. Sarah e o Gabriel dela se afastam.',som:'KKKKK'},
 ['X','Vocês não perdem a piada!','r'],
 ['L','É o nosso jeito.','r'],
 ['q0','Agora precisamos resolver um problema.','t'],
@@ -4614,7 +4629,7 @@ const R6E=[
 ['I','Depois de tudo que passamos, acho que podemos ajudar.','n'],
 ['L','Estamos juntos nessa.','r'],
 {go:'k_maos',n:'Os dois grupos apertam as mãos, lado a lado.'},
-{go:'k_c14',n:'Duas semanas depois. O vilarejo está reconstruído: é o casamento de Sarah e do Gabriel do SQ2. Estão todos lá, menos o Vazio.'},
+{go:'k_c14',n:'Duas semanas depois. O vilarejo está reconstruído: é o casamento de Sarah e do Gabriel da Terra 2020767. Estão todos lá, menos o Vazio.'},
 {go:'k_resenha',n:'Lucas conversa com Pedro, Kamilly e Zaroio. Walk observa os três.'},
 ['W','Não acredito que aqueles três eram protetores dos cristais.','s'],
 ['A','Pior que eram mesmo!','r'],
@@ -4629,7 +4644,7 @@ const R6E=[
 {n:'Os convidados se levantam.'},
 ['RN','Meu fi, você aceita minha fia como sua esposa?','n'],
 ['q1','Aceito!','r'],
-{go:'k_lq',n:'O Lucas do SQ2 se levanta.'},
+{go:'k_lq',n:'O Lucas da Terra 2020767 se levanta.'},
 ['q0','Gabriel, ainda dá tempo de fugir!','r'],
 ['X','Lucas!','b',1],
 ['q0','Foi mal!','s'],
@@ -4903,7 +4918,7 @@ function creditos(depois){
    corpo.style.transform=`translateY(${innerHeight-y}px)`;
    if(y>=alvo){acabou=true;corpo.remove();rolo.classList.add('final');botao_.textContent='Continuar ▶'}}
   requestAnimationFrame(passo_)};
- requestAnimationFrame(passo_);som([98,147,196,262],2.4)}
+ requestAnimationFrame(passo_)}
 
 // ===== progresso da história: cada passo fica guardado na conta =====
 const cap2p=(rot,n)=>()=>abrirHQ(rot,CAPS4,()=>lutaCap2(n),()=>lutaCap2(n));
