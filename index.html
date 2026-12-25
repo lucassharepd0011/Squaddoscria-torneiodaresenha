@@ -408,14 +408,16 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
  {id:'academia',p:3,nome:'Samuel Rato de Academia',curto:'Maromba',desc:'Músculos exagerados, regata cavada, cinturão de treino e halter na mão.',preco:1500},
  {id:'galatico',p:1,nome:'Gabriel Galático',curto:'Galático',desc:'Uniforme branco de gala, escudo no peito e a camisa 10 nas costas.',preco:1500},
  {id:'supremo',p:0,nome:'Lucas Ditador Supremo',curto:'Supremo',desc:'Deus imperador da resenha: armadura branca, manto escarlate, diadema de ouro, cetro e um planeta na mão.',preco:3000},
+ {id:'heroina',p:14,nome:'Emily Super-Heroína',curto:'Heroína',desc:'Versão de outro universo: traje tecnológico com linhas de energia, visor, ombreiras e capa.',preco:1500},
  {id:'vazio',p:24,historia:true,nome:'Imperador Vazio Eder',curto:'Imperador',desc:'A armadura negra do Imperador do Vazio.',preco:0}];
 let skins=[],vestida={},ponto=null,mudoHQ=false;
 function modelo(i,sk=vestida[i]){
- const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&i<8,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
+ const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,casa=sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  if(i==0){est=7;cab='#17100c'}
  // roupas do dia a dia: [camiseta, calça ou bermuda, tênis, é bermuda?]
- const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]:0;
+ const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]||{8:['#f08aa8','#3b5b8c','#f4f4f4'],13:['#f4f4f4','#33486b','#ff2f6d',1],14:['#8d929c','#2c3f66','#e8e8ee'],15:['#f2c42c','#4a6a9a','#ffffff'],19:['#8a3fd0','#2f3138','#f4f4f4']}[i]:0;
  if(casa){top=dia[0];calca=dia[1];pe=dia[2]}
+ if(heroina){top='#173055';calca='#122340';pe='#e9eef5';det='#35e0ff'}
  if(craque){barba=0;top='#1746b8';calca='#141d52';pe='#f4e23a'}
  if(supremo){top='#f4f4f8';calca='#e6e7ee';pe='#f8f8fb'}
  if(galatico){top='#f8f8f6';calca='#f1f1ee';pe='#17172a'}
@@ -425,7 +427,7 @@ function modelo(i,sk=vestida[i]){
  if(rock){cab='#120c16';est=7;ocu=0;top='#1b1822';calca='#23212c';pe='#0b0a0e'}
  const raiz=new V.Group(),c=no(raiz,0,0,0),q=no(c,0,22,0),lg=i==6?17:i==20?20:i==8||i==15?21:i==11?16:13;
  const pernas=[-1,1].map(z=>{const p=no(q,0,0,z*(i==8||i==15?6:i==20?5:4)),w=i==6?8:i==8||i==15?10:i==20?8.6:6;
-  peca(p,'c',casa?(dia[3]?pele:calca):i==1||i==3||i==13?pele:calca,w,20,w,0,-10,0);if(casa&&dia[3])peca(p,'c',calca,w+1,10,w+1,0,-4,0);if(i==13){peca(p,'c',calca,7.6,9,7.6,0,-4,0);peca(p,'c','#f4f4f4',6.4,4,6.4,0,-16,0);peca(p,'b','#ffffff',12,2,7.6,2,-22.4,0,0)}if(i==1&&!casa){peca(p,'c',calca,8,8,8,0,-3,0);peca(p,'c',top,6.5,9,6.5,0,-15,0)}if(i==3&&!casa)peca(p,'c',calca,8,10,8,0,-4,0);
+  peca(p,'c',casa?(dia[3]?pele:calca):i==1||i==3||i==13&&!casa?pele:calca,w,20,w,0,-10,0);if(casa&&dia[3])peca(p,'c',calca,w+1,10,w+1,0,-4,0);if(i==13&&!casa){peca(p,'c',calca,7.6,9,7.6,0,-4,0);peca(p,'c','#f4f4f4',6.4,4,6.4,0,-16,0);peca(p,'b','#ffffff',12,2,7.6,2,-22.4,0,0)}if(i==1&&!casa){peca(p,'c',calca,8,8,8,0,-3,0);peca(p,'c',top,6.5,9,6.5,0,-15,0)}if(i==3&&!casa)peca(p,'c',calca,8,10,8,0,-4,0);
   if(craque){peca(p,'c',pele,6.2,6,6.2,0,-9,0,0);peca(p,'c',calca,7,11,7,0,-4,0);peca(p,'c','#17245e',6.6,8,6.6,0,-15.5,0,0);peca(p,'k','#8e1038',6.8,1.6,6.8,0,-12,0,0)}
   if(churras){p.children[0].material=mat(pele);peca(p,'c',calca,7.2,11,7.2,0,-4,0);peca(p,'b','#f4f1ea',8,.9,1.4,4,-17.4,0,0)}
   peca(p,'s',pe,11,churras?4:6,7,2,churras?-21:-20,0);return p});
@@ -674,8 +676,8 @@ function modelo(i,sk=vestida[i]){
   const pano='#1a1722',roxo='#8a3fd0',escuro='#46206e',prata='#d6dce6';
   // rosto à mostra e faixa na testa
   peca(h,'s','#c2546a',1.2,1.8,4.6,9.5,-5.6,0,0);
-  peca(h,'k',escuro,20.8,2.6,20.2,-.6,6.6,0,0);peca(h,'s',roxo,2,2.6,4,9.8,6.8,0,0);
-  [-1,1].forEach(z=>{peca(h,'b',pano,8,1.6,3,-13,4+z*2,z*2,0).rotation.z=.5+z*.18});
+  if(!casa){peca(h,'k',escuro,20.8,2.6,20.2,-.6,6.6,0,0);peca(h,'s',roxo,2,2.6,4,9.8,6.8,0,0);
+  [-1,1].forEach(z=>{peca(h,'b',pano,8,1.6,3,-13,4+z*2,z*2,0).rotation.z=.5+z*.18})}
   // óculos redondos de armação fina prateada: a marca dela
   [-4.3,4.3].forEach(z=>{const a=new V.Mesh(new V.TorusGeometry(3.3,.34,6,24),mat(prata));a.position.set(11.3,1,z);a.rotation.y=Math.PI/2;h.add(a);peca(h,'b',prata,11,.5,.5,5.6,1.6,z*2.35,0)});
   peca(h,'b',prata,.5,.5,2.4,11.3,1.8,0,0);
@@ -683,18 +685,27 @@ function modelo(i,sk=vestida[i]){
   [-11,11].forEach(z=>{const a=new V.Mesh(new V.TorusGeometry(2.4,.38,6,18),mat(prata));a.position.set(1.5,-6.6,z);h.add(a)});
   peca(t,'k',roxo,10,3,13,0,18.6,0);
   [[3.6,14.6],[5,11.6]].forEach(([r,y])=>{const a=new V.Mesh(new V.TorusGeometry(r,.28,6,22,Math.PI),mat(prata));a.position.set(lg/2+.5,y+r,0);a.rotation.set(0,Math.PI/2,Math.PI);t.add(a)});
-  // traje: transpasse, faixa na cintura, bainhas cruzadas nas costas
+  if(!casa){// traje: transpasse, faixa na cintura, bainhas cruzadas nas costas
   extra(escuro,.8,13,2,6.6,9,-2.5);peca(t,'k',roxo,lg+1,3.4,lg+4,0,1.6,0,0);peca(q,'b',roxo,1.4,11,4,7.6,-4,-3,0);
   [-.6,.6].forEach(a=>{peca(t,'b',escuro,2.4,28,2.6,-9,10,0).rotation.x=a;peca(t,'b',prata,2.6,4,2.8,-9,10+Math.cos(a)*15,Math.sin(a)*15,0).rotation.x=a});
   pernas.forEach(p=>{peca(p,'c',escuro,6.6,7,6.6,0,-13,0,0);peca(p,'k',roxo,6.8,1,6.8,0,-10,0,0)});
   // duas lâminas
   bracos.forEach(b=>{peca(b,'k',escuro,5.4,6,5.4,0,-12,0,0);peca(b,'k',roxo,5.6,1,5.6,0,-10,0,0);
-   const m=no(b,0,-17,0),l=no(m,2,0,0),lado_=Math.sign(b.position.z);l.rotation.set(0,-lado_*.85,-1.05);peca(l,'c','#2a2233',2.2,7,2.2,0,0,0);peca(l,'b',roxo,2,1.2,6,0,4,0);peca(l,'b',prata,1,19,3,0,14,0);peca(l,'n',prata,1,5,3,0,26,0,0)})}
+   const m=no(b,0,-17,0),l=no(m,2,0,0),lado_=Math.sign(b.position.z);l.rotation.set(0,-lado_*.85,-1.05);peca(l,'c','#2a2233',2.2,7,2.2,0,0,0);peca(l,'b',roxo,2,1.2,6,0,4,0);peca(l,'b',prata,1,19,3,0,14,0);peca(l,'n',prata,1,5,3,0,26,0,0)})}}
  if(i==13){const rabo=no(h,-10,6,0);rabo.rotation.z=-.5;peca(rabo,'s',cab,7,20,7,-1,-8,0);peca(h,'k',det,21.6,2.6,20.6,-1,8,0,0);
-  extra('#ffffff',1,7,9,6.8,10,0);extra('#1b1d2b',1.2,5,2,7,10,0);[-7,7].forEach(z=>extra(det,1,16,1.4,6.6,9,z));peca(bracos[1],'k',det,5.6,2.4,5.6,0,-13,0,0)}
- if(i==14){const saia=peca(q,'c',calca,19,22,21,0,-9,0);saia.rotation.z=Math.PI;peca(q,'k',det,18.4,1.4,20.4,0,-19,0,0);peca(t,'k','#2e2350',17,6,19,0,18,0);peca(t,'s','#7fd8ff',3,3,3,7,15,0,0);extra(det,1,12,1.6,6.6,7,0);
+  if(!casa){extra('#ffffff',1,7,9,6.8,10,0);extra('#1b1d2b',1.2,5,2,7,10,0);[-7,7].forEach(z=>extra(det,1,16,1.4,6.6,9,z));peca(bracos[1],'k',det,5.6,2.4,5.6,0,-13,0,0)}}
+ if(i==14&&(casa||heroina)){[-4,4].forEach(z=>peca(h,'b',cab,1.4,1.4,6,10.2,z<0?3.6:5.6,z,0))}
+ if(heroina){const luz=det,branco='#e9eef5';
+  peca(t,'s',luz,2,4.6,4.6,lg/2+2.2,12,0,0);[-1,1].forEach(z=>{extra(luz,.8,17,1,lg/2+2,9,z*5);peca(t,'b',luz,1,11,1,lg/2+2.2,14,z*3,0).rotation.x=z*.6});
+  peca(t,'k',branco,lg+1.4,2.4,lg+4.4,0,2,0,0);peca(t,'s',luz,2,3,4,lg/2+2.6,2,0,0);peca(t,'k',branco,9,3,11,0,18.8,0);
+  bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s',branco,10,7,10,0,1.4,z);peca(b,'k',luz,9.6,1,9.6,0,-.2,z,0);peca(b,'c',branco,6.4,8,6.4,0,-13,0);peca(b,'k',luz,6.8,1.2,6.8,0,-10,0,0)});
+  pernas.forEach(p=>{peca(p,'c',branco,7.4,9,7.4,0,-15,0);peca(p,'k',luz,7.6,1.2,7.6,0,-10.4,0,0);peca(p,'b',luz,.8,9,1.2,3.2,-4,0,0)});
+  // visor e fones
+  peca(h,'b','#35e0ff',1.2,2.6,15,11.4,1.4,0,0);[-11,11].forEach(z=>{peca(h,'s',branco,5,6,3,0,0,z);peca(h,'s',luz,2,3,1.4,.4,0,z*1.15)});
+  if(!capa){capa=no(t,-8,18,0);peca(capa,'b','#5a2fb0',1.4,27,lg+5,0,-13.5,0,0);peca(capa,'b',luz,1.6,1.2,lg+5.2,0,-27,0,0)}}
+ if(i==14&&!casa&&!heroina){const saia=peca(q,'c',calca,19,22,21,0,-9,0);saia.rotation.z=Math.PI;peca(q,'k',det,18.4,1.4,20.4,0,-19,0,0);peca(t,'k','#2e2350',17,6,19,0,18,0);peca(t,'s','#7fd8ff',3,3,3,7,15,0,0);extra(det,1,12,1.6,6.6,7,0);
   peca(t,'b','#0d0a18',2,30,20,-8,2,0);[-4,4].forEach(z=>peca(h,'b',cab,1.4,1.4,6,10.2,z<0?3.6:5.6,z,0))}
- if(i==15){const saia=peca(q,'c',calca,30,19,32,0,-7,0);saia.rotation.z=Math.PI;peca(t,'s',top,25,19,27,1,6,0);peca(q,'b','#fffaf0',2,17,18,15,-6,0,0);peca(t,'k',det,24.5,2.4,26.5,1,2,0,0);
+ if(i==15&&!casa){const saia=peca(q,'c',calca,30,19,32,0,-7,0);saia.rotation.z=Math.PI;peca(t,'s',top,25,19,27,1,6,0);peca(q,'b','#fffaf0',2,17,18,15,-6,0,0);peca(t,'k',det,24.5,2.4,26.5,1,2,0,0);
   bracos.forEach(b=>b.children.forEach(n=>{n.scale.x*=1.4;n.scale.z*=1.4}));[8,13].forEach(y=>[-4,4].forEach(z=>peca(t,'s',det,2,2,2,13,y,z,0)));
   peca(h,'k','#fffaf0',17,8,17,-1,14,0);[[-5,0],[4,-4],[4,4],[0,0]].forEach(([x,z])=>peca(h,'s','#fffaf0',11,11,11,x-1,21,z));
   const panela=no(bracos[1],0,-17,0);peca(panela,'c','#5a5f6e',13,6,13,9,0,0);peca(panela,'k',det,13.4,1.4,13.4,9,3,0,0);peca(panela,'b','#3a2a20',9,2,2,1,0,0);
@@ -704,7 +715,8 @@ function modelo(i,sk=vestida[i]){
   peca(h,'s','#c2442a',22,10,21,-2,10,0);peca(h,'s','#3f7a45',6,6,6,-10,7,9);[[-7,-8,-11],[-10,-18,-6],[-11,-12,4],[-9,-22,9],[-4,-2,11.5],[-3,-14,-11.5]].forEach(([x,y,z])=>peca(h,'s','#c8924a',4.5,9,4.5,x,y,z,0));
   const v=no(bracos[1],0,-17,0),cabo=no(v,3,0,0);cabo.rotation.z=-1.2;peca(cabo,'c','#8a5a30',2,36,2,0,6,0);peca(cabo,'c','#e8b84a',11,11,7,0,-16,0).rotation.z=Math.PI;peca(cabo,'k',det,6,2,5,0,-10,0,0);
   const cesta=no(bracos[0],0,-18,0);peca(cesta,'c','#b07a3a',12,8,10,2,-3,0);[[-2,'#e8323c'],[2,'#8fd13f'],[5,'#ffb02a']].forEach(([x,c_])=>peca(cesta,'s',c_,5,5,5,x,2,0,0))}
- if(i==8){const saia=peca(q,'c','#0f6f96',32,19,34,0,-7,0);saia.rotation.z=Math.PI;peca(q,'k',det,29,1.6,31,0,-13,0,0);peca(t,'s',top,25,19,27,1,6,0);peca(t,'k',det,24.5,2.4,26.5,1,2,0,0);
+ if(i==8&&casa){bracos.forEach(b=>b.children.forEach(n=>{n.scale.x*=1.4;n.scale.z*=1.4}));peca(h,'s',pele,18,13,22,0,-4,0,0)}
+ if(i==8&&!casa){const saia=peca(q,'c','#0f6f96',32,19,34,0,-7,0);saia.rotation.z=Math.PI;peca(q,'k',det,29,1.6,31,0,-13,0,0);peca(t,'s',top,25,19,27,1,6,0);peca(t,'k',det,24.5,2.4,26.5,1,2,0,0);
   bracos.forEach(b=>b.children.forEach(n=>{n.scale.x*=1.4;n.scale.z*=1.4}));peca(h,'s',pele,18,13,22,0,-4,0,0);
   [-4,0,4].forEach(z=>peca(t,'s','#fff8f0',2.4,2.4,2.4,10.4,z?17:15.5,z,0));
   peca(h,'k','#ffd24a',12,4,12,-1,13,0);for(let k=0;k<5;k++){const a=k*1.2566;peca(h,'b','#ffd24a',2,k?4:7,2,Math.cos(a)*5-1,17,Math.sin(a)*5)}peca(h,'s',det,3,3,3,5.5,13,0,0);
@@ -1289,9 +1301,9 @@ const SEM_VOLUME=(()=>{const a=new Audio();a.volume=.5;return a.volume!=.5})();
 // Modo História: cada cena tem o seu clima (t tranquila, d drama, s suspense, a ação); a de ação também toca nos créditos
 const TRILHAS={t:'cena-tranquila.mp3',d:'cena-drama.mp3',s:'cena-tensao.mp3',a:'cena-acao.mp3'},VOL_CENA=.3;
 const cenaA=new Audio();cenaA.loop=true;let cenaQ='',cenaV=0,cenaG=null,climas=null;
-function climaDe(titulo){if(!climas){climas={};for(const[caps,m]of[[CAPITULOS,'tsdst'],[CAPS1,'tdss'],[CAPS2,'tdtddtsttsd'],[CAPS4,'tsssssss'+'t'],[CAPS5,'sstdtsdttdsds'],[CAPS6,'dttssssssstts'],[CAPS7,'ttsdtdddssddss'],[CAPS8,'dstssdsssddattdt']])Object.values(caps).forEach((t,k)=>climas[t]=m[k])}return climas[titulo]||'t'}
+function climaDe(titulo){if(!climas){climas={};for(const[caps,m]of[[CAPITULOS,'tsdst'],[CAPS1,'tdss'],[CAPS2,'tdtddtsttsd'],[CAPS4,'tsssssss'+'t'],[CAPS5,'sstdtsdttdsds'],[CAPS6,'dttssssssstts'],[CAPS7,'ttsdtdddssddss'],[CAPS8,'dstssdsssddattdt'],[CAPS9,'tttss']])Object.values(caps).forEach((t,k)=>climas[t]=m[k])}return climas[titulo]||'t'}
 // momentos que mudam o clima no meio de uma cena
-const GO_CLIMA={piscar:'s',k_eder:'d',k_armadura:'s',k_abraco1:'d',k_solta:'t'};
+const GO_CLIMA={piscar:'s',k_eder:'d',k_armadura:'s',k_abraco1:'d',k_solta:'t',k_p8:'a'};
 const climaAtual=()=>document.getElementById('creditos')?'a':estado=='historia'&&HQ?HQ.clima||'':'';
 function cuidarCena(){const q=document.hidden?'':climaAtual();cenaA.muted=mudo;
  if(q&&q==cenaQ)cenaV=Math.min(1,cenaV+.02);
@@ -2003,6 +2015,7 @@ function escolherCapitulo(){
  if(!capAberto(1))return escolherNivel(0);
  telaHistoria('<h2>📖 Modo História</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
  ['Uma noite de resenha','Terras Desconhecidas','A Invasão ao Castelo','O Verdadeiro Inimigo','O Legado dos Heróis','O Despertar e a Queda dos Mestres','O Imperador Vazio'].forEach((nome,c)=>{const ok=capAberto(c),b=opcao((ok?'':'🔒 ')+NOME_CAP[c],ok?nome:'Conclua o anterior','',()=>escolherNivel(c));b.disabled=!ok});
+ if(cap6||TESTE)opcao('🎬 Cena pós-créditos','Eu vim pelo Squad dos Cria','',cenaPos);
  opcao('Voltar','','volta',ponto?historia:modos)}
 function escolherNivel(c){
  telaHistoria('<h2>📖 '+NOME_CAP[c]+'</h2><p>Escolha a dificuldade das lutas da história.</p>');
@@ -2054,14 +2067,14 @@ function avancarHQ(){
   if(HQ.quem=='T'){for(let i=0;i<8;i++)if(i!=HQ.menos)ator(i).cara=cara;nome.textContent=q=='TG'?'Todos menos o Gabriel':'Todos';nome.style.background='#ffc83d'}
   else if(EXTRAS[q]){nome.textContent=EXTRAS[q].n;nome.style.background=EXTRAS[q].c}
   else if(HQ.quem=='vz'){nome.textContent=q=='QQ'?'Voz desconhecida':'Vazio';nome.style.background='#ff3b4f'}
-  else{const k=NOMES_HQ[q],i=k%100;ator(k).cara=cara;nome.textContent=q=='NJ'?'Ninja':P[i][0];nome.style.background=P[i][11]}
+  else{const k=NOMES_HQ[q],i=k%100;ator(k).cara=cara;nome.textContent=q=='NJ'?'Ninja':q=='EV'?'Emily (visitante)':q=='EO'?'Emily (original)':P[i][0];nome.style.background=P[i][11]}
   balao.className=t=='...'?'pensa':/!$/.test(t)&&t==t.toUpperCase()?'grito':''}
  else{HQ.texto=s.n;if(s.foco)HQ.quem=NOMES_HQ[s.foco];balao.className='legenda';nome.textContent=''}
  balao.style.display=HQ.texto?'':'none';
  somE.textContent=(!fala&&s.som)||'';somE.classList.remove('pula');void somE.offsetWidth;if(somE.textContent)somE.classList.add('pula');
  $('#hq-cap').textContent=HQ.caps[HQ.cap];
  const tit=HQ.caps[HQ.cap];if(tit!==HQ.tit){HQ.tit=tit;HQ.clima=climaDe(tit)}if(!fala&&GO_CLIMA[s.go])HQ.clima=GO_CLIMA[s.go];
- if(fala)som([HQ.quem=='vz'?62:HQ.quem==10?180:320+(HQ.quem|0)*25],HQ.quem=='vz'?.5:.07);
+ if(fala)som([HQ.quem=='vz'?62:HQ.quem==10?180:320+(HQ.quem%100|0)*25],HQ.quem=='vz'?.5:.07);
  escreverHQ()}
 function escreverHQ(){const p=document.querySelector('#hq-balao p');if(p)p.innerHTML='';if(!p)return;p.textContent=HQ.texto.slice(0,HQ.n);
  const resto=document.createElement('span');resto.textContent=HQ.texto.slice(HQ.n);resto.style.visibility='hidden';p.append(resto)}
@@ -4892,8 +4905,12 @@ function fimLuta6(w){
 const retrato6=(i,sk)=>$('#campeao').replaceChildren(lutador(i,1,'festa',sk));
 function fimCapitulo6(){
  fecharHQ();const novo_=!cap6;cap6=true;ponto=null;const skin=!skins.includes('vazio');if(skin)skins.push('vazio');salvar();zerouNoDificil(6);mostrarMoedas();
- creditos(()=>{tela('<h1>FIM DO JOGO</h1><p class="lema">Obrigado por jogar!</p>'+(skin?'<p class="premio">🔓 NOVA SKIN: IMPERADOR VAZIO EDER!</p>':''));menu.classList.add('epilogo');
-  botao('Ver os créditos de novo',()=>creditos(inicio));botao('Ver o final de novo',cap6e);botao('Menu principal',inicio)})}
+ creditos(()=>{novaSkin=skin;cenaPos()})}
+let novaSkin=false;
+function fimPos(){
+ fecharHQ();ponto=null;salvar();const skin=novaSkin;novaSkin=false;
+ tela('<h1>FIM DO JOGO</h1><p class="lema">A aventura continua...</p>'+(skin?'<p class="premio">🔓 NOVA SKIN: IMPERADOR VAZIO EDER!</p>':''));menu.classList.add('epilogo');
+ botao('Ver a cena pós-créditos de novo',cenaPos);botao('Ver os créditos de novo',()=>creditos(inicio));botao('Ver o final de novo',cap6e);botao('Menu principal',inicio)}
 const ELENCO=[['Ditador Sertanejo','Lucas'],['O Don Juan','Gabriel'],['O Senhor do Tempo','David'],['O Fantasma do Trap','Walk'],['O Mestre da Preguiça','Samuel'],['O Trabalhador Sofredor','Arthur'],['O Guardião da Resenha','João'],['O Senhor das Feras','Isaac']];
 const ELENCO2=[['O Mestre Monge','Ronald'],['A Rainha dos Mares','Joyce'],['A Rainha da Curtição','Ketlen'],['A Velocista Implacável','Jhenyfer'],['A Rainha do Silêncio','Emily'],['A Chef do Caos','Ana Francisca'],['A Fusão do Caos','Pedro'],['O Senhor da Neblina','Yan'],['O Gringo do Brasil','Halrrison'],['O Moleque do Platinado','Raul'],['O Mago das Latinhas','Carmon'],['A Mãezona do Squad','Silvia Guedes'],['A Ninja Assassina','Sarah'],['O Guardião do Cristal','Pedro'],['O Palhaço do Caos','Riquelme'],['A Guardiã do Cristal','Kamilly']];
 function creditos(depois){
@@ -4920,6 +4937,137 @@ function creditos(depois){
   requestAnimationFrame(passo_)};
  requestAnimationFrame(passo_)}
 
+// ===== cena pós-créditos: "Eu vim pelo Squad dos Cria" =====
+const CAPS9={1:'CENA 1 · A GRANDE HISTÓRIA',2:'CENA 2 · OS HERÓIS DO MULTIVERSO',3:'CENA 3 · O CASAMENTO DE OUTRO UNIVERSO',4:'CENA 4 · DE NOVO NÃO!',5:'CENA 5 · A VISITANTE'};
+const MENINAS=[19,14,13,15,8];
+Object.assign(NOMES_HQ,{EO:14,EV:114,JH:13,AF:15,JO:8});
+const R9=[
+{go:'k_p1',n:'Sala do Gabriel, Terra original. O Squad conta às meninas tudo o que aconteceu na Terra 2020767.'},
+['G','Então, basicamente, a gente foi parar em outro universo, enfrentou vários inimigos, descobriu segredos, treinou, desbloqueou nossos poderes e ainda salvou a realidade inteira.','n',1],
+['SR','Pera aí... vocês estão falando sério?','s'],
+['D','Claro que estamos!','b'],
+['EO','Gente, eu acho que eles estão inventando tudo isso.','n'],
+['JH','Também acho. Olha a cara deles contando!','r'],
+['AF','Daqui a pouco vão dizer que enfrentaram um dragão também.','r'],
+['S','Dragão não, mas teve coisa muito pior!','b'],
+['L','Vocês não têm noção do que a gente passou!','b'],
+['JO','Ah, pronto! Agora eles são os heróis do multiverso?','s'],
+['L','Finalmente alguém reconheceu nosso trabalho!','r',1],
+['A','Depois de tudo que fizemos, merecemos respeito.','n'],
+['S','Eu quase perdi minha vida naquela aventura!','t'],
+['W','Quase nada, Samuel. Você ficou mais tempo reclamando do que lutando.','n'],
+{go:'risos',n:'Todos começam a rir.',som:'KKKKK'},
+['G','O importante é que conseguimos salvar todo mundo.','n'],
+['EO','Sei... e eu sou a rainha do universo.','n'],
+{go:'k_p2',n:'Os meninos se empolgam e começam a se gabar das conquistas.'},
+['L','Quer saber de uma coisa? Vocês estão vivas graças a nós.','r',1],
+['SR','Como é que é?','s'],
+['EO','Oh meu Deus!','s'],
+['L','É isso mesmo! Se não fosse o Squad dos Cria, vocês nem estariam aqui agora.','b'],
+['I','Exatamente! A gente salvou o universo!','r'],
+['S','E vocês ainda ficam duvidando da gente.','n'],
+['D','Deveriam agradecer!','r'],
+['JO','Nossa, que humildade!','n'],
+['JH','Só falta pedir uma estátua agora.','r'],
+['W','Uma estátua seria uma ótima ideia.','n'],
+['A','Com nossos nomes escritos em ouro.','r'],
+['AF','Vocês são insuportáveis!','r'],
+{go:'risos',n:'As meninas começam a rir, e os meninos continuam se gabando.',som:'KKKKK'},
+{go:'k_p3',n:'Lucas percebe que Sarah e Gabriel estão sentados pertinho um do outro, e abre um sorriso malicioso.'},
+['L','Mas, falando em outro universo... tem uma informação muito interessante que a gente ainda não contou.','r',1],
+['G','Lucas, não começa.','t'],
+['L','Sarah, você sabia que na outra realidade você e o Gabriel se CASARAM?','r',1],
+{n:'Todos ficam em silêncio por um segundo.'},
+['SR','O QUÊ?!','s',1],
+['G','Lucas, pelo amor de Deus!','t'],
+['L','É verdade! Vocês tinham até uma vida juntos na Terra 2020767!','r'],
+['I','EU LEMBRO DISSO!','r'],
+['S','KKKKKKKKK!','r'],
+['EO','Pera, Sarah e Gabriel?!','s'],
+['JH','Eu não estava preparada para essa informação!','s'],
+['AF','Então quer dizer que temos um casal interdimensional?','r'],
+['JO','Gente, até em outro mundo!','s'],
+{n:'Sarah fica completamente envergonhada e Gabriel tenta mudar de assunto.',foco:'SR'},
+['SR','Vocês são muito idiotas!','t'],
+['G','Foi em outra realidade! Não tem nada a ver!','b'],
+['L','Claro, claro... mas já tem experiência de casamento, né, Gabriel?','r'],
+['L','E também nessa realidade vocês já namoraram!','r',1],
+{go:'risos',n:'Todos caem na gargalhada.',som:'KKKKK'},
+['G','Eu vou expulsar vocês da minha casa!','b',1],
+{go:'k_p4',n:'As luzes piscam. Uma distorção aparece no meio da sala e um portal começa a se formar.',som:'VUUUM!'},
+{go:'serio',n:'O sorriso do Squad desaparece imediatamente.'},
+['D','Ah, não...','t'],
+['A','Vocês estão vendo isso?','s'],
+['W','Não acredito.','n'],
+['J','Cara, a gente acabou de voltar!','t'],
+['I','DE NOVO NÃO!','s'],
+['S','AHH MEU DEUS, MINHA CAMA NÃO!','s'],
+['L','Não é possível que a gente não consiga ter um dia de paz!','b'],
+['G','Todo mundo fica calmo. Talvez seja só uma visita.','n'],
+['I','GABRIEL, DA ÚLTIMA VEZ A GENTE FOI PARAR EM OUTRO UNIVERSO!','b',1],
+{go:'k_p5',n:'O portal aumenta de tamanho. Uma silhueta aparece, e as meninas observam sem entender nada.'},
+['EO','Gente... o que está acontecendo?','s'],
+['SR','Vocês não disseram que tinham resolvido tudo?','s'],
+['L','A gente também achava!','t'],
+{go:'k_p6',n:'APARIÇÃO SURPRESA! Do portal sai uma versão alternativa de Emily, com um traje tecnológico de super-heroína.',som:'PLIM!',foco:'EV'},
+{n:'Ela observa o ambiente por alguns segundos e olha direto para os oito integrantes do Squad.',foco:'EV'},
+['EV','Eu vim pelo Squad dos Cria.','n',1],
+{n:'Silêncio absoluto.'},
+['EO','...','s',1],
+['EV','Algum problema?','n'],
+['EO','COMO ASSIM?!','s',1],
+['JH','Pera aí, TEM OUTRA EMILY?!','s'],
+['AF','Eu não estou acreditando nisso!','s'],
+['JO','Vocês não falaram que tinham acabado com essa história de universos?!','b'],
+['SR','Gente, eu vou embora!','t'],
+{go:'k_p7',n:'Os meninos se entreolham. Lucas, que até então estava tranquilo, levanta do sofá.'},
+['L','Bom... o combinado foi: se fosse um dos nossos pais...','n',1],
+['I','É... tecnicamente ela não é um dos nossos pais.','n'],
+['S','Então não tem problema.','r'],
+['D','Acho que está dentro das regras.','n'],
+['A','Eu concordo.','n'],
+['W','Também.','n'],
+['J','A gente já está acostumado mesmo.','r'],
+['G','Espera, vocês estão considerando aceitar isso?!','s'],
+['L','Ué, a aventura está chamando!','r',1],
+{go:'k_p8',n:'As meninas se levantam imediatamente.'},
+['SR','Ah, não! Se vocês vão, nós também vamos!','b'],
+['EO','Eu quero explicações sobre essa outra versão de mim!','b'],
+['JH','Eu não vou ficar aqui enquanto vocês vão se meter em confusão!','b'],
+['AF','Concordo!','n'],
+['JO','Alguém precisa garantir que esses meninos não façam besteira.','n'],
+['I','Pronto, agora temos uma equipe maior.','r'],
+['S','Minha cama vai ter que esperar...','t'],
+['EV','Vocês terminaram? Porque não temos muito tempo.','n',1],
+{n:'Todos olham para o portal.'},
+['L','Então, Squad...','r'],
+['I','Lá vamos nós de novo.','n'],
+['L','Todo mundo preparado?','r'],
+['G','Não.','t'],
+['D','Nunca estamos.','n'],
+['L','PERFEITO!','r',1],
+{go:'k_p9',n:'Os oito, Sarah, Emily, Jheny, Ana Francisca e Joyce atravessam o portal, seguindo a misteriosa super-heroína.'},
+{go:'k_p10',n:'O portal começa a se fechar.'},
+['S','ALGUÉM AVISA MINHA MÃE QUE EU VOU DEMORAR!','b',1],
+{go:'k_p11',n:'O portal desaparece.',som:'VUSH!'},
+{n:'SQUAD DOS CRIA... A AVENTURA CONTINUA! Fim da cena pós-créditos.'}];
+const CASA9=Object.fromEntries([...OITO,...MENINAS].map(i=>[i,'casa']));
+const todos9=[...OITO,...MENINAS];
+Object.assign(GATILHOS,{
+ k_p1(){cena6(1,'sala',{2:[-142,-110,'sofa'],3:[-108,-114,'sofa'],5:[-74,-116,'sofa'],0:[-30,-42,'chao'],4:[-70,-54,'chao'],6:[-112,-48,'chao'],7:[-152,-60,'chao'],
+  19:[74,-116,'sofa'],14:[108,-114,'sofa'],13:[142,-110,'sofa'],1:[48,-66,'chao'],15:[98,-50,'chao'],8:[140,-62,'chao']},CASA9);HQ.tvOff=false},
+ k_p2(){HQ.cap=2;const l=vivo(0);l.modo='';l.de_pe=true},
+ k_p3(){HQ.cap=3},
+ k_p4(){HQ.cap=4;HQ.portal=1;HQ.luz='pisca';HQ.tvOff=true;HQ.treme=80;som([130,196,262],1.6)},
+ k_p5(){HQ.treme=60;som([90,60],.8)},
+ k_p6(){HQ.cap=5;HQ.luz='';const e=vestir(114,'heroina');e.some=false;e.modo='';e.x=e.ax=0;e.z=-108;e.az=-48;e.passo=.8;e.vira=null;boom(50,[220,330,440])},
+ k_p7(){const l=vivo(0);l.modo='';l.de_pe=true;andar(0,-34,-30,.8)},
+ k_p8(){MENINAS.forEach((i,k)=>{const a=ator(i);a.modo='';a.de_pe=true;andar(i,46+k*28,-44-(k%2)*22,.9)});OITO.forEach((i,k)=>{const a=ator(i);a.modo='';a.de_pe=true;if(i)andar(i,-58-(k-1)*19,-42-(k%2)*24,.9)})},
+ k_p9(){todos9.forEach((i,k)=>andar(i,0,-112,1.1+k*.04));andar(114,0,-112,2);HQ.saindo=1},
+ k_p10(){todos9.concat(114).forEach(i=>{if(i!=3)ator(i).some=true});const s=ator(3);s.some=false;s.x=s.ax=0;s.z=s.az=-80;s.vira=null},
+ k_p11(){ator(3).some=true;HQ.portal=0;HQ.treme=60;som([262,131],.8)}});
+const cenaPos=()=>abrirHQ(R9,CAPS9,fimPos,fimPos);
+
 // ===== progresso da história: cada passo fica guardado na conta =====
 const cap2p=(rot,n)=>()=>abrirHQ(rot,CAPS4,()=>lutaCap2(n),()=>lutaCap2(n));
 const ETAPAS={pro:[0,ROTEIRO,prologo],c1a:[1,ROTEIRO1,capitulo1],l1:[1,null,()=>lutaHistoria()],c1b:[1,ROTEIRO2,capitulo1b],lk:[1,null,()=>lutaKetlen()],c1c:[1,ROTEIRO3,revelacao],
@@ -4927,7 +5075,7 @@ const ETAPAS={pro:[0,ROTEIRO,prologo],c1a:[1,ROTEIRO1,capitulo1],l1:[1,null,()=>
  c3a:[3,R3A,cap3a],l31:[3,null,()=>lutaCap3(1)],c3b:[3,R3B,cap3b],l32:[3,null,()=>lutaCap3(2)],c3c:[3,R3C,cap3c],
  c4a:[4,R4A,cap4a],l41:[4,null,()=>lutaCap4(1)],c4b:[4,R4B,cap4p(R4B,2)],l42:[4,null,()=>lutaCap4(2)],c4c:[4,R4C,cap4p(R4C,3)],l43:[4,null,()=>lutaCap4(3)],c4d:[4,R4D,cap4d],
  c5a:[5,R5A,cap5a],l51:[5,null,()=>lutaCap5(1)],c5b:[5,R5B,cap5b],l52:[5,null,()=>lutaCap5(2)],c5c:[5,R5C,cap5c],
- c6a:[6,R6A,cap6a],l62:[6,null,()=>lutaCap6(2)],c6b:[6,R6B,cap6b],l63:[6,null,()=>lutaCap6(3)],c6c:[6,R6C,cap6c],l64:[6,null,()=>lutaCap6(4)],c6d:[6,R6D,cap6d],l65:[6,null,()=>lutaCap6(5)],c6e:[6,R6E,cap6e]};
+ c6a:[6,R6A,cap6a],l62:[6,null,()=>lutaCap6(2)],c6b:[6,R6B,cap6b],l63:[6,null,()=>lutaCap6(3)],c6c:[6,R6C,cap6c],l64:[6,null,()=>lutaCap6(4)],c6d:[6,R6D,cap6d],l65:[6,null,()=>lutaCap6(5)],c6e:[6,R6E,cap6e],c6p:[6,R9,cenaPos]};
 const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4','Capítulo 5','Capítulo 6'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a','c5a','c6a'];
 // zerar a história no Difícil = concluir os capítulos 1 a 6 nessa dificuldade
 function zerouNoDificil(c){if(nivel!='dificil'||!extra)return;if(!extra.dif.includes(c))extra.dif.push(c);salvar();
