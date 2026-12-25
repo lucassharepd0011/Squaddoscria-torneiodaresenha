@@ -325,6 +325,7 @@ textarea#cod{width:min(320px,80vw);box-sizing:border-box;border-radius:10px;bord
 #secoes-loja{margin-top:8px}body.com-aba #secoes-loja{margin-top:40px}}
 .quem.vazio{position:relative;background:radial-gradient(ellipse 36% 42% at 50% 50%,#000 55%,#1a0b30 70%,#4a2a8633 85%,transparent)}
 .quem .sombra-skin{position:absolute;inset:0}
+#vitrines .vitrine .quem.vazio{width:100%;height:100%}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -4682,7 +4683,7 @@ function vitrineDeCompras(){
 function loja(msg,quem){
  if(quem!==undefined)abaLoja=quem;
  if(extra&&est){conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
- const donos=[...new Set(SKINS.filter(k=>!k.historia).map(k=>k.p))];donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
+ const donos=[...new Set(SKINS.map(k=>k.p))];donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
  const antes=$('#vitrines'),onde=antes?antes.scrollTop:0;
  tela('<div id="barra"><button id="voltar">Voltar</button><h2>🛒 Loja</h2></div><div id="secoes-loja"></div><div id="abas"></div><p id="msg"></p><div id="vitrines"></div>');
  menu.classList.add('sel','loja');fundoPedra();
@@ -4691,21 +4692,23 @@ function loja(msg,quem){
  SECOES_LOJA.forEach(([id,rotulo])=>{const b=document.createElement('button');b.textContent=rotulo;b.classList.toggle('ativo',id==secaoLoja);b.onclick=()=>{ligar();clique();secaoLoja=id;menu.innerHTML='';loja()};$('#secoes-loja').append(b)});
  if(secaoLoja!='visuais'){$('#abas').style.display='none';vitrineDeCompras();$('#vitrines').scrollTop=onde;return}
  const secoes={},marcar=i=>{abaLoja=i;[...$('#abas').children].forEach((b,n)=>{const eu=donos[n]==i;if(eu&&!b.classList.contains('ativo'))$('#abas').scrollLeft=b.offsetLeft-$('#abas').offsetLeft-20;b.classList.toggle('ativo',eu)})};
- donos.forEach(i=>{const b=document.createElement('button');b.textContent=P[i][0];b.style.setProperty('--cor','#ffc83d');b.onclick=()=>{ligar();clique();marcar(i);$('#vitrines').scrollTop=secoes[i].offsetTop};$('#abas').append(b)});
+ donos.forEach(i=>{const b=document.createElement('button');b.textContent=i==VAZIO&&trancado(i)?'???':P[i][0];b.style.setProperty('--cor','#ffc83d');b.onclick=()=>{ligar();clique();marcar(i);$('#vitrines').scrollTop=secoes[i].offsetTop};$('#abas').append(b)});
  donos.forEach(i=>{
-  const preso=trancado(i),deles=SKINS.filter(k=>k.p==i&&!k.historia),meus=deles.filter(k=>skins.includes(k.id)).length,sec=document.createElement('section');
+  const preso=trancado(i),vazio=i==VAZIO&&preso,todas=SKINS.filter(k=>k.p==i),deles=todas.filter(k=>!k.historia),meus=deles.filter(k=>skins.includes(k.id)).length,sec=document.createElement('section');
   sec.className='secao';sec.innerHTML='<h3><b></b><span></span></h3><div class="grade"></div>';secoes[i]=sec;
-  sec.querySelector('h3 b').textContent=P[i][0];
-  sec.querySelector('h3 span').textContent=preso?'🔒 Libere no Modo História':meus==deles.length?'✔ Coleção completa':meus+' de '+deles.length+' visual comprado';
-  [{id:'',nome:'Original',desc:'O visual padrão de '+P[i][0]+'.'},...deles].forEach(k=>{
-   const tem=!k.id||skins.includes(k.id),usa=(vestida[i]||'')==k.id,d=document.createElement('div');d.className='item'+(usa?' usando':'');
+  sec.querySelector('h3 b').textContent=vazio?'???':P[i][0];
+  sec.querySelector('h3 span').textContent=preso?'🔒 Libere no Modo História':!deles.length?'Visual de história':meus==deles.length?'✔ Coleção completa':meus+' de '+deles.length+' visual comprado';
+  (vazio?todas:[{id:'',nome:'Original',desc:'O visual padrão de '+P[i][0]+'.'},...todas]).forEach(k=>{
+   const tem=!k.id||skins.includes(k.id)||!!(k.historia&&TESTE),usa=(vestida[i]||'')==k.id,d=document.createElement('div');d.className='item'+(usa?' usando':'');
    d.innerHTML='<div class="vitrine"></div><b></b><small></small><span class="preco"></span>';
+   if(k.historia&&(!tem||vazio)){d.querySelector('.vitrine').innerHTML='<div class="quem vazio"></div>';d.querySelector('b').textContent='???';d.querySelector('small').textContent='Somente o vazio.';
+    const x=document.createElement('button');x.className='forte';x.textContent='🔒 Bloqueado';x.disabled=true;d.append(x);sec.querySelector('.grade').append(d);return}
    d.querySelector('b').textContent=k.nome;d.querySelector('small').textContent=k.desc;
    d.querySelector('.preco').innerHTML=usa?'✔ Em uso':!k.id?'Grátis':tem?'Já é seu':MOEDA_IMG+k.preco;
    d.querySelector('.vitrine').append(lutador(i,1,'frente',k.id||null));
    const b=document.createElement('button');b.className='forte';b.textContent=preso?'🔒 Bloqueado':usa?'Usando':tem?'Usar':'Comprar';b.disabled=usa||preso;
    b.onclick=()=>{ligar();clique();
-    if(tem){if(k.id)vestida[i]=k.id;else delete vestida[i];trocouVisual();loja(k.id?k.nome+' equipado!':P[i][0]+' voltou ao visual original.')}
+    if(tem){if(k.historia&&!skins.includes(k.id))skins.push(k.id);if(k.id)vestida[i]=k.id;else delete vestida[i];trocouVisual();loja(k.id?k.nome+' equipado!':P[i][0]+' voltou ao visual original.')}
     else if(!TESTE&&moedas<k.preco)loja('Faltam '+(k.preco-moedas)+' Squad Coin. Vença lutas para juntar.');
     else if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar?'}
     else{if(!TESTE)moedas-=k.preco;skins.push(k.id);vestida[i]=k.id;trocouVisual();som([523,659,784],.6);loja(k.nome+' comprado e equipado!')}};
