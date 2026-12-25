@@ -1101,7 +1101,7 @@ function telaEstatisticas(){
   cartao('🥋 Treinamento',item('Treinos feitos',est.treino)+item('Mais usado',favorito('treino')))+
   '<small>Lutas, tentativas e treinos são contados a partir desta atualização. Luta abandonada no meio não conta.</small>'}
 // easter egg: de vez em quando, num golpe forte, o Tio aparece no canto, grita e some
-const TIO_FALAS=['SAI VIADA!','XAMPAAA!'],TIO_CHANCE=.15,TIO_ESPERA=12000;
+const TIO_FALAS=['SAI VIADA!','XAMPAAA!'],TIO_CHANCE=.04,TIO_ESPERA=45000;
 let tioQuando=-TIO_ESPERA,tioTempo=0;
 function tioTalvez(){const agora=performance.now();if(agora-tioQuando<TIO_ESPERA||Math.random()>TIO_CHANCE)return;tioQuando=agora;tioAparece()}
 // boneco próprio (fora da lista de personagens): óculos, cabelo preto curto, polo listrada para dentro da calça e barriga de tio
@@ -2446,10 +2446,10 @@ function capitulo1(){abrirHQ(ROTEIRO1,CAPS1,lutaHistoria,lutaHistoria)}
 let lutaHist=false,luta2=0,castelo=false,terras=false;
 // três mapas vêm abertos; os outros saem do Modo História (na versão de teste, todos abertos)
 // os três últimos só se compram na Loja (inclusive na versão de teste, onde o dinheiro é infinito)
-const PRECO_MAPA={0:1000,1:800};
-const aberto=k=>PRECO_MAPA[k]?!!(extra&&extra.mapas.includes(k)):TESTE||k==2||k>10||(k==3?terras||livres_.includes(12):k==4?livres_.includes(12):k==5?castelo:k<9?cap4:cap5);
+const PRECO_MAPA={0:1000,1:800,11:1200,12:1200};
+const aberto=k=>PRECO_MAPA[k]?!!(extra&&extra.mapas.includes(k)):TESTE||k==2||(k==3?terras||livres_.includes(12):k==4?livres_.includes(12):k==5?castelo:k<9?cap4:cap5);
 const abertos=()=>MAPAS.map((_,k)=>k).filter(aberto);
-const COMO_ABRIR={0:'Compre na Loja',1:'Compre na Loja',3:'Vença Yan no Cap. 1',4:'Conclua o Cap. 1',5:'Conclua o Cap. 2',6:'Conclua o Cap. 4',7:'Conclua o Cap. 4',8:'Conclua o Cap. 4',9:'Conclua o Cap. 5',10:'Conclua o Cap. 5'};
+const COMO_ABRIR={0:'Compre na Loja',1:'Compre na Loja',3:'Vença Yan no Cap. 1',4:'Conclua o Cap. 1',5:'Conclua o Cap. 2',6:'Conclua o Cap. 4',7:'Conclua o Cap. 4',8:'Conclua o Cap. 4',9:'Conclua o Cap. 5',10:'Conclua o Cap. 5',11:'Compre na Loja',12:'Compre na Loja'};
 function lutaHistoria(){fecharHQ();guardar('l1',0,'Gabriel contra Yan');montarHQ();torre=null;modo=1;sel=[1,9];arena=3;lutaHist=true;lutar()}
 function fimLutaHist(w){
  const perdeu=w.n==1;lutaHist=false;if(!perdeu)guardar('c1b');
