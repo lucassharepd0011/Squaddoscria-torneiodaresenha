@@ -2067,7 +2067,7 @@ function avancarHQ(){
   if(HQ.quem=='T'){for(let i=0;i<8;i++)if(i!=HQ.menos)ator(i).cara=cara;nome.textContent=q=='TG'?'Todos menos o Gabriel':'Todos';nome.style.background='#ffc83d'}
   else if(EXTRAS[q]){nome.textContent=EXTRAS[q].n;nome.style.background=EXTRAS[q].c}
   else if(HQ.quem=='vz'){nome.textContent=q=='QQ'?'Voz desconhecida':'Vazio';nome.style.background='#ff3b4f'}
-  else{const k=NOMES_HQ[q],i=k%100;ator(k).cara=cara;nome.textContent=q=='NJ'?'Ninja':q=='EV'?'Emily (visitante)':q=='EO'?'Emily (original)':P[i][0];nome.style.background=P[i][11]}
+  else{const k=NOMES_HQ[q],i=k%100;ator(k).cara=cara;nome.textContent=q=='NJ'?'Ninja':P[i][0];nome.style.background=P[i][11]}
   balao.className=t=='...'?'pensa':/!$/.test(t)&&t==t.toUpperCase()?'grito':''}
  else{HQ.texto=s.n;if(s.foco)HQ.quem=NOMES_HQ[s.foco];balao.className='legenda';nome.textContent=''}
  balao.style.display=HQ.texto?'':'none';
