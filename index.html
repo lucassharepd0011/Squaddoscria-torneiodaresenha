@@ -5355,6 +5355,14 @@ CONQUISTAS.push(['htudo','🌟','Resenha completa','Conclua o Prólogo e os 6 ca
  ['hdif','🔥','Leitor casca-grossa','Vença 5 lutas da história no Difícil',5,()=>est.historia.dificil[0],300]);
 // Loja: todos os visuais, personagens e mapas à venda
 const itensDaLoja=()=>[...SKINS.filter(k=>!k.historia).map(k=>skins.includes(k.id)),...Object.keys(PRECO).map(i=>livres_.includes(+i)),...Object.keys(PRECO_MAPA).map(k=>extra.mapas.includes(+k))];
+[['so3','♾️','Ainda de pé','Vença 3 rivais na Sobrevivência',3,'sob',100],['so10','💀','Imortal da resenha','Vença 10 rivais na Sobrevivência',10,'sob',400],
+ ['pe7','⚽','Bom de bola','Faça 7 gols no Pênalti',7,'pen',100],['pe10','🥅','Cobrança perfeita','Faça 10 gols no Pênalti',10,'pen',300],
+ ['co300','🏃','Pernas pra quem te quero','Corra 300 metros com o Walk',300,'cor',100],['co800','🚀','Ninguém alcança','Corra 800 metros com o Walk',800,'cor',300],
+ ['po10','⏰','Funcionário pontual','Faça 10 batidas no ponto',10,'pon',100],['po25','🏅','Funcionário do mês','Faça 25 batidas no ponto',25,'pon',300]]
+ .forEach(([id,ic,nome,desc,meta,k,premio_])=>CONQUISTAS.push([id,ic,nome,desc,meta,()=>extra.rec[k],premio_]));
+CONQUISTAS.push(['al10','📒','Colecionador','Junte 10 figurinhas no Álbum',10,()=>extra.album.ids.length,100],
+ ['alf','📸','Foto de família','Junte todas as fotos do squad',6,()=>extra.album.ids.filter(x=>x[0]=='f').length,300],
+ ['alt','🌟','Álbum completo','Complete o Álbum do Squad',31,()=>extra.album.ids.length,500]);
 CONQUISTAS.push(['loja','🛍️','Zerou a loja','Compre todos os itens da Loja',SKINS.filter(k=>!k.historia).length+Object.keys(PRECO).length+Object.keys(PRECO_MAPA).length,()=>itensDaLoja().filter(Boolean).length,500]);
 // a última: todas as outras. Fica no fim da lista para ser conferida depois delas
 CONQUISTAS.push(['tudo','🐐','Lenda do Squad','Complete todas as outras conquistas',CONQUISTAS.length,()=>CONQUISTAS.filter(c=>c[0]!='tudo'&&extra.feitas.includes(c[0])).length,1000]);
@@ -5656,9 +5664,9 @@ function iniciarSobre(eu){ganho='';sobre={eu,n:0,hp:100,rival:sortearRival(eu,0)
 function lutaSobre(){const s=sobre,mapas_=[0,1,2,3,4,5,6,7,8,9,10,11,12].filter(aberto);modo=1;sel=[s.eu,s.rival];arena=mapas_[Math.random()*mapas_.length|0];lutar();F[0].hp=s.hp;F[0].v=F[1].v=1}
 function fimSobre(w){const s=sobre,venceu=w.n==0;
  if(venceu){s.n++;const c=10+Math.min(20,s.n*2);moedas+=c;s.ganhas=(s.ganhas||0)+c;if(s.n%3==0)extra.album.pac++;s.hp=Math.min(100,Math.max(1,Math.round(F[0].hp))+25);s.rival=sortearRival(s.eu,s.n,s.rival)}
- const recorde=s.n>extra.rec.sob;if(recorde)extra.rec.sob=s.n;salvar();
- cena(venceu?s.eu:w.i,'festa',venceu?`<h1>${s.n}º vencido!</h1><p>Sua vida: <b>${s.hp}</b> (recuperou 25)</p><p>Próximo${s.n%5==4?' (BOSS)':''}: <b>${P[s.rival][0]}</b></p>${s.n%3==0?'<p><b>+1 pacote de figurinhas!</b></p>':''}<p>Recorde: ${extra.rec.sob}</p>`
-  :`<h1>Fim da linha</h1><h2>${s.n} rival(is) vencido(s)</h2><p>Recorde: <b>${extra.rec.sob}</b></p><p class="moeda">${MOEDA_IMG}<b>+${s.ganhas||0} Squad Coin na corrida</b></p>`,
+ const recorde=s.n>extra.rec.sob;if(recorde)extra.rec.sob=s.n;conferirConquistas();const novas_=tirarAvisos();salvar();
+ cena(venceu?s.eu:w.i,'festa',venceu?`<h1>${s.n}º vencido!</h1><p>Sua vida: <b>${s.hp}</b> (recuperou 25)</p><p>Próximo${s.n%5==4?' (BOSS)':''}: <b>${P[s.rival][0]}</b></p>${s.n%3==0?'<p><b>+1 pacote de figurinhas!</b></p>':''}<p>Recorde: ${extra.rec.sob}</p>${novas_}`
+  :`<h1>Fim da linha</h1><h2>${s.n} rival(is) vencido(s)</h2><p>Recorde: <b>${extra.rec.sob}</b></p><p class="moeda">${MOEDA_IMG}<b>+${s.ganhas||0} Squad Coin na corrida</b></p>${novas_}`,
   venceu?[['Próximo rival',lutaSobre],['Parar aqui',()=>inicio()]]:[['Tentar de novo',()=>iniciarSobre(s.eu)],['Menu principal',inicio]]);
  mostrarMoedas()}
 // ===== Minijogos =====
@@ -5682,7 +5690,7 @@ function jogarMini(k){
  const diz=(s)=>{aviso_=s;avisoT=1};
  c.onpointerdown=e=>{e.preventDefault();ligar();const r=c.getBoundingClientRect();toque={x:(e.clientX-r.left)/r.width*Wm,y:(e.clientY-r.top)/r.height*Hm}};
  function fim_(){acabou=true;const rec=pontos>extra.rec[k],coins=Math.min(60,k=='pen'?pontos*4:k=='cor'?pontos/10|0:pontos*3),pac=pontos>=meta;
-  if(rec)extra.rec[k]=pontos;moedas+=coins;if(pac)extra.album.pac++;salvar();mostrarMoedas();
+  if(rec)extra.rec[k]=pontos;moedas+=coins;if(pac)extra.album.pac++;conferirConquistas();salvar();mostrarMoedas();if(avisos.length)mostrarAvisos();
   $('#msg').innerHTML=`<b>${pontos} ${un}</b>${rec?' · novo recorde!':''}<br>+${coins} Squad Coin${pac?' · +1 pacote de figurinhas':' · faça '+meta+' para ganhar um pacote'}`;
   [['Jogar de novo',()=>jogarMini(k)],['Outros minijogos',telaMini]].forEach(([s,fn])=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{ligar();clique();fn()};$('#acoesm').append(b)})}
  let quadro;
@@ -5755,7 +5763,7 @@ function abrirPacote(){
  for(let k=0;k<3;k++){const faltam=pool.filter(id=>!a.ids.includes(id)&&!saiu.some(s=>s.id==id)),lista=faltam.length&&Math.random()<.6?faltam:pool,id=lista[Math.random()*lista.length|0],nova=!a.ids.includes(id);
   if(nova)a.ids.push(id);else moedas+=5;saiu.push({id,nova})}
  a.pac--;if(!a.premio&&FIGURAS().every(id=>a.ids.includes(id))){a.premio=true;moedas+=PREMIO_ALBUM;avisos.push(`📖 Álbum completo! (+${PREMIO_ALBUM})`)}
- salvar();return saiu}
+ conferirConquistas();salvar();return saiu}
 function telaAlbum(novas){
  const a=extra.album,todas=FIGURAS(),antes=$('#estat'),onde=antes&&!novas?antes.scrollTop:0;
  tela('<div id="barra"><button id="voltar">Voltar</button><h2>📒 Álbum do Squad</h2></div><div id="estat"></div>');
