@@ -5631,7 +5631,7 @@ function vitrineDeCompras(){
 function loja(msg,quem){
  if(quem!==undefined)abaLoja=quem;
  if(extra&&est){conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
- const donos=[...new Set(SKINS.filter(skinVisivel).map(k=>k.p))];donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
+ const donos=[...new Set(SKINS.filter(skinVisivel).map(k=>k.p))].filter(i=>!trancado(i));donos.sort((a,b)=>a-b);if(!donos.includes(abaLoja))abaLoja=donos[0];
  const antes=$('#vitrines'),onde=antes?antes.scrollTop:0;
  tela('<div id="barra"><button id="voltar">Voltar</button><h2>🛒 Loja</h2></div><div id="secoes-loja"></div><div id="abas"></div><p id="msg"></p><div id="vitrines"></div>');
  menu.classList.add('sel','loja');fundoPedra();
