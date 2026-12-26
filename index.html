@@ -5293,7 +5293,7 @@ function assentar(){
 function limparExtra(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),o=e&&typeof e=='object'?e:{},d=o.dia&&typeof o.dia=='object'?o.dia:{};
  return{cont:Object.fromEntries(['vitoria','ult','combo','bloq','invicto','perfeito','torre','torneio','missao'].map(k=>[k,n(o.cont&&o.cont[k])])),
   feitas:Array.isArray(o.feitas)?[...new Set(o.feitas.filter(x=>typeof x=='string'&&/^[a-z0-9]{1,12}$/.test(x)))]:[],
-  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5,6].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>k===0||k===1))]:[]}}
+  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5,6].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>[0,1,11,12].includes(k)))]:[]}}
 const soma_=(m,k)=>Object.values(est[m]).reduce((a,l)=>a+l[k],0);
 const vitoriasTotais=()=>soma_('cpu',0)+soma_('torre',0)+soma_('historia',0);
 // [id, ícone, nome, o que fazer, meta, quanto já tem, prêmio]
