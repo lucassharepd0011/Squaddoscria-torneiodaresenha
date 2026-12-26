@@ -407,7 +407,7 @@ const P=[
 ['David','O Senhor do Tempo',43,'#f0c4a0','#5a3420',0,1,0,'#6b4226','#3c2a55','#2b1a10','#d9a93a',['Joelho de 80 Anos:j','Envelhecimento Instantâneo:e','Rebobinar:r'],'Aposentadoria Prematura'],
 ['Samuel','O Mestre da Preguiça',50,'#b87a4f','#1a100c',1,0,0,'#eeeef4','#23233a','#444','#ff9a5c',['Bochecha de Aço:m:Bochecha','Sopro Preguiçoso:n:Sopro','Modo Economia de Energia:q:Economia'],'A Grande Bochechada'],
 ['Isaac','O Senhor das Feras',51,'#f1c6a6','#2e1c12',2,1,2,'#b09a62','#6b5a3a','#3a2a18','#8fe04a',['Apolo, o Guardião:A:Apolo','Pretinha, a Protetora:P:Pretinha','Exército dos Ratos:M:Ratos'],'O Reino Animal'],
-['Arthur','O Trabalhador Sofredor',56,'#c8946c','#3a2416',3,1,0,'#e9e9f0','#2a2a33','#1a120c','#e8452c',['Hora Extra:E:Hora Extra','Coração Partido:C:Coração','Sem Tempo Irmão:S:Sem Tempo'],'Expediente Sem Fim'],
+['Arthur','O Trabalhador Sofredor',56,'#c8946c','#3a2416',3,1,0,'#e9e9f0','#2a2a33','#1a120c','#e8452c',['Hora Extra:E:Hora Extra','Coração Partido:C:Coração','Sem Tempo Irmão:S:Sem Tempo'],'Bateu o Ponto'],
 ['Walk','O Fantasma do Trap',59,'#c8946c','#170f14',0,1,0,'#231a38','#141018','#39ffd0','#b44dff',['Modo Furtivo:I:Furtivo','Falha no Sistema:G:Falha','Grave do Trap:W:Grave'],'404: Walk Não Encontrado'],
 ['João','O Guardião da Resenha',50,'#f0c5a2','#3d2415',0,1,0,'#2f9e6a','#3b5a88','#6b4a32','#4fd0ff',['Aqui Ninguém Fica Para Trás:K:Escudo','Resenha Infinita:Z:Resenha','Instinto Protetor:N:Instinto'],'Dispara João'],
 ['Joyce','A Rainha dos Mares',52,'#f8dcc8','#4a2412',4,0,0,'#127fa8','#0b5574','#9fe8ff','#3fe0d0',['Maré Alta:Y:Maré','Redemoinho:T:Redemoinho','Bênção do Mar:F:Bênção'],'A Fúria dos Mares'],
@@ -445,7 +445,7 @@ const VAZIO=24;
 const chefe=i=>CHEFES.includes(i),trancado=i=>!(TESTE&&(i==8||i==10||i==12||i==16||i==17||i==23||i==24))&&(i==VAZIO||chefe(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))&&!livres_.includes(i);
 function libertar(i){if(!trancado(i))return false;livres_.push(i);salvar();return true}
 // dano de cada Ultimate, por instante da cena
-const ULT=[{105:32},{105:32},{105:32},{80:32},{60:12,90:4,100:4,110:4,125:8},{62:3,72:3,82:3,92:3,102:3,112:3,128:14},{45:4,60:4,75:4,90:4,105:4,130:12},{56:4,68:4,80:4,92:4,104:4,128:12},{70:6,82:6,94:6,106:6,128:8},{45:4,57:4,69:4,81:4,93:4,128:12},{60:6,82:6,104:6,128:14},{110:8,128:24},{60:5,80:5,100:5,128:17},{40:4,52:4,64:4,76:4,88:4,100:4,128:8},{50:5,70:5,90:5,110:5,130:12},{60:5,76:5,92:5,128:17},{60:5,80:5,100:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:12},{110:8,128:24},{45:4,57:4,69:4,81:4,93:4,128:12},{60:5,78:5,96:5,128:17},{60:4,74:4,88:4,102:4,116:4,128:12},{56:4,68:4,80:4,92:4,104:4,128:12},{58:6,74:5,90:5,128:16},{50:3,62:3,74:3,86:3,98:3,128:17}];
+const ULT=[{105:32},{105:32},{105:32},{80:32},{60:12,90:4,100:4,110:4,125:8},{58:4,70:4,82:4,94:4,128:16},{45:4,60:4,75:4,90:4,105:4,130:12},{56:4,68:4,80:4,92:4,104:4,128:12},{70:6,82:6,94:6,106:6,128:8},{45:4,57:4,69:4,81:4,93:4,128:12},{60:6,82:6,104:6,128:14},{110:8,128:24},{60:5,80:5,100:5,128:17},{40:4,52:4,64:4,76:4,88:4,100:4,128:8},{50:5,70:5,90:5,110:5,130:12},{60:5,76:5,92:5,128:17},{60:5,80:5,100:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:12},{110:8,128:24},{45:4,57:4,69:4,81:4,93:4,128:12},{60:5,78:5,96:5,128:17},{60:4,74:4,88:4,102:4,116:4,128:12},{56:4,68:4,80:4,92:4,104:4,128:12},{58:6,74:5,90:5,128:16},{50:3,62:3,74:3,86:3,98:3,128:17}];
 let W=320,F=[],tiros=[],fx=[],estado='menu',modo=1,sel=[],tempo=99,fim=0,aviso='',arena=0,T=0;
 const R=(c,x,y,w,h,k)=>{c.fillStyle='#0d0814';c.fillRect(x-1,y-1,w+2,h+2);c.fillStyle=k;c.fillRect(x,y,w,h)};
 const B=(c,x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x|0,y|0,w,h)};
@@ -473,6 +473,11 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
 ['Lucas','Gabriel','David','Samuel','Isaac','Arthur','Walk','João'].forEach((n,i)=>SKINS.push({id:'armadura'+i,p:i,zerou:true,nome:n+' de Armadura',curto:'Armadura',desc:'A armadura branca do despertar: capa e detalhes na cor de '+n+'.',preco:2000}));
 const skinVisivel=k=>!k.zerou||cap6||TESTE||skins.includes(k.id);
 let skins=[],vestida={},ponto=null,mudoHQ=false;
+// cabelo branco: guarda as peças que trocaram para devolver a cor certa depois
+function envelhecer(m,sim,i){m.velho=sim;
+ if(!sim){(m.userData.brancas||[]).forEach(([n,c])=>n.material=c);m.userData.brancas=null;return}
+ const cores=[mat(m.userData.cab||P[i][4]),mat(P[i][4])],cz=mat('#ececf2'),lista=[];
+ m.traverse(n=>{if(cores.includes(n.material)){lista.push([n,n.material]);n.material=cz}});m.userData.brancas=lista}
 function modelo(i,sk=vestida[i]){
  if(sk=='armadura'+i)sk='armadura';
  const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,heroi={heroi_ana:15,heroi_joyce:8,heroi_jheny:13}[sk]===i,pao=sk=='paodequeijo'&&i==19,gesso=sk=='gesso'&&i==7,casa=heroi||pao||gesso||sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
@@ -826,7 +831,7 @@ function modelo(i,sk=vestida[i]){
  if(sk=='padre'){
   const preta='#121117';peca(q,'n',preta,23,25,25,0,-10,0);peca(t,'c',preta,lg+1.4,19,lg+4.4,0,9,0);peca(t,'k','#ffffff',8,2,9,0,18.6,0,0);
   peca(t,'b','#e8c870',1.2,8,1.6,lg/2+2.6,10,0,0);peca(t,'b','#e8c870',1.2,1.6,5.4,lg/2+2.7,11.6,0,0);bracos.forEach(b=>peca(b,'c',preta,6,13,6,0,-7,0))}
- raiz.userData={c,q,t,h,pernas,bracos,capa,boch};raiz.scale.setScalar(H/54);return raiz}
+ raiz.userData={c,q,t,h,pernas,bracos,capa,boch};raiz.userData.cab=cab;raiz.scale.setScalar(H/54);return raiz}
 function posar(m,pose,dir,t){
  const u=m.userData,anda=pose=='walk'||pose=='run',v=pose=='run'?.4:.22,s=anda?Math.sin(t*v)*(pose=='run'?1:.6):0;
  m.rotation.y=dir>0?-.5:Math.PI+.5;u.c.rotation.z=pose=='ko'?1.55:0;u.c.position.y=pose=='ko'?8:0;
@@ -1335,7 +1340,8 @@ function passo(){
    if(f.i==24&&t>=112){f.x=lim(o.x-f.d*44);f.y=0}
    if(f.i==1)f.x=lim(t<75?o.x+Math.sin(t/9)*48:o.x-o.d*80);
    if(f.i==3&&t>80&&!o.barrado)o.x=lim(o.x+f.d*7);
-   if(f.i==5&&t>=55)f.x=lim(o.x-f.d*34);
+   if(f.i==5){if(t>=46&&t<106){const n=(t-46)/12|0;f.x=lim(o.x+(n&1?34:-34));f.y=0;f.vy=0;f.d=o.x>f.x?1:-1}else if(t>=106){f.x=lim(o.x-(o.x>f.x?1:-1)*34);f.d=o.x>f.x?1:-1}
+    if(t==12)som([880,1175],.25);if(ULT[5][t]){som([1568,2093],.12);som([140,90],.15)}}
    if(f.i==7){if(t<50)f.d0=f.d;const n=t<110?Math.floor((t-50)/12):5,k=t<110?(t-50)%12:t-122;
     if(t>=50&&k>=0&&k<12){const lado=n%2?-f.d0:f.d0;f.d=lado;f.x=lim(o.x+lado*(k/11*2-1)*70);f.y=0;f.vy=0;if(!k)som([180+n*60,900],.12)}
     else if(t>=134)f.d=o.x>f.x?1:-1}
@@ -1641,9 +1647,18 @@ function ultimate(f){
   boom(o.x,'#3fe0d0',128)}
  if(i==3){if(t<80){g.strokeStyle='#fff';g.beginPath();g.arc(f.x,100,60-t%20*2,0,7);g.stroke()}else{for(let k=0;k<14;k++){const x=f.x+f.d*(((t-80)*14+k*31)%W);B(g,x,50+k*6,26,2,'#eafaff')}boom(f.x+f.d*30,'#dff6ff',80)}if(t>105)fala('"Depois eu resolvo isso..."')}
  if(i==4){if(t>115)fala('"Vocês estão em menor número!"','#d6ffb0')}
- if(i==5){if(t<30){R(g,f.x+f.d*8,70,9,15,'#222');B(g,f.x+f.d*8+2,73,5,8,'#7fd0ff');texto('TRRIM! O trabalho...',W/2,62+20,11,'#fff')}
-  else if(t<55){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(W/2,60,13,0,7);g.moveTo(W/2,50);g.lineTo(W/2,60);g.lineTo(W/2+8,60);g.stroke();g.lineWidth=1;fala('*suspiro*')}
-  else{g.fillStyle='#e8452c33';g.fillRect(0,0,W,180)}boom(o.x,'#ff6a2c',128);if(t>112)fala('"Eu não aguento mais..."','#ffd0c0')}
+ if(i==5){g.fillStyle='#1a0d06aa';g.fillRect(0,0,W,180);
+  // o relógio de ponto desce, o cartão é batido e o expediente vira pancada
+  const cx=o.x>W/2?40:W-40,desce=Math.min(1,t/14),y=-20+90*desce,batida=[58,70,82,94].filter(h=>t>=h).length,aperta=[12,58,70,82,94].some(h=>t>=h&&t<h+5)?3:0;
+  R(g,cx-30,y+aperta,60,54,'#6d7480');B(g,cx-26,y+4+aperta,52,22,'#f4f1e6');R(g,cx-18,y+44+aperta,36,4,'#1b1d24');
+  const hora=['07:59','12:00','18:00','23:00','03:00'][batida];texto(hora,cx,y+20+aperta,13,batida>1?'#e8323c':'#1b1d24');texto('PONTO',cx,y+38+aperta,9,'#ffd84a');
+  if(t<46){const s_=Math.min(1,Math.max(0,(t-16)/18));R(g,cx-10,y+72-24*s_,20,26,'#ffe7a8');for(let k=0;k<4;k++)B(g,cx-7,y+76-24*s_+k*5,14,1,'#8a6a30')}
+  [58,70,82,94].forEach((h,n)=>{const dt=t-h;if(dt>=0&&dt<11){texto(['ENTRADA!','ALMOÇO!','SAÍDA!','HORA EXTRA!'][n],o.x,86-dt,13,['#7fffb0','#ffd84a','#7fd0ff','#ff6a5c'][n]);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.ellipse(o.x,112,6+dt*4,4+dt*3,0,0,7);g.stroke();g.lineWidth=1}});
+  if(t>=60)for(let k=0;k<14;k++){const x=(k*53+t*(k%3+1))%W,yy=40+(k*37+t*2)%110;R(g,x,yy,7,10,'#ffe7a8');B(g,x+1,yy+3,5,1,'#8a6a30')}
+  if(t>=106&&t<128){const e=Math.min(1,(t-106)/20),yy=20+e*e*76;R(g,o.x-28,yy,56,22,'#c0202f');R(g,o.x-7,yy-16,14,16,'#7a1620');texto('CARTÃO',o.x,yy+15,10,'#fff')}
+  if(t>=128&&t<146){R(g,o.x-42,72,84,20,'#fff4e0');texto('BATEU O PONTO!',o.x,86,10,'#c0202f')}
+  if(t<46)fala('"Vou bater o ponto..."','#ffe6c0');else if(t>112)fala('"Paga a hora extra!"','#ffd0c0');
+  boom(o.x,'#ff6a2c',128);boom(o.x,'#fff',135)}
  if(i==6){for(let k=0;k<12;k++){const y=(k*37+(t/3|0)*53)%180;B(g,(k*71+(t/4|0)*29)%W-30,y,30+k*5,2+k%3*2,['#39ffd099','#b44dff99','#ff2a6a99'][k%3])}
   if(t<40)fala('ERRO 404','#39ffd0');else if(ULT[6][t]||ULT[6][t-2]){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(o.x-28,80+t%3*12);g.lineTo(o.x+28,128-t%3*12);g.stroke();g.lineWidth=1}if(t>132)fala('"..."')}
  if(i==7){const correndo=t>=50&&t<110||t>=122&&t<134;
@@ -1950,7 +1965,7 @@ function render3d(){
   if(f.ult&&f.i==24){p=t<45?'cast':t<112?'festa':t<126?'cast':'atk';mostra=t<45||t>=104}
   if(f.ult&&f.i==12){p='festa';y=Math.abs(Math.sin(t/6))*8}
   if(f.some)mostra=false;
-  if(f.ult&&f.i==5)p=t<30?'block':t<55?'idle':t%10<6?'atk':'run';
+  if(f.ult&&f.i==5)p=t<46?'cast':t<106?((t-46)%12<7?'atk':'run'):t<126?'cast':'atk';
   if(f.ult&&f.i==6){p=t>130?'cast':'atk';mostra=t<20||t>128||(t>43&&(t-45)%15<7)}
   if(f.ult&&f.i==7)p=t<50?'cast':t<134?'run':'cast';
   if(f.barrado)p='block';
@@ -1959,7 +1974,7 @@ function render3d(){
   estilizar(f,p);suavizar(f,p);sombraDe(f,y);
   f.m.rotation.z=f.ult&&f.i==7&&t>=50&&t<134?-f.d*.4:f.tonto&&!f.ult&&f.hp>0?Math.sin(T*.14)*.2:0;
   fantasma(f.m,!!f.oculto&&!f.ult);
-  if(!!f.velho!=!!f.m.velho){f.m.velho=!!f.velho;const c=mat(P[f.i][4]),cz=mat('#d9d9d9');f.m.traverse(n=>{if(n.material==(f.velho?c:cz)){n.material=f.velho?cz:c}})}
+  if(!!f.velho!=!!f.m.velho)envelhecer(f.m,!!f.velho,f.i);
   if(f.velho&&p!='ko')f.m.userData.t.rotation.z=-.45});
  if(arena==3&&!ruinas)montarRuinas();
  if(ruinas){ruinas.visible=arena==3&&!troca;casa.visible=bruma.visible=pedras.visible=false}
@@ -5724,7 +5739,7 @@ const FICHA=[
 ['Controle / Estratégia','Manipulador temporal','O mais velho do grupo, mesmo que a idade real não justifique. O joelho é um personagem à parte.','Na minha época era diferente...',['Onda temporal no chão que reduz a velocidade.','Envelhece o adversário por um tempo e o deixa lento.','Volta à posição de segundos atrás e recupera vida.'],'Envelhece o adversário, muda a época e dá um golpe temporal.'],
 ['Defesa / Área','Tanque defensivo','A preguiça em pessoa. Sua maior habilidade é conseguir fazer absolutamente nada.','Depois eu resolvo isso...',['Infla as bochechas e cria uma barreira.','Sopro poderoso que empurra o inimigo.','Senta, fica protegido e recupera energia.'],'Bochechas gigantes e uma explosão de ar que lança longe.'],
 ['Invocação / Estratégia','Invocador','Ama os animais e tem um verdadeiro exército particular.','Vocês estão em menor número!',['O cachorro Apolo entra em investida.','Pretinha protege Isaac e bloqueia um ataque.','Ratinhos cruzam o campo e atrapalham o adversário.'],'Apolo, Pretinha e uma multidão de ratinhos invadem a arena.'],
-['Dano / Resistência','Lutador de força bruta','Trabalha demais, vive cansado e tem um histórico de sofrimento amoroso.','Eu não aguento mais...',['Acumula energia e desfere um golpe poderoso.','Tristeza amorosa vira explosão de energia.','Ignora a lentidão e avança com força.'],'Ligação do trabalho, suspiro e uma sequência de golpes em fúria.'],
+['Dano / Resistência','Lutador de força bruta','Trabalha demais, vive cansado e tem um histórico de sofrimento amoroso.','Eu não aguento mais...',['Acumula energia e desfere um golpe poderoso.','Tristeza amorosa vira explosão de energia.','Ignora a lentidão e avança com força.'],'Bate o ponto, o relógio vira a madrugada e ele cobra cada hora extra no soco.'],
 ['Velocidade / Mistério','Assassino de mobilidade','O mais misterioso: fala pouco, joga muito e vive entre games e trap.','...',['Fica parcialmente invisível e confunde.','Teletransporte curto com rastro digital.','Onda grave que desequilibra o adversário.'],'Falhas digitais, sumiço e ataques de várias direções.'],
 ['Defesa / Contra-ataque','Protetor equilibrado','O amigão do grupo: brincalhão, protetor e sempre disposto a aproveitar os momentos.','Mexeu com um, mexeu com todos!',['Escudo de energia que absorve parte do dano.','Brincadeira que distrai e abre um contra-ataque.','Com 35% de vida ou menos, ganha resistência.'],'Dispara em alta velocidade, atravessando o adversário várias vezes.'],
 ['Controle / Área','Rainha das marés','Comanda as águas e não aceita desafio no seu reino.','O mar obedece à rainha!',['Onda que empurra o adversário para longe.','Puxa o adversário para perto e o deixa lento.','Recupera um pouco de vida e cria proteção.'],'O mar sobe, uma onda gigante varre a arena e um redemoinho engole o adversário.'],
