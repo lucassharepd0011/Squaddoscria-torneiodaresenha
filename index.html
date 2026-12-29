@@ -5649,7 +5649,7 @@ const PASSOS=[
  ['Defesa',PC?'Segure a tecla J.':'Segure o botão Defesa.',()=>F[0].k.b&&++tutorial.n>40],
  ['Habilidade',PC?'Aperte U, I ou O para usar uma habilidade.':'Toque em uma das três habilidades (os botões com nome).',()=>F[0].cd.some(c=>c>0)],
  ['Especial',PC?'A barra encheu! Aperte Espaço.':'A barra encheu! Toque em ULT.',()=>F[0].ult>0],
- ['Bloquear especial',PC?'O adversário vai soltar o especial. Aperte Espaço quando aparecer BLOQUEAR!':'O adversário vai soltar o especial. Aperte BLOQUEAR! quando aparecer.',()=>F[0].barrado]];
+ ['Bloquear especial',PC?'O adversário vai soltar o especial. Aperte Enter quando aparecer BLOQUEAR!':'O adversário vai soltar o especial. Aperte BLOQUEAR! quando aparecer.',()=>F[0].barrado]];
 function comecarTutorial(){
  treino=true;torre=null;torneio=null;modo=1;nivel='facil';boneco=0;sel=[0,3];arena=2;aprendendo=true;lutar();aprendendo=false;tutorial={k:0,n:0,espera:0};mostrarPasso()}
 function mostrarPasso(){let d=document.getElementById('tuto');if(!d){d=document.createElement('div');d.id='tuto';ctl.append(d)}
@@ -6228,7 +6228,7 @@ function resultado(w){
  som([262,330,392],.3);som([330,392,523],.7,.3);ajustarVitoria()}
 addEventListener('resize',medir);addEventListener('contextmenu',e=>e.preventDefault());
 // ===== computador: teclado =====
-const TECLAS=[['← → / A D','andar (2 toques: correr)'],['↑ / W','pular'],['↓ / S','abaixar'],['J','defesa'],['K','golpe leve'],['L','golpe forte'],['U I O','habilidades'],['Espaço','especial / bloquear'],['Esc','pausa e voltar'],['F','tela cheia']];
+const TECLAS=[['← → / A D','andar (2 toques: correr)'],['↑ / W','pular'],['↓ / S','abaixar'],['J','defesa'],['K','golpe leve'],['L','golpe forte'],['U I O','habilidades'],['Espaço','especial / bloquear'],['Enter','bloquear especial'],['Esc','pausa e voltar'],['F','tela cheia']];
 function telaTeclas(){telaLogin('<h2>⌨️ Teclas</h2>'+TECLAS.map(([t,d])=>'<p class="tecla"><kbd>'+t+'</kbd> '+d+'</p>').join(''));menu.classList.add('ajuda');opcao('Voltar','','volta',inicio)}
 const DIRECAO={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'},GOLPE={KeyJ:'b',KeyK:'L',KeyL:'H',KeyU:'0',KeyI:'1',KeyO:'2',Space:'U'};
 let ultimaDir='';
@@ -6256,6 +6256,7 @@ function teclado(e){
  if(estado=='luta'){
   if(c=='Escape'||c=='KeyP'){feito();pausado?continuar():pausar();return}
   if(pausado)return;
+  if(c=='Enter'||c=='NumpadEnter'){feito();const bq=document.querySelector('.barreira');if(!e.repeat&&bq&&bq.offsetParent)bloquear(0);return}
   if(DIRECAO[c]||GOLPE[c]||c=='KeyT'){feito();if(!e.repeat)teclaLuta(c)}
   return}
  if(estado=='historia'){
