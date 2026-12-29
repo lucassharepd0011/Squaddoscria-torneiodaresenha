@@ -1578,7 +1578,7 @@ document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.h
 function show(f){
  const t=150-f.ult,m=W/2;
  // brilho em volta das visões e o nome da dupla
- if(t>24){const c=Math.max(70,Math.min(W-70,f.x));[-42,42].forEach((d,k)=>{const r=g.createRadialGradient(c+d,88,4,c+d,88,34);r.addColorStop(0,k?'#ffd86a55':'#6ad0ff55');r.addColorStop(1,'#0000');g.fillStyle=r;g.fillRect(c+d-34,50,68,76)});if(t<108)texto('✨ Henrique & Juliano ✨',m,154,11,'#bfe8ff')}
+ if(t>4){const c=Math.max(76,Math.min(W-76,f.x));[-46,46].forEach((d,k)=>{const r=g.createRadialGradient(c+d,88,4,c+d,88,34);r.addColorStop(0,k?'#ffd86a77':'#6ad0ff77');r.addColorStop(1,'#0000');g.fillStyle=r;g.fillRect(c+d-34,50,68,76)});texto('✨ Henrique & Juliano ✨',m,154,11,'#bfe8ff')}
  if(t>25)[-90,0,90].forEach((d,k)=>{g.fillStyle=['#ffc83d33','#fff3d633','#ff4f8b33'][k];g.beginPath();g.moveTo(m+d+Math.sin(t/12+k)*20,0);g.lineTo(m-34,112);g.lineTo(m+34,112);g.fill()});
  if(t>30)for(let k=0;k<7;k++)texto(k&1?'♪':'♫',m-90+k*30,100-(t+k*17)%70,12,'#ffc83d');
  if(t>80){const r=(t-80)*6;g.lineWidth=5;['#ffc83d','#fff3d6','#1e9e45','#ffc83d'].forEach((c,k)=>{const a=r-k*14;if(a>0){g.strokeStyle=c;g.beginPath();g.ellipse(m,100,a,Math.min(70,a),0,0,7);g.stroke()}});g.lineWidth=1}
@@ -1994,13 +1994,12 @@ function fantasma(m,sim){if(!!m.fantasma==sim)return;m.fantasma=sim;m.traverse(n
 // Henrique e Juliano aparecem como visões no palco do Show da Ditadura
 let visaoDupla=null;
 function visoes(dur,sobe,f){
- if(dur<22){if(visaoDupla)visaoDupla.forEach(m=>m.visible=false);return}
- if(!visaoDupla)visaoDupla=[1,2].map((n,k)=>{const m=modelo(0,'visao'+n);fantasma(m,true);
-  m.traverse(o=>{if(o.isMesh&&o.material.opacity>0&&o.material.emissive)o.material.emissive.set(k?'#4a3208':'#10305a')});m.scale.multiplyScalar(1.14);mundo.add(m);return m});
- const k_=Math.min(1,(dur-22)/30)*Math.min(1,Math.max(0,(150-dur)/10));
- visaoDupla.forEach((m,k)=>{const lado=k?1:-1;m.visible=true;posar(m,(T/24+k|0)&1?'cast':'festa',-lado,T);
-  m.position.set(Math.max(70,Math.min(W-70,f.x))-W/2+lado*42,sobe+2+Math.sin(T*.09+k*2)*2,6);m.rotation.y=lado*-.55-Math.PI/2;
-  m.traverse(o=>{if(o.isMesh&&o.material.opacity>0)o.material.opacity=.9*k_})})}
+ if(dur<4){if(visaoDupla)visaoDupla.forEach(m=>m.visible=false);return}
+ // corpos sólidos (sem transparência) para aparecerem em qualquer aparelho; o brilho vem do show()
+ if(!visaoDupla)visaoDupla=[1,2].map(n=>{const m=modelo(0,'visao'+n);mundo.add(m);return m});
+ const tam=1.3*Math.min(1,.4+(dur-4)/30);
+ visaoDupla.forEach((m,k)=>{const lado=k?1:-1;m.visible=true;posar(m,(T/24+k|0)&1?'cast':'festa',-lado,T);m.scale.setScalar(tam);
+  m.position.set(Math.max(76,Math.min(W-76,f.x))-W/2+lado*46,sobe+2+Math.sin(T*.09+k*2)*2,6);m.rotation.y=lado*-.55-Math.PI/2})}
 function render3d(){
  const show_=F.find(f=>f.ult&&!f.i),dur=show_?150-show_.ult:0,sobe=show_?Math.min(23,dur):0;
  const u=F.find(f=>f.ult&&(f.i==1||f.i==2||f.i==21||f.i==23)),troca=!!(show_||u),mapa=MAPAS[arena];
