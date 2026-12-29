@@ -535,11 +535,13 @@ function envelhecer(m,sim,i){m.velho=sim;
  m.traverse(n=>{if(cores.includes(n.material)){lista.push([n,n.material]);n.material=cz}});m.userData.brancas=lista}
 function modelo(i,sk=vestida[i]){
  if(sk=='armadura'+i)sk='armadura';
- const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,heroi={heroi_ana:15,heroi_joyce:8,heroi_jheny:13}[sk]===i,pao=sk=='paodequeijo'&&i==19,gesso=sk=='gesso'&&i==7,casa=heroi||pao||gesso||sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
+ const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,heroi={heroi_ana:15,heroi_joyce:8,heroi_jheny:13}[sk]===i,pao=sk=='paodequeijo'&&i==19,gesso=sk=='gesso'&&i==7,vis=i==0&&(sk=='visao1'||sk=='visao2'),casa=vis||heroi||pao||gesso||sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  if(i==0){est=7;cab='#17100c'}
  // roupas do dia a dia: [camiseta, calça ou bermuda, tênis, é bermuda?]
  const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]||{8:['#f08aa8','#3b5b8c','#f4f4f4'],13:['#f4f4f4','#33486b','#ff2f6d',1],14:['#8d929c','#2c3f66','#e8e8ee'],15:['#f2c42c','#4a6a9a','#ffffff'],19:['#8a3fd0','#2f3138','#f4f4f4']}[i]:0;
  if(casa){top=dia[0];calca=dia[1];pe=dia[2]}
+ // visões do especial: a dupla que canta com o Lucas
+ if(vis){[top,calca,pe,pele]=sk=='visao1'?['#efe6d0','#33486b','#5a3d28','#c8916a']:['#15151b','#3b5b8c','#f4f4f4','#b57a52'];dia[3]=0;cab='#1b1310'}
  if(heroi){[top,calca,pe,det]={15:['#c0202f','#2a1830','#ffc83d','#ffc83d'],8:['#0d7fa6','#0a4f6e','#ffd24a','#ffd24a'],13:['#ff2f6d','#1b1d2b','#d8ff3a','#d8ff3a']}[i];dia[3]=0}
  if(gesso){top='#7d8591';calca='#34507a';pe='#f4f4f4';dia[3]=0}
  if(pao){top='#e9ad45';calca='#6a4a2a';pe='#8a5a2c';dia[3]=0}
@@ -594,11 +596,16 @@ function modelo(i,sk=vestida[i]){
   for(let l=0;l<4;l++)[-11,-6,0,6,11].forEach(z=>{const lado=Math.abs(z)>8;peca(h,'s',cab,7,7,7,(lado?-1:-9)+(l&1?1.2:-1.2),1-l*6,z+(l&1?.8:-.8))})}
  if(barba==2&&i!=0)peca(h,'s',cab,13,7,17,3.5,-8,0);
  // Lucas: barba cheia curta, com costeletas e bigode
- if(i==0&&!craque){
+ if(i==0&&!craque&&sk!='visao2'){
   peca(h,'s',cab,18.8,7.4,19.4,.3,-7,0,0);
   [-9,9].forEach(z=>peca(h,'s',cab,4,10,2,.4,-1.5,z,0));
   peca(h,'s',cab,1.8,1.6,7,10,-3.9,0,0);peca(h,'b','#8a3434',1,1.3,5,10.2,-6,0,0)}if(barba==1){peca(h,'s',cab,4,5,5,8,-9,0,0);peca(h,'b',cab,1,1,7,9.8,-4,0,0)}
  let capa,extra=(c_,w,hh,d,x,y,z)=>peca(t,'b',c_,w,hh,d,x,y,z,0);
+ if(vis){
+  // primeiro: cachos no alto e barba cheia; segundo: cabelo penteado para trás e barba por fazer
+  if(sk=='visao1'){for(let k=0;k<20;k++){const a=k*2.4,r=k<12?7.5:4;peca(h,'s',cab,6,6,6,Math.cos(a)*r*.9,k<12?10+(k&1)*1.5:13,Math.sin(a)*r)}peca(h,'s',cab,9,8,14,6,-11,0,0)}
+  else{peca(h,'s',cab,20,7,18,-1,10,0,0).rotation.z=.12;peca(h,'s',cab,9,5,13,5,11,0,0);peca(h,'s','#6a4632',3,3.6,8,8.6,-8.4,0,0);peca(h,'b','#4a3022',1,.8,6,10,-3.8,0,0)}
+  const mic=no(bracos[1],0,-17,0);peca(mic,'c','#23232b',3,9,3,4,0,0).rotation.z=-1.57;peca(mic,'s','#cfd6e2',6,6,6,9.5,0,0)}
  if(i==24){
   const ouro='#ffc83d',claro='#ffe9a0',prata='#aab2c0',lente='#181230';
   // cabelo liso penteado para o lado
@@ -1570,6 +1577,8 @@ addEventListener('click',e=>{ligar();const b=e.target.closest&&e.target.closest(
 document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden){tema.pause();audio.suspend()}else audio.resume()});
 function show(f){
  const t=150-f.ult,m=W/2;
+ // brilho em volta das visões e o nome da dupla
+ if(t>24){const c=Math.max(70,Math.min(W-70,f.x));[-42,42].forEach((d,k)=>{const r=g.createRadialGradient(c+d,88,4,c+d,88,34);r.addColorStop(0,k?'#ffd86a55':'#6ad0ff55');r.addColorStop(1,'#0000');g.fillStyle=r;g.fillRect(c+d-34,50,68,76)});if(t<108)texto('✨ Henrique & Juliano ✨',m,154,11,'#bfe8ff')}
  if(t>25)[-90,0,90].forEach((d,k)=>{g.fillStyle=['#ffc83d33','#fff3d633','#ff4f8b33'][k];g.beginPath();g.moveTo(m+d+Math.sin(t/12+k)*20,0);g.lineTo(m-34,112);g.lineTo(m+34,112);g.fill()});
  if(t>30)for(let k=0;k<7;k++)texto(k&1?'♪':'♫',m-90+k*30,100-(t+k*17)%70,12,'#ffc83d');
  if(t>80){const r=(t-80)*6;g.lineWidth=5;['#ffc83d','#fff3d6','#1e9e45','#ffc83d'].forEach((c,k)=>{const a=r-k*14;if(a>0){g.strokeStyle=c;g.beginPath();g.ellipse(m,100,a,Math.min(70,a),0,0,7);g.stroke()}});g.lineWidth=1}
@@ -1982,6 +1991,16 @@ function bichos(){for(const t in zoo){zoo[t].forEach(a=>a.visible=false);usados[
    if(t>70)for(let k=0;k<28;k++){const x=((t-70)*6+k*23)%(W+60)-30;usar('rato',d>0?x:W-x,Math.abs(Math.sin(t*.3+k))*5,(k%7-3)*8,d)}}})}
 function fantasma(m,sim){if(!!m.fantasma==sim)return;m.fantasma=sim;m.traverse(n=>{if(!n.isMesh)return;
  if(!sim){n.material=n.userData.orig;return}n.userData.orig=n.material;const c=n.material.clone();c.transparent=true;c.opacity=n.material==preto?0:.25;c.depthWrite=false;n.material=c})}
+// Henrique e Juliano aparecem como visões no palco do Show da Ditadura
+let visaoDupla=null;
+function visoes(dur,sobe,f){
+ if(dur<22){if(visaoDupla)visaoDupla.forEach(m=>m.visible=false);return}
+ if(!visaoDupla)visaoDupla=[1,2].map((n,k)=>{const m=modelo(0,'visao'+n);fantasma(m,true);
+  m.traverse(o=>{if(o.isMesh&&o.material.opacity>0&&o.material.emissive)o.material.emissive.set(k?'#4a3208':'#10305a')});m.scale.multiplyScalar(1.14);mundo.add(m);return m});
+ const k_=Math.min(1,(dur-22)/30)*Math.min(1,Math.max(0,(150-dur)/10));
+ visaoDupla.forEach((m,k)=>{const lado=k?1:-1;m.visible=true;posar(m,(T/24+k|0)&1?'cast':'festa',-lado,T);
+  m.position.set(Math.max(70,Math.min(W-70,f.x))-W/2+lado*42,sobe+2+Math.sin(T*.09+k*2)*2,6);m.rotation.y=lado*-.55-Math.PI/2;
+  m.traverse(o=>{if(o.isMesh&&o.material.opacity>0)o.material.opacity=.9*k_})})}
 function render3d(){
  const show_=F.find(f=>f.ult&&!f.i),dur=show_?150-show_.ult:0,sobe=show_?Math.min(23,dur):0;
  const u=F.find(f=>f.ult&&(f.i==1||f.i==2||f.i==21||f.i==23)),troca=!!(show_||u),mapa=MAPAS[arena];
@@ -1998,6 +2017,7 @@ function render3d(){
   if(u.i==21){mundo.background=new V.Color('#2a0838');chao.material=mat('#c8323c');fundo.forEach((b,k)=>b.material=mat(k%2?'#f4ecd8':'#d8323c'))}}
  cam.position.x=treme?(Math.random()-.5)*treme:0;if(treme)treme--;
  palco.visible=!!show_;palco.position.y=sobe;
+ visoes(show_?dur:-1,sobe,show_);
  vivos=vivos.filter(f=>F.includes(f)||(mundo.remove(f.m),false));
  F.forEach(f=>{if(!f.m){f.m=modelo(f.i,f.sk);mundo.add(f.m);vivos.push(f)}
   const noPalco=f==show_,pose=f.hp<=0?'ko':noPalco?(dur>75?'atk':'cast'):show_&&dur>105?'hit':f.acao||(f.y?'jump':f.k.d?'crouch':f.k.b?'block':f.andando?(f.corre?'run':'walk'):'idle');
@@ -3558,7 +3578,7 @@ function montarCap3(){
  c3={estrada:g3(),galpao:g3(),obra:g3(),vazio:g3(),colecao:g3(),vz:g3(),mesa:g3(),celular:g3(),nevoas:g3()};
  // estrada deserta e o galpão ao longe
  const e=c3.estrada;peca(e,'b','#35303a',760,1,70,0,0,-20,0);for(let x=-360;x<=360;x+=60)peca(e,'b','#d8c060',26,.4,3,x,.8,-20,0);
- peca(e,'b','#4a4652',190,96,40,110,48,-190);[-50,50].forEach((d,k)=>peca(e,'b','#2e2a36',106,8,44,110+d,104,-190).rotation.z=k?-.28:.28);
+ peca(e,'b','#4a4652',190,96,40,110,48,-190);[-46,46].forEach((d,k)=>peca(e,'b','#2e2a36',106,8,44,110+d,104,-190).rotation.z=k?-.28:.28);
  peca(e,'b','#14101a',52,62,2,110,31,-169,0);solto(e,geo.b,'#ffc96a',1,16,60,2,128,30,-168);[[60,66],[160,66]].forEach(([x,y])=>solto(e,geo.b,'#ffc96a',.9,22,14,2,x,y,-169));
  for(let k=0;k<12;k++){const x=-380+k*70,z=-120-k%4*34;if(x>0&&x<220)continue;peca(e,'c','#2a1e1a',5,44+k%3*16,5,x,22+k%3*8,z,0).rotation.z=(k%3-1)*.18;peca(e,'c','#2a1e1a',2.6,20,2.6,x+7,36+k%3*14,z,0).rotation.z=-.9}
  [-250,-70,250].forEach(x=>{peca(e,'c','#3a2c24',5,118,5,x,59,-90,0);peca(e,'b','#3a2c24',34,3,3,x,112,-90,0)});
