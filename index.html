@@ -447,6 +447,21 @@ body:has(#menu.mini) #moedas{display:none!important}
 #rolo .quem:has(.visuais) canvas{width:calc(100% - 96px)}
 #ctl .acoes button{opacity:.78}#ctl .acoes button.on{opacity:1}}
 @media (orientation:landscape) and (max-height:340px){#menu.dif #contas>button:not(.volta){font-size:12px!important}}
+/* ===== computador ===== */
+body.pc #ctl .pad{display:none}
+body.pc .acoes button{cursor:pointer;position:relative}
+body.pc .acoes button::after{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font:700 10px system-ui,sans-serif;background:#fff;color:#160b26;border-radius:4px;padding:0 5px;white-space:nowrap}
+body.pc .acoes button[data-k="0"]::after{content:'U'}body.pc .acoes button[data-k="1"]::after{content:'I'}body.pc .acoes button[data-k="2"]::after{content:'O'}
+body.pc .acoes button[data-k="U"]::after{content:'Espaço'}body.pc .acoes button[data-k="b"]::after{content:'L'}body.pc .acoes button[data-k="L"]::after{content:'J'}body.pc .acoes button[data-k="H"]::after{content:'K'}
+body.pc button{cursor:pointer}
+body.pc #menu button:hover:not(:disabled){filter:brightness(1.18)}
+body.pc button:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
+kbd{display:inline-block;font:700 12px system-ui,sans-serif;background:#fff;color:#160b26;border-radius:5px;padding:1px 6px}
+#contas p.tecla{margin:0;font-size:13px;text-align:left}
+#menu.ajuda #contas{display:grid;grid-template-columns:auto auto;width:min(520px,92vw);gap:8px 18px;align-content:center}#menu.ajuda #contas h2,#menu.ajuda #contas button{grid-column:1/-1}
+@media (orientation:landscape){body.pc #portaria{flex-direction:row;justify-content:center;gap:32px}body.pc #logo-login{width:40vw;max-width:760px;max-height:80vh;object-fit:contain}body.pc #portaria #contas{margin:auto 0;width:min(400px,46vw)}body.pc #menu.ajuda #contas{width:min(500px,52vw)}}
+#pausa p.teclas{font-size:12px;text-align:center;line-height:1.9;flex:none}
+@media (min-width:1000px) and (min-height:600px){body.pc #vitrines{zoom:1.3}body.pc #tuto{font-size:14px}}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -455,6 +470,9 @@ Carregando Squad dos Cria...<br><br>Se esta mensagem não sumir, ligue a interne
 <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>
 const $=s=>document.querySelector(s),cv=$('#jogo'),g=cv.getContext('2d'),menu=$('#menu'),ctl=$('#ctl');
+// computador = tem mouse de verdade; no celular nada muda
+const PC=!!(window.matchMedia&&window.matchMedia('(hover: hover) and (pointer: fine)').matches===true);
+if(PC&&document.body&&document.body.classList)document.body.classList.add('pc');
 // nome, título, altura, pele, cabelo, estilo(0 cacheado,1 franja,2 longo,3 social), barba(0,1 cavanhaque,2 cheia), óculos, camisa, calça, calçado, detalhe, habilidades, ultimate
 const P=[
 ['Lucas','O Ditador Sertanejo',44,'#a86b43','#24140d',0,2,0,'#4d5a3a','#343d2a','#1c1712','#ffc83d',['Ordem Suprema:o','Sofrência Explosiva:w','Ditadura do Squad:z'],'O Show da Ditadura'],
@@ -1052,7 +1070,7 @@ const LOGO='data:image/webp;base64,UklGRhbpAgBXRUJQVlA4WAoAAAAQAAAAgwMAYgIAQUxQS
 // telas de conta: masmorra ao fundo, logo do jogo e um cartão com os campos
 function telaLogin(html){tela('<canvas id="fundo"></canvas><div class="tocha" style="left:8%"></div><div class="tocha" style="left:92%"></div><div id="portaria"><img id="logo-login" alt="Squad dos Cria: O Torneio da Resenha" src="'+LOGO+'"><div id="contas">'+html+'</div></div>');menu.classList.add('login');masmorra($('#fundo'));requestAnimationFrame(encaixar)}
 // tela deitada: se o cartão for mais alto que a tela, ele encolhe até caber inteiro
-function encaixar(){const c=$('#portaria #contas');if(!c)return;c.style.zoom='';if(innerWidth<=innerHeight)return;const cabe=$('#portaria').clientHeight-14,alto=c.offsetHeight;if(alto>cabe)c.style.zoom=Math.max(.55,cabe/alto)}
+function encaixar(){const c=$('#portaria #contas');if(!c)return;c.style.zoom='';if(innerWidth<=innerHeight)return;const cabe=$('#portaria').clientHeight-14,alto=c.offsetHeight;if(alto>cabe)c.style.zoom=Math.max(.55,cabe/alto);else if(PC&&alto){let z=Math.max(1,Math.min(1.5,cabe/alto,innerWidth/900));c.style.zoom=z;while(z>1&&c.getBoundingClientRect().bottom>innerHeight-8)c.style.zoom=z=Math.max(1,z-.05)}}
 addEventListener('resize',()=>requestAnimationFrame(encaixar));
 // botão de um cartão, com explicação opcional embaixo
 function opcao(t,txt,cls,fn){const b=botao(t,fn);b.className=cls;if(txt){const d=document.createElement('small');d.textContent=txt;b.append(d)}$('#contas').append(b);return b}
@@ -2299,7 +2317,7 @@ function abrirHQ(rot,caps,fimCap,pular){
  HQ={rot,caps,fimCap,pedras:0,nevoa:0,breu:0,k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
  const d=document.createElement('div');d.id='hq';
  d.innerHTML=`<div id="hq-quadro"><div id="hq-cap"></div><div id="hq-som"></div><div id="hq-branco"></div><div id="hq-vs"><b>GABRIEL<small>O DON JUAN</small></b><em>VS.</em><b>YAN<small>O SENHOR DA NEBLINA</small></b></div></div><div id="hq-baixo"><div id="hq-balao"><b></b><p></p><i></i></div></div>
-  <div id="hq-botoes"><button id="hq-sair">💾 Salvar e sair</button><button id="hq-pular">Pular ⏭</button></div><div id="hq-toque">toque para continuar ▶</div>`;
+  <div id="hq-botoes"><button id="hq-sair">💾 Salvar e sair</button><button id="hq-pular">Pular ⏭</button></div><div id="hq-toque">${PC?'clique ou Enter':'toque'} para continuar ▶</div>`;
  document.body.append(d);
  d.onclick=avancarHQ;
  $('#hq-sair').onclick=e=>{e.stopPropagation();clique();fecharHQ();inicio()};
@@ -5623,15 +5641,15 @@ function fimTorneio(w){
 // ===== tutorial: aprende jogando, um passo de cada vez =====
 let tutorial=null,aprendendo=false;
 const PASSOS=[
- ['Andar','Arraste o direcional ◀ ▶ para chegar perto e se afastar.',()=>F[0].andando&&++tutorial.n>45],
- ['Pular','Puxe o direcional para cima ▲.',()=>F[0].y>12],
- ['Golpe leve','Chegue perto e toque em Leve.',()=>F[0].acao=='atk'&&F[0].forca==5],
- ['Golpe forte','Agora toque em Forte: é mais lento e dói mais.',()=>F[0].acao=='atk'&&F[0].forca==11],
- ['Combo','Toque Leve, Leve, Leve bem rápido.',()=>F[0].cadeia.length>=3],
- ['Defesa','Segure o botão Defesa.',()=>F[0].k.b&&++tutorial.n>40],
- ['Habilidade','Toque em uma das três habilidades (os botões com nome).',()=>F[0].cd.some(c=>c>0)],
- ['Especial','A barra encheu! Toque em ULT.',()=>F[0].ult>0],
- ['Bloquear especial','O adversário vai soltar o especial. Aperte BLOQUEAR! quando aparecer.',()=>F[0].barrado]];
+ ['Andar',PC?'Use as setas ◀ ▶ (ou A e D) para chegar perto e se afastar.':'Arraste o direcional ◀ ▶ para chegar perto e se afastar.',()=>F[0].andando&&++tutorial.n>45],
+ ['Pular',PC?'Aperte a seta para cima ▲ (ou W).':'Puxe o direcional para cima ▲.',()=>F[0].y>12],
+ ['Golpe leve',PC?'Chegue perto e aperte J (golpe leve).':'Chegue perto e toque em Leve.',()=>F[0].acao=='atk'&&F[0].forca==5],
+ ['Golpe forte',PC?'Agora aperte K (golpe forte): é mais lento e dói mais.':'Agora toque em Forte: é mais lento e dói mais.',()=>F[0].acao=='atk'&&F[0].forca==11],
+ ['Combo',PC?'Aperte J, J, J bem rápido.':'Toque Leve, Leve, Leve bem rápido.',()=>F[0].cadeia.length>=3],
+ ['Defesa',PC?'Segure a tecla L.':'Segure o botão Defesa.',()=>F[0].k.b&&++tutorial.n>40],
+ ['Habilidade',PC?'Aperte U, I ou O para usar uma habilidade.':'Toque em uma das três habilidades (os botões com nome).',()=>F[0].cd.some(c=>c>0)],
+ ['Especial',PC?'A barra encheu! Aperte Espaço.':'A barra encheu! Toque em ULT.',()=>F[0].ult>0],
+ ['Bloquear especial',PC?'O adversário vai soltar o especial. Aperte Espaço quando aparecer BLOQUEAR!':'O adversário vai soltar o especial. Aperte BLOQUEAR! quando aparecer.',()=>F[0].barrado]];
 function comecarTutorial(){
  treino=true;torre=null;torneio=null;modo=1;nivel='facil';boneco=0;sel=[0,3];arena=2;aprendendo=true;lutar();aprendendo=false;tutorial={k:0,n:0,espera:0};mostrarPasso()}
 function mostrarPasso(){let d=document.getElementById('tuto');if(!d){d=document.createElement('div');d.id='tuto';ctl.append(d)}
@@ -5652,13 +5670,13 @@ function convidarTutorial(){
  opcao('🎓 Aprender a jogar','Passo a passo dentro de uma luta.','cor-treino larga',comecarTutorial);opcao('Agora não','','volta',inicio)}
 function loop(t){ac+=Math.min(100,t-ant);ant=t;while(ac>16.6){ac-=16.6;if(estado=='luta'&&!pausado){if(intro)contar();else if(para)para--;else passo()}else if(estado=='historia')passoHistoria()}
  if(estado=='luta')desenhar();else if(estado=='historia')desenharHistoria();requestAnimationFrame(loop)}
-function medir(){W=Math.round(Math.max(260,Math.min(420,180*innerWidth/innerHeight)));cv.width=W*3;cv.height=540;g.setTransform(3,0,0,3,0,0);
+function medir(){W=Math.round(Math.max(260,Math.min(420,180*innerWidth/innerHeight)));const S=PC?Math.max(3,Math.min(6,Math.ceil(innerHeight*(devicePixelRatio||1)/180))):3;cv.width=W*S;cv.height=180*S;g.setTransform(S,0,0,S,0,0);
  const k=Math.min(innerWidth/W,innerHeight/180)*Math.min(2,devicePixelRatio||1);rd.setSize(W*k,180*k,false);
  cam.aspect=W/180;cam.position.set(0,75,336);cam.lookAt(0,45,0);cam.updateProjectionMatrix();if(estado=='luta')controles();if(estado=='historia')medirHQ()}
 function controles(){
  ctl.innerHTML='';const dois=modo==2;
- if(dois&&innerHeight>innerWidth){ctl.innerHTML='<h1 style="margin-top:55vh;text-align:center">Vire o celular</h1>';return}
- const d=Math.min(dois?108:140,innerWidth*.34),b=Math.min(dois?46:60,(innerWidth/(dois?2:1)-d-30)/(dois?3:4));
+ if(dois&&!PC&&innerHeight>innerWidth){ctl.innerHTML='<h1 style="margin-top:55vh;text-align:center">Vire o celular</h1>';return}
+ const d=Math.min(dois?108:140,innerWidth*.34),b=Math.min(PC&&!dois?74:dois?46:60,(innerWidth/(dois?2:1)-d-30)/(dois?3:4));
  for(let n=0;n<modo;n++){
   const pad=document.createElement('div'),ac=document.createElement('div');
   pad.className='pad';pad.style.cssText=`--d:${d}px;left:${n?'calc(50% + 6px)':'max(8px,env(safe-area-inset-left))'}`;
@@ -5690,7 +5708,7 @@ function continuar(){pausado=false;const p=$('#pausa');if(p)p.remove()}
 function pausar(){
  if(pausado||estado!='luta')return;pausado=true;F.forEach(f=>f.k={});
  const i=F[0].i,p=P[i],c=FICHA[i],d=document.createElement('div');d.id='pausa';
- d.innerHTML=`<h2>Jogo pausado</h2><div class="colunas"><section><h3>Combos</h3>
+ d.innerHTML=`<h2>Jogo pausado</h2>${PC?'<p class="teclas">'+TECLAS.map(([t,d])=>'<kbd>'+t+'</kbd> '+d).join(' · ')+'</p>':''}<div class="colunas"><section><h3>Combos</h3>
   <p><b>Leve, Leve, Leve</b> Sequência de três golpes</p><p><b>Leve, Leve, Forte</b> Lançador: joga para cima</p><p><b>Leve, Forte</b> Pancada pesada</p></section>
   <section><h3>${p[0]}</h3>${seloClasse(i)}${barraXP(i)}${p[12].map((h,k)=>`<p><b>${h.split(':')[0]}</b> ${c[4][k]}</p>`).join('')}<p><b>Ultimate: ${p[13]}</b> ${c[5]}</p></section></div><div class="botoes"></div>`;
  const botoes=d.querySelector('.botoes'),novoBotao=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{clique();fn(b)};botoes.append(b)};
@@ -5700,7 +5718,7 @@ function pausar(){
 function ajustarPausa(){const d=$('#pausa');if(!d)return;const c=d.querySelector('.colunas');d.style.fontSize='';let n=15;while(n>8&&c.scrollHeight>c.clientHeight+1)d.style.fontSize=(n-=.5)+'px'}
 addEventListener('resize',ajustarPausa);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausar()});
-function tela(html){continuar();tutorial=null;estado='menu';menu.classList.remove('muitos','mini','esc','loja','sel','inicio','vitoria','vs','epilogo','abertura','dif','login','caps');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
+function tela(html){continuar();tutorial=null;estado='menu';menu.classList.remove('ajuda','muitos','mini','esc','loja','sel','inicio','vitoria','vs','epilogo','abertura','dif','login','caps');ctl.innerHTML='';menu.style.display='flex';menu.innerHTML=html;mostrarMoedas()}
 // ===== Sobrevivência: um rival atrás do outro, com a mesma vida =====
 const sortearRival=(eu,n,antes)=>{const chefe_=n%5==4,pool=(chefe_?CHEFES:P.map((_,i)=>i).filter(i=>!chefe(i)&&!trancado(i))).filter(i=>i!=eu&&i!=antes);return pool.length?pool[Math.random()*pool.length|0]:(eu+1)%8};
 function iniciarSobre(eu){ganho='';sobre={eu,n:0,hp:100,rival:sortearRival(eu,0)};lutaSobre()}
@@ -5926,7 +5944,7 @@ function inicio(){
  dupla.forEach((i,n)=>{const d=document.createElement('figure'),t=document.createElement('figcaption');t.textContent=P[i][0];d.append(lutador(i,n?-1:1,'guarda'),t);$('#duelo').append(d)});
  const j=botao('▶ JOGAR',modos);j.id='jogar';$('#opcoes').append(j);
  const cantos=document.createElement('div');cantos.id='cantos';menu.append(cantos);
- [['conta_','👤','Conta',()=>telaContas()],['metas_','🎯','Missões',telaMetas],['loja_','🛒','Loja',()=>loja()],['album_','📒','Álbum',()=>telaAlbum()],['tutorial_','🎓','Tutorial',comecarTutorial]].forEach(([id,ic,nome,fn])=>{const q=botao('',()=>{ligar();clique();fn()});q.id=id;q.innerHTML=ic+'<small>'+nome+'</small>';q.setAttribute('aria-label',nome);cantos.append(q)});
+ [['conta_','👤','Conta',()=>telaContas()],['metas_','🎯','Missões',telaMetas],['loja_','🛒','Loja',()=>loja()],['album_','📒','Álbum',()=>telaAlbum()],['tutorial_','🎓','Tutorial',comecarTutorial],...(PC?[['teclas_','⌨️','Teclas',telaTeclas]]:[])].forEach(([id,ic,nome,fn])=>{const q=botao('',()=>{ligar();clique();fn()});q.id=id;q.innerHTML=ic+'<small>'+nome+'</small>';q.setAttribute('aria-label',nome);cantos.append(q)});
  if(extra&&est){conferirConquistas();if(avisos.length){salvar();mostrarAvisos();mostrarMoedas()}}}
 // os modos de jogo ficam atrás do botão Jogar
 // (ao voltar ao menu, entrega as conquistas pendentes, como as de fim de capítulo)
@@ -6030,7 +6048,7 @@ function escolher(){
   pg.lastChild.append(ok);rolo.append(pg)});
  ajustar();document.fonts&&document.fonts.ready.then(ajustar);
  const atual=()=>Math.max(0,Math.min(lista.length-1,Math.round(rolo.scrollTop/(rolo.clientHeight||1))));
- const contar=()=>{const i=atual(),el=$('#conta');if(el)el.textContent=(i+1)+' de '+lista.length+(lista.length<2?'':i<lista.length-1?' ▲ arraste para cima':' ▼ arraste para voltar')};
+ const contar=()=>{const i=atual(),el=$('#conta');if(el)el.textContent=(i+1)+' de '+lista.length+(lista.length<2?'':i<lista.length-1?PC?' · use ↑ ↓':' ▲ arraste para cima':PC?' · use ↑ ↓':' ▼ arraste para voltar')};
  rolo.onscroll=()=>{const h=rolo.clientHeight;if(h&&Math.abs(rolo.firstChild.offsetHeight-h)<2)escolhido=atual();contar()};rolo.scrollTop=(rival?(lista.indexOf(sel[0])+1)%lista.length:0)*rolo.clientHeight;escolhido=atual();contar();
  $('#voltar').onclick=()=>{if(sel.length){sel.pop();escolher()}else inicio()}}
 function cartaz(lista){const d=document.createElement('div');d.id='frente';d.style.cssText='display:flex;justify-content:space-between;align-items:flex-end;width:min(100%,640px);box-sizing:border-box;padding:0 3%';
@@ -6209,6 +6227,58 @@ function resultado(w){
  const r=$('#acoesv');[['Revanche',versus],['Trocar lutadores',()=>{sel=[];escolher()}],['Menu principal',inicio]].forEach(([t,fn])=>r.append(botao(t,fn)));
  som([262,330,392],.3);som([330,392,523],.7,.3);ajustarVitoria()}
 addEventListener('resize',medir);addEventListener('contextmenu',e=>e.preventDefault());
+// ===== computador: teclado =====
+const TECLAS=[['← → / A D','andar (2 toques: correr)'],['↑ / W','pular'],['↓ / S','abaixar'],['J','golpe leve'],['K','golpe forte'],['L','defesa'],['U I O','habilidades'],['Espaço','especial / bloquear'],['Esc','pausa e voltar'],['F','tela cheia']];
+function telaTeclas(){telaLogin('<h2>⌨️ Teclas</h2>'+TECLAS.map(([t,d])=>'<p class="tecla"><kbd>'+t+'</kbd> '+d+'</p>').join(''));menu.classList.add('ajuda');opcao('Voltar','','volta',inicio)}
+const DIRECAO={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'},GOLPE={KeyJ:'L',KeyK:'H',KeyL:'b',KeyU:'0',KeyI:'1',KeyO:'2',Space:'U'};
+let ultimaDir='';
+const acende=(k,sim)=>{const b=document.querySelector('.acoes button[data-p="0"][data-k="'+k+'"]');if(b&&b.classList)b.classList.toggle('on',sim)};
+function teclaLuta(c){
+ const f=F[0],d=DIRECAO[c];
+ if(d){if((d=='l'||d=='r')&&!f.k[d]){if(d==ultimaDir&&T-f.tap<18)f.corre=1;ultimaDir=d;f.tap=T}f.k[d]=1;return true}
+ const k=GOLPE[c];
+ if(c=='KeyT'){const b=document.querySelector('.troca6');if(b)b.onpointerdown({preventDefault(){}});return true}
+ if(!k)return false;
+ if(c=='Space'){const bq=document.querySelector('.barreira');if(bq&&bq.offsetParent){bloquear(0);return true}}
+ acende(k,true);if(k=='b')f.k.b=1;else agir(f,k);return true}
+function soltaTecla(e){
+ const d=DIRECAO[e.code],k=GOLPE[e.code];
+ if(k)acende(k,false);
+ if(estado!='luta'||!F[0])return;
+ if(d)F[0].k[d]=0;if(k=='b')F[0].k.b=0}
+const visiveis=()=>[...menu.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent!==null);
+const tocar=c=>{if(c.onpointerdown)c.onpointerdown({preventDefault(){},clientX:0,clientY:0})};
+function teclado(e){
+ const c=e.code,alvo=e.target;
+ if(e.ctrlKey||e.metaKey||e.altKey||alvo&&(alvo.tagName=='INPUT'||alvo.tagName=='TEXTAREA'))return;
+ const feito=()=>e.preventDefault();
+ if(c=='KeyF'){try{const r=document.documentElement;(document.fullscreenElement?document.exitFullscreen():r.requestFullscreen()).catch(()=>{})}catch(x){}return}
+ if(estado=='luta'){
+  if(c=='Escape'||c=='KeyP'){feito();pausado?continuar():pausar();return}
+  if(pausado)return;
+  if(DIRECAO[c]||GOLPE[c]||c=='KeyT'){feito();if(!e.repeat)teclaLuta(c)}
+  return}
+ if(estado=='historia'){
+  if(c=='Enter'||c=='Space'){feito();const h=$('#hq');if(h&&!e.repeat)h.click()}
+  return}
+ // cenas em tela cheia (vitória, taça, torre): Enter ou Espaço pulam
+ const cena=$('#final')||$('#taca')||$('#subida');
+ if(cena){if(c=='Enter'||c=='Space'){feito();tocar(cena)}return}
+ if(c=='Escape'){const v=$('#voltar')||menu.querySelector('.volta');if(v){feito();v.click()}return}
+ const mini=$('#mini');
+ if(mini&&(c=='Space'||c=='Enter')&&!(alvo&&alvo.tagName=='BUTTON')){feito();const r=mini.getBoundingClientRect();if(!e.repeat)mini.onpointerdown({preventDefault(){},clientX:r.left+r.width/2,clientY:r.top+r.height*.3});return}
+ const rolo=$('#rolo');
+ if(rolo&&menu.classList.contains('sel')){
+  const h=rolo.clientHeight||1,n=Math.round(rolo.scrollTop/h);
+  if(c=='ArrowDown'||c=='ArrowUp'){feito();rolo.scrollTo({top:(n+(c=='ArrowDown'?1:-1))*h,behavior:'smooth'});return}
+  if(c=='ArrowLeft'||c=='ArrowRight'){feito();const a=[...document.querySelectorAll('#abas button:not(#codigo)')],k=a.findIndex(b=>b.classList.contains('ativo'));a[(k+(c=='ArrowRight'?1:a.length-1))%a.length].click();return}
+  if(c=='Enter'&&!(alvo&&alvo.tagName=='BUTTON')){feito();const sec=rolo.children[n];if(sec){const b=sec.querySelector('.dados>button');if(b&&!b.disabled)b.click()}return}
+  return}
+ const passo_={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[c];
+ if(passo_){const b=visiveis();if(!b.length)return;feito();const k=b.indexOf(document.activeElement);b[k<0?0:(k+passo_+b.length)%b.length].focus()}
+ else if(c=='Enter'&&!(alvo&&alvo.tagName=='BUTTON')){const v=visiveis(),b=$('#jogar')||menu.querySelector('button.forte')||(v.length==1?v[0]:null);if(b){feito();b.click()}}}
+addEventListener('keydown',teclado);addEventListener('keyup',soltaTecla);
+addEventListener('blur',()=>{if(PC&&estado=='luta'&&F[0])F[0].k={}});
 let ultima='';
 try{const v=JSON.parse(localStorage.getItem('squad-contas'));if(v&&v.contas){for(const n in v.contas)if(nomeLimpo(n)==n&&n!='__proto__')contas[n]=limpar(v.contas[n]);if(contas.hasOwnProperty(v.conta))ultima=v.conta}}catch(e){}
 // a senha é pedida uma vez: quem já entrou neste aparelho vai direto para o menu, até tocar em "Sair da conta"
