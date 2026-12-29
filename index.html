@@ -462,6 +462,7 @@ kbd{display:inline-block;font:700 12px system-ui,sans-serif;background:#fff;colo
 @media (orientation:landscape){body.pc #portaria{flex-direction:row;justify-content:center;gap:32px}body.pc #logo-login{width:40vw;max-width:760px;max-height:80vh;object-fit:contain}body.pc #portaria #contas{margin:auto 0;width:min(400px,46vw)}body.pc #menu.ajuda #contas{width:min(500px,52vw)}}
 #pausa p.teclas{font-size:12px;text-align:center;line-height:1.9;flex:none}
 @media (min-width:1000px) and (min-height:600px){body.pc #vitrines{zoom:1.3}body.pc #tuto{font-size:14px}}
+#versao{position:absolute;right:max(6px,env(safe-area-inset-right));bottom:max(4px,env(safe-area-inset-bottom));z-index:4;font:700 11px system-ui,sans-serif;color:#fff;background:#000a;border-radius:6px;padding:2px 7px;pointer-events:none}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -1063,6 +1064,8 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 // lutadores que já zeraram a Torre no Difícil (fica salvo no aparelho)
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
+// mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
+const VERSAO='29/12 · 17h30';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -5941,6 +5944,7 @@ function inicio(){
  dupla=[sortear(),sortear()];
  tela('<canvas id="fundo"></canvas><div class="tocha" style="left:20%"></div><div class="tocha" style="left:80%"></div><img id="nome" alt="Squad dos Cria: O Torneio da Resenha" src="'+LOGO+'"><div id="duelo"></div><div id="opcoes"></div>');
  menu.classList.add('inicio');masmorra($('#fundo'));
+ {const v=document.createElement('div');v.id='versao';v.textContent='Versão '+VERSAO;menu.append(v)}
  dupla.forEach((i,n)=>{const d=document.createElement('figure'),t=document.createElement('figcaption');t.textContent=P[i][0];d.append(lutador(i,n?-1:1,'guarda'),t);$('#duelo').append(d)});
  const j=botao('▶ JOGAR',modos);j.id='jogar';$('#opcoes').append(j);
  const cantos=document.createElement('div');cantos.id='cantos';menu.append(cantos);
