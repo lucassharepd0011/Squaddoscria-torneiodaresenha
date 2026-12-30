@@ -663,7 +663,7 @@ const P=[
 ['Walber','O Guardião',55,'#f0c5a2','#f4f4f4',6,0,0,'#e9edf4','#c4ccda','#98a2b4','#4fc8ff',['Chute Imoral:Θ:Chute','Pancada do Guardião:5:Pancada','Defesa Imoral:m:Imoral'],'Aí Dentro!'],
 ['Bianca','A Feiticeira',49,'#f2c9ac','#3a2012',4,0,0,'#6a2fb0','#3d1a6e','#2a1048','#d9a0ff',['Esfera Arcana:β:Esfera','Campo Místico:µ:Campo','Correntes Mágicas:X:Correntes'],'Explosão Arcana'],
 ['Larissa','Pixel',49,'#b57e58','#1c1010',6,0,0,'#222a44','#161c2e','#35e0ff','#ff5ad8',['Daniel, Vai!:γ:Daniel','Laura, Resolve!:λ:Laura','Reunião de Família:π:Família'],'EU ODEIO MEUS IRMÃOS!'],
-['Arquiteto','O Arquiteto',45,'#a86b43','#24140d',6,2,0,'#141319','#0e0d12','#08070b','#ffc83d',['Ordem Absoluta:o:Ordem','Lobos do Arquiteto:Λ:Lobos','Controle Estratégico:z:Controle'],'Trono do Arquiteto'],
+['???','Identidade oculta',45,'#a86b43','#24140d',6,2,0,'#141319','#0e0d12','#08070b','#ffc83d',['Ordem Absoluta:o:Ordem','Lobos Gêmeos:Λ:Lobos','Controle Estratégico:z:Controle'],'Trono Dourado'],
 ['Executor','O Executor',56,'#a81422','#a81422',6,0,0,'#b3121f','#17131a','#0b0a0e','#ff3040',['Investida Vermelha:f:Investida','Combo do Executor:s:Combo','Provocação Mortal:D:Provocação'],'Execução'],
 ['JM','João Miguel',49,'#b57a4e','#170f0c',0,0,0,'#161c2e','#10131f','#0a0c14','#2fa8ff',['Cálculo JM:D:Cálculo','Esquadrão de Robôs:Ψ:Robôs','Projeção Digital:7:Projeção'],'Charme Incalculável'],
 ['Vó dos Priminhos','A Feiticeira Ancestral',40,'#eec3a0','#f4f4f4',4,0,1,'#5a2a6a','#46204f','#2a1a2a','#c89aff',['Feitiço Ancestral:β:Feitiço','Bronca de Vó:o:Bronca','Ilusão da Vovó:7:Ilusão'],'Hora do Café'],
@@ -1386,7 +1386,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 15h45';
+const VERSAO='30/12 · 15h55';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2873,7 +2873,7 @@ function dirigir(s,fala){
   gesto(i,g_,Math.min(150,50+t.length*2));
   // primeira fala de quem não é do Squad: cartão de apresentação
   const b=i%100,nome=$('#hq-balao b').textContent;
-  if(b>7&&!HQ.vistos.has(b)&&nome==P[b][0]){HQ.vistos.add(b);cartaoHQ(P[b][0].toUpperCase(),P[b][1],P[b][11],[9,12,13,14,15,23,24].includes(b)?'vilao':'heroi')}
+  if(b>7&&b!=29&&!HQ.vistos.has(b)&&nome==P[b][0]){HQ.vistos.add(b);cartaoHQ(P[b][0].toUpperCase(),P[b][1],P[b][11],[9,12,13,14,15,23,24].includes(b)?'vilao':'heroi')}
   return}
  const n=s.n||'',cor=HQ.mapa=='vazio'||HQ.mapa=='trevas'?'#a970ff':'#ff8a2a',forte=IMPACTO.test(s.som||''),acao=forte||ACAO.test(n);
  if(acao&&!mudoHQ){s2flash();HQ.treme=Math.max(HQ.treme,forte?36:22);explosao(-70,34,-84,cor);depois(12,()=>explosao(80,26,-96,cor));depois(26,()=>ondaChoque(0,3,-58,cor,30,9))}
@@ -7930,7 +7930,7 @@ const R_s4m=[
 ["AQ", "Mas está começando a entender.", "n", 0, ""],
 {"go": "h4_105", "n": "A figura abre uma nova imagem, mostrando Lucas sozinho.", "dur": 140, "v": [0, 90, -120, 200]},
 ["AQ", "Em breve, ele terá que decidir o que realmente importa.", "n", 0, "cruzar"],
-{"go": "h4_106", "n": "O Arquiteto faz carinho nos dois lobos.", "dur": 160, "v": [0, 30, -36, 130], "para": [0, 30, -36, 110], "tempo": 150},
+{"go": "h4_106", "n": "A figura misteriosa faz carinho nos dois lobos.", "dur": 160, "v": [0, 30, -36, 130], "para": [0, 30, -36, 110], "tempo": 150},
 ["AQ", "Não se preocupem. Ainda temos tempo.", "n", 0, ""],
 {"go": "h4_107", "n": "A câmera se afasta. O rosto continua escondido.", "dur": 180, "v": [0, 50, -40, 150], "para": [0, 70, -60, 420], "tempo": 170},
 {"go": "h4_108", "n": "", "dur": 180, "v": [0, 60, -60, 200]}
