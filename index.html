@@ -385,6 +385,8 @@ textarea#cod{width:min(320px,80vw);box-sizing:border-box;border-radius:10px;bord
 /* entrada suave das telas */
 #portaria #contas,#opcoes,#resultado,#vitrines .secao,#estat section{animation:entra .32s ease-out backwards}
 #opcoes{animation-name:surge}
+/* nos menus da história e de dificuldade o quadro não some a cada toque */
+#menu.dif #contas{animation:none}
 @keyframes entra{from{opacity:0;transform:translateY(18px) scale(.97)}}
 @keyframes surge{from{opacity:0}}
 /* loja, placas e barras */
@@ -1258,7 +1260,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 11h50';
+const VERSAO='30/12 · 11h55';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
