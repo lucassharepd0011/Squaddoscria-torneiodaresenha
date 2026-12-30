@@ -1218,7 +1218,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 00h10';
+const VERSAO='30/12 · 01h10';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1636,12 +1636,22 @@ function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=VOL_TEMA
 // só o iPhone ignora o volume do elemento; só nele o som passa pelo áudio do jogo
 const SEM_VOLUME=(()=>{const a=new Audio();a.volume=.5;return a.volume!=.5})();
 // Modo História: cada cena tem o seu clima (t tranquila, d drama, s suspense, a ação); a de ação também toca nos créditos
-const TRILHAS={t:'cena-tranquila.mp3',d:'cena-drama.mp3',s:'cena-tensao.mp3',a:'cena-acao.mp3'},VOL_CENA=.3;
+const TRILHAS={t:'cena-tranquila.mp3',d:'cena-drama.mp3',s:'cena-tensao.mp3',a:'cena-acao.mp3',
+ // temas das histórias: heróis, base, Executor, jornada, Imperador Vazio e as duas músicas de batalha
+ h:'hist-herois.mp3',b:'hist-base.mp3',x:'hist-executor.mp3',j:'hist-jornada.mp3',v:'hist-vazio.mp3',H:'hist-batalha-herois.mp3',V:'hist-batalha-vazio.mp3'},VOL_CENA=.3;
+// clima de cada cena da Saga dos Heróis
+const CLIMA_S2={1:'h',2:'H',3:'x',4:'b',5:'b',6:'H',7:'x',8:'x',9:'H',10:'h',11:'x',12:'b',13:'x'};
 const cenaA=new Audio();cenaA.loop=true;let cenaQ='',cenaV=0,cenaG=null,climas=null;
-function climaDe(titulo){if(!climas){climas={};for(const[caps,m]of[[CAPITULOS,'tsdst'],[CAPS1,'tdss'],[CAPS2,'tdtddtsttsd'],[CAPS4,'tsssssss'+'t'],[CAPS5,'sstdtsdttdsds'],[CAPS6,'dttssssssstts'],[CAPS7,'ttsdtdddssddss'],[CAPS8,'dstssdsssddattdt'],[CAPS9,'tttss']])Object.values(caps).forEach((t,k)=>climas[t]=m[k])}return climas[titulo]||'t'}
+function climaDe(titulo){if(!climas){climas={};for(const[caps,m]of[[CAPITULOS,'tsdst'],[CAPS1,'tdss'],[CAPS2,'tdtddtsttsd'],[CAPS4,'tsssssss'+'t'],[CAPS5,'sstdtsdttdsds'],[CAPS6,'dttssssssstts'],[CAPS7,'ttsdtdddssddss'],[CAPS8,'dstssdsssddattdt'],[CAPS9,'tttss']])Object.values(caps).forEach((t,k)=>climas[t]=m[k])}
+ const s2=Object.keys(CAPS_S2).find(n=>CAPS_S2[n]===titulo);if(s2)return CLIMA_S2[s2];
+ const c=climas[titulo]||'t';if(c=='a')return c;
+ if(/VAZIO|IMPERADOR/.test(titulo))return 'v';
+ return /VIAGEM|BEM-VINDOS À TERRA|MUNDO DIFERENTE|TREINAMENTO|O TEMPLO DOS MONGES/.test(titulo)?'j':c}
 // momentos que mudam o clima no meio de uma cena
 const GO_CLIMA={piscar:'s',k_eder:'d',k_armadura:'s',k_abraco1:'d',k_solta:'t',k_p8:'a'};
-const climaAtual=()=>document.getElementById('creditos')?'a':estado=='historia'&&HQ?HQ.clima||'':'';
+// lutas da história também têm música própria; contra o próprio Eder toca o tema dele
+const lutaDeHistoria=()=>estado=='luta'&&!treino?lutaS2?'H':lutaHist||lutaKet||luta2||luta3||luta4||luta5||luta6?F.some(f=>f.i==VAZIO)?'v':'V':'':'';
+const climaAtual=()=>document.getElementById('creditos')?'a':estado=='historia'&&HQ?HQ.clima||'':lutaDeHistoria();
 function cuidarCena(){const q=document.hidden?'':climaAtual();cenaA.muted=mudo;
  if(q&&q==cenaQ)cenaV=Math.min(1,cenaV+.02);
  else{cenaV=Math.max(0,cenaV-.04);if(!cenaV){if(!cenaA.paused)cenaA.pause();if(q){cenaQ=q;cenaA.src=TRILHAS[q]}}}
@@ -2209,6 +2219,17 @@ function visoes(dur,sobe,f){
  const tam=1.3*Math.min(1,.4+(dur-4)/30);
  visaoDupla.forEach((m,k)=>{const lado=k?1:-1;m.visible=true;posar(m,(T/24+k|0)&1?'cast':'festa',-lado,T);m.scale.setScalar(tam);
   m.position.set(Math.max(76,Math.min(W-76,f.x))-W/2+lado*46,sobe+2+Math.sin(T*.09+k*2)*2,6);m.rotation.y=lado*-.55-Math.PI/2})}
+// lutas da história acontecem no cenário da cena em que o Squad está
+const lugarDaLuta=()=>estado!='luta'?'':lutaHist?'vila':luta2?(luta2<4?'ponte':'palacio'):luta3==1?'obra':'';
+const CORES_LUGAR={vila:['#3a2c3c','#5a4a40'],ponte:['#5a7fb8','#8a8290'],palacio:['#061a3a','#1f4f6a'],obra:['#7aa0c8','#7a6248']};
+let lugarAtivo='';
+function fundoLutaHistoria(troca){
+ const m=troca?'':lugarDaLuta();if(!m&&!lugarAtivo)return;
+ if(m&&m!=lugarAtivo){montarHQ();montarCap2();montarCap3()}
+ const antes=HQ;HQ=m?{mapa:m,a:{},pedras:0,nevoa:0,porta:0}:null;cenarioCap2();cenarioHist2();cenarioCap3();HQ=antes;lugarAtivo=m;
+ if(!m)return;
+ cenarios.forEach(c=>c.visible=false);if(ruinas){ruinas.visible=m=='vila';casa.visible=m=='vila'}
+ mundo.background=new V.Color(CORES_LUGAR[m][0]);chao.material=mat(CORES_LUGAR[m][1])}
 function render3d(){
  const show_=F.find(f=>f.ult&&!f.i),dur=show_?150-show_.ult:0,sobe=show_?Math.min(23,dur):0;
  const u=F.find(f=>f.ult&&(f.i==1||f.i==2||f.i==21||f.i==23)),troca=!!(show_||u),mapa=MAPAS[arena];
@@ -2267,6 +2288,7 @@ function render3d(){
   if(f.velho&&p!='ko')f.m.userData.t.rotation.z=-.45});
  if(arena==3&&!ruinas)montarRuinas();
  if(ruinas){ruinas.visible=arena==3&&!troca;casa.visible=bruma.visible=pedras.visible=false}
+ fundoLutaHistoria(troca);
  bichos();rd.render(mundo,cam)}
 function texto(s,x,y,n,k,al){g.font='bold '+n+'px "Russo One",monospace';g.textAlign=al||'center';g.fillStyle='#000';g.fillText(s,x+1,y+1);g.fillStyle=k;g.fillText(s,x,y);g.textAlign='left'}
 function recarga(){ctl.querySelectorAll('.barreira').forEach(b=>{const f=F[b.dataset.p],on=f.janela>0&&!fim;b.style.display=on?'block':'none';if(on)b.style.boxShadow=`0 0 0 ${f.janela/2}px #7fffb066`});ctl.querySelectorAll('.acoes button').forEach(b=>{const f=F[b.dataset.p],k=b.dataset.k;if(!'012U'.includes(k))return;
@@ -5740,7 +5762,7 @@ function virarAtor(a,i){
   else if(f===a){let p=null,d=1e9;for(const k in HQ.a){const o=HQ.a[k];if(o===a||o.some||o.holo)continue;const q=Math.hypot(o.x-a.x,o.z-a.z);if(q<d){d=q;p=o}}if(p)alvo=mistura(base,olhar(p.x,p.z),.34)}}
  a.ry=a.ry===undefined||HQ.t<2?alvo:mistura(a.ry,alvo,v?.4:.12);m.rotation.y=a.ry}
 function cenaS2(n,mapa,marcas,clima,local,hora){
- s2limparFx();HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.clima=clima;HQ.parado=0;
+ s2limparFx();HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
  $('#hq').classList.add('cine');
  for(const i in HQ.a){const a=HQ.a[i];a.some=true;a.mv=null;a.pose=null;a.gdur=0;a.morto=false;a.holo=false;a.alto=0;a.rolar=0;a.vulto=false}
  for(const i in marcas){const[x,z,modo]=marcas[i],a=i==114?vestir(114,HERO14):ator(+i);a.x=a.ax=x;a.z=a.az=z;a.modo=modo||'';a.some=false;a.vira=null;a.alto=0}
@@ -6067,8 +6089,8 @@ const R_f3=[
 {"go": "s2_52", "n": "", "dur": 110, "v": [50, 56, -50, 320]}
 ];
 const R_s1c=[
-["L","AGORA! TODO MUNDO JUNTO!","s",0,"punho"],
 {"go": "s2_53", "n": "O Squad combina os ataques contra o núcleo do Colosso.", "dur": 250, "v": [20, 56, -50, 360], "para": [80, 50, -48, 220], "tempo": 200, "yaw": 0.25, "yaw2": -0.25, "som": "BOOOOOOM!"},
+["L","AGORA! TODO MUNDO JUNTO!","s",0,"punho"],
 {"go": "s2_54", "n": "O Colosso cai e sua energia desaparece.", "dur": 90, "v": [-60, 40, -44, 280]},
 ["DG", "CUIDA, PAPAI! Que vitória!", "r", 0, "maos"],
 ["WB", "Aí dentro!", "n", 0, "punho"],
@@ -6149,8 +6171,8 @@ const R_s1d=[
 {"go": "s2_70", "n": "", "dur": 190, "v": [-20, 44, -40, 300]}
 ];
 const R_s1e=[
-["L","AGORA!","s",0,"punho"],
 {"go": "s2_72", "n": "O grupo encurrala o Executor e ataca junto.", "dur": 180, "v": [10, 40, -34, 260], "para": [90, 40, -34, 280], "yaw": 0.3, "yaw2": -0.2, "som": "BOOOOM!"},
+["L","AGORA!","s",0,"punho"],
 ["EX", "Hahaha... interessante.", "r", 0, "rir", "s2_75"],
 ["EX", "Vocês têm potencial. Mas ainda não estão preparados.", "n", 0, "lider"],
 ["EV", "Não deixe ele escapar!", "n", 0, "apontar"],
