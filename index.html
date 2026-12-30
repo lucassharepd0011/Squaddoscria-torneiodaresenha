@@ -1182,7 +1182,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='29/12 · 23h35';
+const VERSAO='29/12 · 23h40';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2453,15 +2453,15 @@ const GATILHOS={
 // Modo História: dificuldade → frase de abertura → prólogo → Capítulo 1, sem voltar ao menu
 function historia(){
  telaHistoria('<h2>📖 Modo História</h2><p>Escolha a história.</p>');
- opcao('📖 Primeira História','Do Prólogo ao Capítulo 6','',historia1);
- const s2=cap6||TESTE,b=opcao((s2?'⭐ ':'🔒 ')+'Saga dos Heróis',s2?'A segunda história':'Zere a primeira história','cor-novo',historia2);b.disabled=!s2;
+ opcao('🌑 Saga do Vazio','Do Prólogo ao Capítulo 6','',historia1);
+ const s2=cap6||TESTE,b=opcao((s2?'⭐ ':'🔒 ')+'Saga dos Heróis',s2?'A segunda história':'Zere a Saga do Vazio','cor-novo',historia2);b.disabled=!s2;
  opcao('Voltar','','volta',modos)}
 function continuarDe(titulo,p,lista){
  telaHistoria('<h2>'+titulo+'</h2><p>Progresso salvo: '+NOME_CAP[ETAPAS[p.e][0]]+' · '+(p.t||'do começo')+'</p>');
  opcao('▶ Continuar de onde parou','Dificuldade: '+NIVEIS[p.n].nome,'cor-facil',()=>{nivel=p.n;treino=false;ligar();retomar(p)});
  opcao('📚 Escolher capítulo','Começar um capítulo do início','',lista);
  opcao('Voltar','','volta',historia)}
-const historia1=()=>ponto?continuarDe('📖 Primeira História',ponto,escolherCapitulo):escolherCapitulo();
+const historia1=()=>ponto?continuarDe('🌑 Saga do Vazio',ponto,escolherCapitulo):escolherCapitulo();
 const historia2=()=>ponto2?continuarDe('⭐ Saga dos Heróis',ponto2,escolherSaga):escolherSaga();
 function escolherSaga(){
  telaHistoria('<h2>⭐ Saga dos Heróis</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
@@ -2470,7 +2470,7 @@ function escolherSaga(){
 function telaHistoria(html){lutaHist=false;torre=null;F=[];tiros=[];fx=[];telaLogin(html);menu.classList.add('dif')}
 function escolherCapitulo(){
  if(!capAberto(1))return escolherNivel(0);
- telaHistoria('<h2>📖 Primeira História</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
+ telaHistoria('<h2>🌑 Saga do Vazio</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
  ['Uma noite de resenha','Terras Desconhecidas','A Invasão ao Castelo','O Verdadeiro Inimigo','O Legado dos Heróis','O Despertar e a Queda dos Mestres','O Imperador Vazio'].forEach((nome,c)=>{const ok=capAberto(c),b=opcao((ok?'':'🔒 ')+NOME_CAP[c],ok?nome:'Conclua o anterior','',()=>escolherNivel(c));b.disabled=!ok});
  if(cap6||TESTE)opcao('🎬 Cena pós-créditos','Eu vim pelo Squad dos Cria','',cenaPos);
  opcao('Voltar','','volta',ponto?historia1:historia)}
