@@ -1226,7 +1226,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 02h30';
+const VERSAO='30/12 · 02h35';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2214,14 +2214,14 @@ function perna(a,x,y,z,cor,pata,g,c){const q=no(a,x,y,z);peca(q,'s',cor,g*1.7,g*
  [-1,0,1].forEach(k=>peca(q,'s',pata,g*.6,g*.55,g*.42,g,-c-.4,k*g*.42));return q}
 function patas4(a,cor,pata,x0,x1,y,z,g,c){return[[x0,-z],[x0,z],[x1,-z],[x1,z]].map(([x,w])=>perna(a,x,y,w,cor,pata,g,c))}
 // os dois lobos do Arquiteto
-function lobo(branco){const a=new V.Group(),cor=branco?'#e6eaf4':'#211e29',claro=branco?'#ffffff':'#3a3546',escuro=branco?'#b9c2d6':'#121016',iris=branco?'#2fb8ff':'#ffb020';
+function lobo(branco){const a=new V.Group(),cor=branco?'#e6eaf4':'#211e29',claro=branco?'#ffffff':'#3a3546',escuro=branco?'#b9c2d6':'#121016',iris=branco?'#139dff':'#ffe100';
  peca(a,'s',cor,25,13,12,-1,15,0);peca(a,'s',claro,15,16,14,7,17,0);peca(a,'s',escuro,18,6,8,-2,20.5,0,0);peca(a,'s',claro,16,6,9,0,11,0,0);
  // juba em tufos no pescoço e no peito
  for(let k=0;k<9;k++){const q=k*.7-2.8;peca(a,'n',k&1?claro:cor,4,8,4,9+Math.cos(q)*1.5,19+Math.cos(q)*5,Math.sin(q)*6,0).rotation.set(Math.sin(q)*.9,0,.9)}
  [-2,0,2].forEach(z=>peca(a,'n',claro,3.4,7,3.4,13,11.5,z*1.5,0).rotation.z=Math.PI+.4);
  const h=no(a,14,24,0);peca(h,'s',cor,11,11,11,0,0,0);peca(h,'b',claro,8,4,5.4,6.4,-1.6,0);peca(h,'b',cor,7,2.2,4,6.6,1,0,0);peca(h,'b',escuro,7,1.6,4.6,6,-4.4,0);
  peca(h,'s','#0b0a0e',2.6,2.4,3.4,11,-.6,0,0);peca(h,'b','#d4566a',4,.7,2.4,8,-3.5,0,0);[-1.6,1.6].forEach(z=>peca(h,'n','#ffffff',.9,2.2,.9,9,-3.6,z,0).rotation.z=Math.PI);
- [-1,1].forEach(z=>{olho(h,4.4,2,z*3.2,iris,1,true);peca(h,'b',escuro,3,1,4,5,4,z*3.2,0).rotation.x=z*.35;
+ [-1,1].forEach(z=>{const o=peca(h,'s',iris,2.4,3.2,3.4,5,2,z*3.2,0);o.material=new V.MeshBasicMaterial({color:iris});peca(h,'b',escuro,3,1,4,5,4,z*3.2,0).rotation.x=z*.35;
   peca(h,'n',cor,4.8,9,4,-1,8,z*3.8).rotation.x=z*.18;peca(h,'n',branco?'#f2a7b8':'#6a3a4a',2.4,5.4,2,.4,7.6,z*3.8,0).rotation.x=z*.18;peca(h,'n',claro,4,7,4,-1,-2,z*5.6,0).rotation.x=z*2.1});
  a.userData.patas=patas4(a,cor,escuro,-9,8,13,4,3.4,10);
  const r=no(a,-13,18,0);r.rotation.z=.25;[[-3,0,9,6.4],[-8,1,10,8],[-13,2.6,8,6]].forEach(([x,y,w,h_])=>peca(r,'s',cor,w,h_,h_,x,y,0));peca(r,'s',claro,6,3.6,3.6,-17,4,0);a.userData.rabo=r;
