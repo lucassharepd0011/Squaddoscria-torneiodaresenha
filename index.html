@@ -1258,7 +1258,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 03h45';
+const VERSAO='30/12 · 11h50';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1296,7 +1296,7 @@ function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta
  l[venceu?0:1]++;contarUso(m,F[0].i);
  if(m=='torre'&&venceu){l[3]=Math.max(l[3],torre.andar+1);if(torre.andar+1>=torre.fila.length)l[2]++}
  salvar()}
-const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|l[2345][1-4]|c6[a-ep]|l6[2-5]|s1[a-z]|f3)$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
+const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|l[2345][1-4]|c6[a-ep]|l6[2-5]|s[12][a-z]|f3)$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
 const daSaga=e=>/^(s[12][a-z]|f3)$/.test(e);
 const limpar=d=>({historia2:[d&&d.historia2,d&&d.historia].map(pontoValido).find(x=>x&&daSaga(x.e))||null,extra:limparExtra(d&&d.extra),est:limparEst(d&&d.est),historia:[pontoValido(d&&d.historia)].find(x=>x&&!daSaga(x.e))||null,terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),cap6:!!(d&&d.cap6),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
@@ -3558,9 +3558,9 @@ const CAIDOS={0:[-24,-16],1:[-84,-30],2:[-130,-58],3:[-150,-28],4:[-60,-62],5:[-
 function cena2(n,mapa,marcas){cena_(n,mapa,marcas);HQ.holo=0;HQ.portal=0;HQ.cela=0;HQ.castelo=0;HQ.portao=0;HQ.caidos=0;HQ.auraDe=0;HQ.mar=0;HQ.dano=0;for(const i in HQ.a){const a=HQ.a[i];a.de_pe=false;a.cara='n'}}
 // o lutador da vez vai ao centro e a adversária também; o resto do Squad assiste
 function frente(eu,ela){for(const i in TORCIDA)if(+i!=eu)irPara(+i,...TORCIDA[i]);irPara(eu,-34,-22);irPara(ela,38,-22);encarar(eu,ela);HQ.par=[eu,ela]}
-function derrubar(i){const a=ator(i);a.modo='chao';a.vira=null}
+function derrubarChao(i){const a=ator(i);a.modo='chao';a.vira=null}
 const sairDeCena=(i,x,z)=>{irPara(i,x,z);ator(i).cara='b'};
-function luta2Cena(n,eu,ela,vencida){cena2(n,'ponte',{...TORCIDA,...GUARDAS,[eu]:[-34,-22],[ela]:[38,-22]});HQ.portao=1;encarar(eu,ela);HQ.par=[eu,ela];if(vencida)derrubar(ela)}
+function luta2Cena(n,eu,ela,vencida){cena2(n,'ponte',{...TORCIDA,...GUARDAS,[eu]:[-34,-22],[ela]:[38,-22]});HQ.portao=1;encarar(eu,ela);HQ.par=[eu,ela];if(vencida)derrubarChao(ela)}
 const PROLOGO={c1:GATILHOS.c1,c2:GATILHOS.c2,chega:GATILHOS.chega};
 Object.assign(GATILHOS,{
  c1(){if(HQ.rot!==R2A)return PROLOGO.c1();cena2(1,'caverna',{10:[-8,-64],11:[-146,-88],0:[-44,-20],1:[52,-22],2:[98,-38],3:[-108,-40],4:[52,-70],5:[-136,-68],6:[-72,-76],7:[92,-84],12:[146,-44]});HQ.cela=1},
@@ -6032,7 +6032,7 @@ function fimLutaS2(w){
   [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaS2_(n):seguir],['Menu principal',inicio]],trajeSaga(quem));
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 function fimCapituloS2(){
- fecharHQ();ponto2=null;const novos=[26,27].filter(i=>libertar(i)),trajes=ganharTrajes();salvar();mostrarMoedas();
+ fecharHQ();guardar('s2a');const novos=[26,27].filter(i=>libertar(i)),trajes=ganharTrajes();salvar();mostrarMoedas();
  tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 1 · Uma Nova Realidade</p><h2>CONTINUA...</h2>'+(trajes?'<p class="premio">🦸 UNIFORMES DE HERÓI LIBERADOS COMO SKINS!</p>':'')+(novos.length?'<p class="premio">🔓 WALBER E BIANCA DESBLOQUEADOS!</p><p class="premio">🛒 Douglas e Larissa já podem ser comprados na Loja.</p>':''));menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Capítulo 2 ▶',ETAPAS.s2a[2]);botao('Ver o capítulo de novo',ETAPAS.s1a[2]);botao('Menu principal',inicio)}
 Object.assign(GATILHOS,{
@@ -6815,10 +6815,10 @@ const R_s2o=[
 {"go": "h2_74", "n": "A câmera se afasta, sem revelar seu rosto.", "dur": 300, "v": [0, 44, -44, 170], "para": [0, 90, -70, 520], "tempo": 300},
 {"go": "h2_75", "n": "", "dur": 180, "v": [0, 60, -60, 200]}
 ];
-const s1ff=(rot,n)=>s2p(rot,n),c2a=s1ff(R_s2a,6),c2c=s1ff(R_s2c,7),c2e=s1ff(R_s2e,8),c2g=s1ff(R_s2g,9),c2i=s1ff(R_s2i,10),c2k=s1ff(R_s2k,11),c2m=s1ff(R_s2m,12),c2o=()=>abrirHQ(R_s2o,CAPS_S2,fimCapitulo2,fimCapitulo2);
+const s1ff=(rot,n)=>s2p(rot,n),c2a=s1ff(R_s2a,6),c2c=s1ff(R_s2c,7),c2e=s1ff(R_s2e,8),c2g=s1ff(R_s2g,9),c2i=s1ff(R_s2i,10),c2k=s1ff(R_s2k,11),c2m=s1ff(R_s2m,12),c2o=()=>abrirHQ(R_s2o,CAPS_S2,fimCapituloH2,fimCapituloH2);
 Object.assign(ETAPAS,{s2a:[8,R_s2a,c2a],s2b:[8,null,()=>lutaS2_(6)],s2c:[8,R_s2c,c2c],s2d:[8,null,()=>lutaS2_(7)],s2e:[8,R_s2e,c2e],s2f:[8,null,()=>lutaS2_(8)],s2g:[8,R_s2g,c2g],s2h:[8,null,()=>lutaS2_(9)],s2i:[8,R_s2i,c2i],s2j:[8,null,()=>lutaS2_(10)],s2k:[8,R_s2k,c2k],s2l:[8,null,()=>lutaS2_(11)],s2m:[8,R_s2m,c2m],s2n:[8,null,()=>lutaS2_(12)],s2o:[8,R_s2o,c2o]});
 const cap2Saga=()=>TESTE||livres_.includes(26)||!!(extra&&extra.saga2)||!!(ponto2&&ponto2.e.startsWith('s2'));
-function fimCapitulo2(){
+function fimCapituloH2(){
  fecharHQ();ponto2=null;extra.saga2=true;salvar();mostrarMoedas();
  tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 2 · O Teste da Equipe</p><h2>CONTINUA...</h2>'+(escolhaFeita('e1')?'<p class="premio">📝 Sua decisão foi registrada.</p>':''));menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Ver o capítulo de novo',c2a);botao('Menu principal',inicio);conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
