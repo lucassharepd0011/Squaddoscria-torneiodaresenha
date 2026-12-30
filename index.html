@@ -476,15 +476,15 @@ kbd{display:inline-block;font:700 12px system-ui,sans-serif;background:#fff;colo
 #hq.cine #hq-balao.grito{border-bottom-color:#ff4f6d}#hq.cine #hq-balao.grito p{color:#fff;font-size:1.12em}
 #hq-flash{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2}#hq-flash.vai{animation:clarao .34s ease-out}
 @keyframes clarao{0%{opacity:.8}100%{opacity:0}}
-#hq-cartao{display:none;position:absolute;left:0;top:20%;z-index:3;pointer-events:none;padding:8px 34px 9px 18px;font-family:'Russo One',sans-serif;color:#fff;background:linear-gradient(90deg,#0b0814f5 60%,#0b081400);border-left:6px solid var(--cor)}
-#hq-cartao b{display:block;font-size:clamp(17px,4.6vmin,34px);letter-spacing:1px;text-shadow:0 3px 0 #000}#hq-cartao span{display:block;font-size:clamp(11px,2.4vmin,17px);color:var(--cor);letter-spacing:2px;text-transform:uppercase}
-#hq-cartao.heroi,#hq-cartao.local{display:block;animation:entra 2.6s cubic-bezier(.2,.9,.3,1) both}
-#hq-cartao.local{top:11%}
-#hq-cartao.vilao{display:block;left:auto;right:0;text-align:right;padding:8px 18px 9px 34px;border-left:0;border-right:6px solid var(--cor);background:linear-gradient(270deg,#190308f5 60%,#19030800);animation:entraD 2.6s cubic-bezier(.2,.9,.3,1) both}
-#hq-cartao.equipe{display:block;left:0;right:0;top:30%;text-align:center;border:0;background:linear-gradient(90deg,#0b081400,#0b0814ee 30% 70%,#0b081400);animation:estoura 2.4s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes entra{0%{transform:translateX(-105%)}14%,82%{transform:none}100%{transform:translateX(-105%);opacity:0}}
-@keyframes entraD{0%{transform:translateX(105%)}14%,82%{transform:none}100%{transform:translateX(105%);opacity:0}}
-@keyframes estoura{0%{transform:scale(2.2);opacity:0}12%,82%{transform:none;opacity:1}100%{transform:scale(.96);opacity:0}}
+#hq-cartao,#hq-local{display:none;position:absolute;left:0;top:30%;z-index:3;pointer-events:none;padding:8px 34px 9px 18px;font-family:'Russo One',sans-serif;color:#fff;background:linear-gradient(90deg,#0b0814f5 60%,#0b081400);border-left:6px solid var(--cor)}
+#hq-cartao b,#hq-local b{display:block;font-size:clamp(17px,4.6vmin,34px);letter-spacing:1px;text-shadow:0 3px 0 #000}#hq-cartao span,#hq-local span{display:block;font-size:clamp(11px,2.4vmin,17px);color:var(--cor);letter-spacing:2px;text-transform:uppercase}
+#hq-cartao.heroi,#hq-local.local{display:block;animation:entra 6s cubic-bezier(.2,.9,.3,1) both}
+#hq-local{top:11%}
+#hq-cartao.vilao{display:block;left:auto;right:0;text-align:right;padding:8px 18px 9px 34px;border-left:0;border-right:6px solid var(--cor);background:linear-gradient(270deg,#190308f5 60%,#19030800);animation:entraD 6s cubic-bezier(.2,.9,.3,1) both}
+#hq-cartao.equipe{display:block;left:0;right:0;top:30%;text-align:center;border:0;background:linear-gradient(90deg,#0b081400,#0b0814ee 30% 70%,#0b081400);animation:estoura 4.5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes entra{0%{transform:translateX(-105%)}8%,92%{transform:none;opacity:1}100%{transform:translateX(-105%);opacity:0}}
+@keyframes entraD{0%{transform:translateX(105%)}8%,92%{transform:none;opacity:1}100%{transform:translateX(105%);opacity:0}}
+@keyframes estoura{0%{transform:scale(2.2);opacity:0}8%,90%{transform:none;opacity:1}100%{transform:scale(.96);opacity:0}}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -1222,7 +1222,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 01h55';
+const VERSAO='30/12 · 01h58';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2549,7 +2549,7 @@ function abrirHQ(rot,caps,fimCap,pular){
  vivos.forEach(f=>mundo.remove(f.m));vivos=[];atores.children.slice().forEach(m=>atores.remove(m));
  HQ={rot,caps,fimCap,pedras:0,nevoa:0,breu:0,k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
  const d=document.createElement('div');d.id='hq';
- d.innerHTML=`<div id="hq-quadro"><div id="hq-cap"></div><div id="hq-som"></div><div id="hq-branco"></div><div id="hq-flash"></div><div id="hq-cartao"></div><div id="hq-vs"><b>GABRIEL<small>O DON JUAN</small></b><em>VS.</em><b>YAN<small>O SENHOR DA NEBLINA</small></b></div></div><div id="hq-baixo"><div id="hq-balao"><b></b><p></p><i></i></div></div>
+ d.innerHTML=`<div id="hq-quadro"><div id="hq-cap"></div><div id="hq-som"></div><div id="hq-branco"></div><div id="hq-flash"></div><div id="hq-cartao"></div><div id="hq-local"></div><div id="hq-vs"><b>GABRIEL<small>O DON JUAN</small></b><em>VS.</em><b>YAN<small>O SENHOR DA NEBLINA</small></b></div></div><div id="hq-baixo"><div id="hq-balao"><b></b><p></p><i></i></div></div>
   <div id="hq-botoes"><button id="hq-sair">💾 Salvar e sair</button><button id="hq-pular">Pular ⏭</button></div><div id="hq-toque">${PC?'clique ou Enter':'toque'} para continuar ▶</div>`;
  document.body.append(d);
  d.onclick=avancarHQ;
@@ -5803,7 +5803,7 @@ function filmarS2(s,falante){
  rd.render(mundo,cam);cam.rotation.z=0}
 function linhasDeVelocidade(forca){if(forca<=0)return;g.strokeStyle='#ffffff';g.globalAlpha=Math.min(.55,forca);const m=W/2;for(let k=0;k<34;k++){const a=k*2.4+(T%7)*.9,r=95+(k*29+T*13)%80;g.lineWidth=k%3?1:2;g.beginPath();g.moveTo(m+Math.cos(a)*r*1.5,90+Math.sin(a)*r*.75);g.lineTo(m+Math.cos(a)*(r+90)*1.5,90+Math.sin(a)*(r+90)*.75);g.stroke()}g.globalAlpha=1;g.lineWidth=1}
 // ---- cartões de cinema ----
-function cartaoHQ(nome,sub,cor='#ffc83d',classe='heroi'){const c=$('#hq-cartao');if(!c||mudoHQ)return;c.className='';c.innerHTML='<b></b><span></span>';c.firstChild.textContent=nome;c.lastChild.textContent=sub;c.style.setProperty('--cor',cor);void c.offsetWidth;c.className=classe}
+function cartaoHQ(nome,sub,cor='#ffc83d',classe='heroi'){const c=$(classe=='local'?'#hq-local':'#hq-cartao');if(!c||mudoHQ)return;c.className='';c.innerHTML='<b></b><span></span>';c.firstChild.textContent=nome;c.lastChild.textContent=sub;c.style.setProperty('--cor',cor);void c.offsetWidth;c.className=classe}
 // transmissão: quem não está ali aparece dentro de um telão
 function telao(a){
  const grande=a.holo&&a.alto>0;
