@@ -496,6 +496,8 @@ kbd{display:inline-block;font:700 12px system-ui,sans-serif;background:#fff;colo
 
 /* seleção de capítulos: arraste para o lado; tudo em coluna, para nada ficar um em cima do outro */
 #menu.tt{display:block!important;padding:0;overflow:hidden;background:#07060c}
+/* a seleção de capítulos some junto com o menu quando a história ou a luta começa */
+#menu.tt[style*="display: none"]{display:none!important}
 #tt{position:absolute;inset:0;display:flex;flex-direction:column;text-align:left;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
  padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
 #tt-arte{position:absolute;inset:0 0 0 auto;width:max(80%,100vh*16/9);background:center right/cover no-repeat;animation:tt-surge .45s ease-out both;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%);transition:translate .15s}
@@ -1384,7 +1386,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 16h10';
+const VERSAO='30/12 · 15h45';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2829,7 +2831,7 @@ function mostrarEscolha(k){const E=ESCOLHAS[k],d=document.createElement('div');d
 function pularAteEscolha(){if(!HQ)return false;if(HQ.escolhendo)return true;const j=HQ.rot.findIndex((s,n)=>n>HQ.k&&s.escolha);if(j<0)return false;
  mudoHQ=true;while(HQ.k<j-1){assentar();HQ.n=HQ.texto.length;HQ.t=999;avancarHQ()}assentar();mudoHQ=false;HQ.n=HQ.texto.length;HQ.t=999;avancarHQ();return true}
 function abrirHQ(rot,caps,fimCap,pular){
- montarHQ();montarCap2();montarCap3();montarCap4();lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=0;lutaS2=0;montarCap5();montarCap6();montarS2();s2limparFx();limparApoio();ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs','caps');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
+ montarHQ();montarCap2();montarCap3();montarCap4();lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=0;lutaS2=0;montarCap5();montarCap6();montarS2();s2limparFx();limparApoio();ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs','caps','tt');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
  vivos.forEach(f=>mundo.remove(f.m));vivos=[];atores.children.slice().forEach(m=>atores.remove(m));
  HQ={rot,caps,fimCap,pedras:0,nevoa:0,breu:0,k:-1,a:{},cap:0,mapa:'sala',luz:'',portal:0,p:0,holo:0,onda:0,branco:0,treme:0,longe:0,t:0,n:0,texto:'',quem:null,cam:null,corte:true};
  const d=document.createElement('div');d.id='hq';
