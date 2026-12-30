@@ -1258,7 +1258,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 03h40';
+const VERSAO='30/12 · 03h45';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2617,7 +2617,7 @@ const historia2=()=>ponto2?continuarDe('⭐ Saga dos Heróis',ponto2,escolherSag
 function escolherSaga(){
  telaHistoria('<h2>⭐ Saga dos Heróis</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
  opcao('Capítulo 1','Uma Nova Realidade','cor-novo',()=>escolherNivel(7));
- {const ok=cap2Saga(),b=opcao((ok?'':'🔒 ')+'Capítulo 2',ok?'A Instalação Subterrânea':'Conclua o anterior','cor-novo',()=>escolherNivel(8));b.disabled=!ok}
+ {const ok=cap2Saga(),b=opcao((ok?'':'🔒 ')+'Capítulo 2',ok?'O Teste da Equipe':'Conclua o anterior','cor-novo',()=>escolherNivel(8));b.disabled=!ok}
  opcao('Voltar','','volta',ponto2?historia2:historia)}
 function telaHistoria(html){lutaHist=false;torre=null;F=[];tiros=[];fx=[];telaLogin(html);menu.classList.add('dif')}
 function escolherCapitulo(){
@@ -6820,7 +6820,7 @@ Object.assign(ETAPAS,{s2a:[8,R_s2a,c2a],s2b:[8,null,()=>lutaS2_(6)],s2c:[8,R_s2c
 const cap2Saga=()=>TESTE||livres_.includes(26)||!!(extra&&extra.saga2)||!!(ponto2&&ponto2.e.startsWith('s2'));
 function fimCapitulo2(){
  fecharHQ();ponto2=null;extra.saga2=true;salvar();mostrarMoedas();
- tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 2 · A Instalação Subterrânea</p><h2>CONTINUA...</h2>'+(escolhaFeita('e1')?'<p class="premio">📝 Sua decisão foi registrada.</p>':''));menu.classList.add('epilogo');
+ tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 2 · O Teste da Equipe</p><h2>CONTINUA...</h2>'+(escolhaFeita('e1')?'<p class="premio">📝 Sua decisão foi registrada.</p>':''));menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Ver o capítulo de novo',c2a);botao('Menu principal',inicio);conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
 // zerar a história no Difícil = concluir os capítulos 1 a 6 nessa dificuldade
 function zerouNoDificil(c){if(nivel!='dificil'||!extra)return;if(!extra.dif.includes(c))extra.dif.push(c);salvar();
