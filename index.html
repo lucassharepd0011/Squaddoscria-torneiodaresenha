@@ -586,7 +586,7 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
 // armaduras brancas dos oito: só aparecem (loja e seleção) depois de zerar o Modo História
 ['Lucas','Gabriel','David','Samuel','Isaac','Arthur','Walk','João'].forEach((n,i)=>SKINS.push({id:'armadura'+i,p:i,zerou:true,nome:n+' de Armadura',curto:'Armadura',desc:'A armadura branca do despertar: capa e detalhes na cor de '+n+'.',preco:2000}));
 const skinVisivel=k=>!k.zerou||cap6||TESTE||skins.includes(k.id);
-let skins=[],vestida={},ponto=null,mudoHQ=false;
+let skins=[],vestida={},ponto=null,ponto2=null,mudoHQ=false;
 // cabelo branco: guarda as peças que trocaram para devolver a cor certa depois
 function envelhecer(m,sim,i){m.velho=sim;
  if(!sim){(m.userData.brancas||[]).forEach(([n,c])=>n.material=c);m.userData.brancas=null;return}
@@ -1182,7 +1182,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='29/12 · 23h25';
+const VERSAO='29/12 · 23h35';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1221,13 +1221,14 @@ function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta
  if(m=='torre'&&venceu){l[3]=Math.max(l[3],torre.andar+1);if(torre.andar+1>=torre.fila.length)l[2]++}
  salvar()}
 const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|l[2345][1-4]|c6[a-ep]|l6[2-5]|s1[a-z]|f3)$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
-const limpar=d=>({extra:limparExtra(d&&d.extra),est:limparEst(d&&d.est),historia:pontoValido(d&&d.historia),terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),cap6:!!(d&&d.cap6),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
+const daSaga=e=>/^(s1[a-z]|f3)$/.test(e);
+const limpar=d=>({historia2:[d&&d.historia2,d&&d.historia].map(pontoValido).find(x=>x&&daSaga(x.e))||null,extra:limparExtra(d&&d.extra),est:limparEst(d&&d.est),historia:[pontoValido(d&&d.historia)].find(x=>x&&!daSaga(x.e))||null,terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),cap6:!!(d&&d.cap6),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
  chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>i===VAZIO||CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i)||i>=25&&i<29)});
 const nomeLimpo=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
 function gravar(){try{localStorage.setItem('squad-contas',JSON.stringify({conta,contas}))}catch(e){}}
-function salvar(){if(!conta)return;contas[conta]=limpar({extra,est,xp,coroados,chefes:livres_,moedas,historia:ponto,castelo,terras,cap4,cap5,cap6,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
-function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;cap6=d.cap6;ponto=d.historia;skins=d.skins;vestida=d.vestida;est=d.est;extra=d.extra;avisos=[];dupla=[];gravar()}
+function salvar(){if(!conta)return;contas[conta]=limpar({extra,est,xp,coroados,chefes:livres_,moedas,historia:ponto,historia2:ponto2,castelo,terras,cap4,cap5,cap6,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
+function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;cap6=d.cap6;ponto=d.historia;ponto2=d.historia2;skins=d.skins;vestida=d.vestida;est=d.est;extra=d.extra;avisos=[];dupla=[];gravar()}
 // a senha nunca é guardada em texto: só um resumo embaralhado com um número sorteado
 function resumo(senha,sal){let a=0x811c9dc5,b=0x01000193;const t=sal+'|'+senha;
  for(let r=0;r<400;r++)for(let k=0;k<t.length;k++){a=Math.imul(a^t.charCodeAt(k),16777619);b=Math.imul(b^(a>>>13),2246822507)}
@@ -1243,8 +1244,8 @@ function criarConta(nome,senha){
  // a primeira conta herda o que já tinha sido conquistado neste aparelho
  contas[nome]=limpar(primeira?{xp,coroados,chefes:livres_,moedas}:null);if(senha)definirSenha(nome,senha);carregar(nome);
  if(primeira)try{['squad-xp','squad-coroados','squad-chefes','squad-joyce'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
-function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;cap5=false;cap6=false;skins=[];vestida={};est=limparEst();extra=limparExtra()}gravar();telaContas('Conta apagada.')}
-function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=null;castelo=false;terras=false;cap4=false;cap5=false;cap6=false;skins=[];vestida={};est=limparEst();extra=limparExtra();gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
+function apagarConta(n){delete contas[n];if(conta==n){conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=ponto2=null;castelo=false;terras=false;cap4=false;cap5=false;cap6=false;skins=[];vestida={};est=limparEst();extra=limparExtra()}gravar();telaContas('Conta apagada.')}
+function sairDaConta(){salvar();conta='';xp=P.map(()=>0);coroados=[];livres_=[];moedas=0;ponto=ponto2=null;castelo=false;terras=false;cap4=false;cap5=false;cap6=false;skins=[];vestida={};est=limparEst();extra=limparExtra();gravar();telaContas('Você saiu. Toque no seu nome e digite a senha para voltar.')}
 const erroSenha=(s,s2)=>s.length<4?'A senha precisa de pelo menos 4 caracteres.':s!==s2?'As senhas não são iguais.':'';
 // entrar numa conta; contas antigas, sem senha, criam a sua aqui
 function telaSenha(n){
@@ -2451,23 +2452,32 @@ const GATILHOS={
  afasta(){HQ.longe=1;som([262,330,392,523],2.4)}};
 // Modo História: dificuldade → frase de abertura → prólogo → Capítulo 1, sem voltar ao menu
 function historia(){
- if(!ponto)return escolherCapitulo();
- telaHistoria('<h2>📖 Modo História</h2><p>Progresso salvo: '+NOME_CAP[ETAPAS[ponto.e][0]]+' · '+(ponto.t||'do começo')+'</p>');
- opcao('▶ Continuar de onde parou','Dificuldade: '+NIVEIS[ponto.n].nome,'cor-facil',()=>{nivel=ponto.n;treino=false;ligar();retomar()});
- opcao('📚 Escolher capítulo','Começar um capítulo do início','',escolherCapitulo);
+ telaHistoria('<h2>📖 Modo História</h2><p>Escolha a história.</p>');
+ opcao('📖 Primeira História','Do Prólogo ao Capítulo 6','',historia1);
+ const s2=cap6||TESTE,b=opcao((s2?'⭐ ':'🔒 ')+'Saga dos Heróis',s2?'A segunda história':'Zere a primeira história','cor-novo',historia2);b.disabled=!s2;
  opcao('Voltar','','volta',modos)}
+function continuarDe(titulo,p,lista){
+ telaHistoria('<h2>'+titulo+'</h2><p>Progresso salvo: '+NOME_CAP[ETAPAS[p.e][0]]+' · '+(p.t||'do começo')+'</p>');
+ opcao('▶ Continuar de onde parou','Dificuldade: '+NIVEIS[p.n].nome,'cor-facil',()=>{nivel=p.n;treino=false;ligar();retomar(p)});
+ opcao('📚 Escolher capítulo','Começar um capítulo do início','',lista);
+ opcao('Voltar','','volta',historia)}
+const historia1=()=>ponto?continuarDe('📖 Primeira História',ponto,escolherCapitulo):escolherCapitulo();
+const historia2=()=>ponto2?continuarDe('⭐ Saga dos Heróis',ponto2,escolherSaga):escolherSaga();
+function escolherSaga(){
+ telaHistoria('<h2>⭐ Saga dos Heróis</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
+ opcao('Capítulo 1','Uma Nova Realidade','cor-novo',()=>escolherNivel(7));
+ opcao('Voltar','','volta',ponto2?historia2:historia)}
 function telaHistoria(html){lutaHist=false;torre=null;F=[];tiros=[];fx=[];telaLogin(html);menu.classList.add('dif')}
 function escolherCapitulo(){
  if(!capAberto(1))return escolherNivel(0);
- telaHistoria('<h2>📖 Modo História</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
+ telaHistoria('<h2>📖 Primeira História</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
  ['Uma noite de resenha','Terras Desconhecidas','A Invasão ao Castelo','O Verdadeiro Inimigo','O Legado dos Heróis','O Despertar e a Queda dos Mestres','O Imperador Vazio'].forEach((nome,c)=>{const ok=capAberto(c),b=opcao((ok?'':'🔒 ')+NOME_CAP[c],ok?nome:'Conclua o anterior','',()=>escolherNivel(c));b.disabled=!ok});
- const s2=cap6||TESTE,b2=opcao((s2?'⭐ ':'🔒 ')+'Saga dos Heróis',s2?'Capítulo 1 · Uma Nova Realidade':'Zere a primeira história','cor-novo',()=>escolherNivel(7));b2.disabled=!s2;
  if(cap6||TESTE)opcao('🎬 Cena pós-créditos','Eu vim pelo Squad dos Cria','',cenaPos);
- opcao('Voltar','','volta',ponto?historia:modos)}
+ opcao('Voltar','','volta',ponto?historia1:historia)}
 function escolherNivel(c){
  telaHistoria('<h2>📖 '+NOME_CAP[c]+'</h2><p>Escolha a dificuldade das lutas da história.</p>');
  niveis(k=>{treino=false;nivel=k;if(c)ETAPAS[INICIO_CAP[c]][2]();else abertura()});
- opcao('Voltar','','volta',capAberto(1)?escolherCapitulo:modos)}
+ opcao('Voltar','','volta',c==7?escolherSaga:capAberto(1)?escolherCapitulo:historia)}
 function abertura(){
  ligar();tela('<p class="frase-abertura">Essa história realmente aconteceu, acredite se quiser...</p>');menu.classList.add('abertura');
  som([98,147,196],2.2);botao('Começar ▶',prologo)}
@@ -5743,7 +5753,7 @@ function fimLutaS2(w){
   [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaS2_(n):seguir],['Menu principal',inicio]]);
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 function fimCapituloS2(){
- fecharHQ();ponto=null;const novos=[26,27].filter(i=>libertar(i));salvar();mostrarMoedas();
+ fecharHQ();ponto2=null;const novos=[26,27].filter(i=>libertar(i));salvar();mostrarMoedas();
  tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 1 · Uma Nova Realidade</p><h2>CONTINUA...</h2>'+(novos.length?'<p class="premio">🔓 WALBER E BIANCA DESBLOQUEADOS!</p><p class="premio">🛒 Douglas e Larissa já podem ser comprados na Loja.</p>':''));menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Ver o capítulo de novo',ETAPAS.s1a[2]);botao('Menu principal',inicio)}
 Object.assign(GATILHOS,{
@@ -6207,12 +6217,12 @@ Object.assign(ETAPAS,{s1a:[7,R_s1a,s1a],s1v:[7,null,()=>lutaS2_(1)],s1b:[7,R_s1b
 // zerar a história no Difícil = concluir os capítulos 1 a 6 nessa dificuldade
 function zerouNoDificil(c){if(nivel!='dificil'||!extra)return;if(!extra.dif.includes(c))extra.dif.push(c);salvar();
  if([1,2,3,4,5,6].every(n=>extra.dif.includes(n))&&libertar(VAZIO)){avisos.push('🌑 O Vazio se abriu: Eder desbloqueado!');mostrarAvisos()}}
-function guardar(e,k,t){ponto={e,k:k||0,n:nivel,t:t||''};salvar()}
+function guardar(e,k,t){const p={e,k:k||0,n:nivel,t:t||''};if(daSaga(e))ponto2=p;else ponto=p;salvar()}
 const etapaDe=rot=>Object.keys(ETAPAS).find(e=>ETAPAS[e][1]===rot);
 const capAberto=c=>TESTE||c==0||(c==1?!trancado(10)||terras||!trancado(12):c==2?!trancado(12)||castelo:c==3?castelo:c==4?cap4||livres_.includes(16):c==5?cap4||cap5:cap5||cap6);
 // volta à fala em que parou: refaz a cena em silêncio até lá
-function retomar(){
- const{e,k}=ponto,[,rot,ir]=ETAPAS[e];ir();
+function retomar(p=ponto){
+ const{e,k}=p,[,rot,ir]=ETAPAS[e];ir();
  if(!rot||!HQ)return;
  const alvo=Math.min(k,rot.length-1);mudoHQ=true;
  while(HQ.k<alvo-1){assentar();HQ.n=HQ.texto.length;HQ.t=999;avancarHQ()}
