@@ -592,9 +592,18 @@ function envelhecer(m,sim,i){m.velho=sim;
  if(!sim){(m.userData.brancas||[]).forEach(([n,c])=>n.material=c);m.userData.brancas=null;return}
  const cores=[mat(m.userData.cab||P[i][4]),mat(P[i][4])],cz=mat('#ececf2'),lista=[];
  m.traverse(n=>{if(cores.includes(n.material)){lista.push([n,n.material]);n.material=cz}});m.userData.brancas=lista}
+// uniformes da Saga dos Heróis: [roupa, calça, botas, detalhe, símbolo, capa]
+const TRAJES={0:['#c4142c','#1c1226','#ffc83d','#ffc83d','coroa','#8f0d20'],1:['#1d5fd6','#101a3a','#f2f4fa','#ffffff','coracao','#f2f4fa'],
+ 2:['#4a2a9c','#1a1236','#ffd24a','#ffd24a','relogio','#2e1a66'],3:['#1f8f4e','#0f2a1c','#e8ff5a','#e8ff5a','lua',''],4:['#d9641c','#2a170c','#ffd9a0','#ffd9a0','pata',''],
+ 5:['#b8860b','#2b2416','#f4f4f4','#fff2b8','martelo',''],6:['#15161d','#0c0d12','#35e0ff','#35e0ff','raio','#24104a'],7:['#27456e','#101a2c','#dfe6f2','#dfe6f2','escudo','#1a2f4e'],
+ 14:['#1b1324','#100b18','#ff4fd8','#ff4fd8','losango','#3a1446'],19:['#6a1fa8','#190f26','#ff8ad8','#ff8ad8','estrela','']};
+const HEROINAS={8:'heroi_joyce',13:'heroi_jheny',15:'heroi_ana'};
+const trajeSaga=i=>TRAJES[i]?'saga':HEROINAS[i];
 function modelo(i,sk=vestida[i]){
+ if(sk=='saga'&&HEROINAS[i])sk=HEROINAS[i];
+ const saga=sk=='saga'&&!!TRAJES[i];
  if(sk=='armadura'+i)sk='armadura';
- const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,heroi={heroi_ana:15,heroi_joyce:8,heroi_jheny:13}[sk]===i,pao=sk=='paodequeijo'&&i==19,gesso=sk=='gesso'&&i==7,vis=i==0&&(sk=='visao1'||sk=='visao2'),casa=vis||heroi||pao||gesso||sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
+ const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,heroi={heroi_ana:15,heroi_joyce:8,heroi_jheny:13}[sk]===i,pao=sk=='paodequeijo'&&i==19,gesso=sk=='gesso'&&i==7,vis=i==0&&(sk=='visao1'||sk=='visao2'),casa=saga||vis||heroi||pao||gesso||sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
  const cr=i==29?0:i==30?1:i; // de quem é a cabeça: os dois mascarados usam a do Lucas e a do Gabriel
  if(cr!=i){[pele,cab,est,barba]=P[cr].slice(3,7);ocu=0} // sem óculos: a máscara vai no lugar
  if(cr==0){est=7;cab='#17100c'}
@@ -604,6 +613,7 @@ function modelo(i,sk=vestida[i]){
  // visões do especial: a dupla que canta com o Lucas
  if(vis){[top,calca,pe,pele]=sk=='visao1'?['#efe6d0','#33486b','#5a3d28','#c8916a']:['#15151b','#3b5b8c','#f4f4f4','#b57a52'];dia[3]=0;cab='#1b1310'}
  if(heroi){[top,calca,pe,det]={15:['#c0202f','#2a1830','#ffc83d','#ffc83d'],8:['#0d7fa6','#0a4f6e','#ffd24a','#ffd24a'],13:['#ff2f6d','#1b1d2b','#d8ff3a','#d8ff3a']}[i];dia[3]=0}
+ if(saga){[top,calca,pe,det]=TRAJES[i];dia[3]=0}
  if(gesso){top='#7d8591';calca='#34507a';pe='#f4f4f4';dia[3]=0}
  if(pao){top='#e9ad45';calca='#6a4a2a';pe='#8a5a2c';dia[3]=0}
  if(heroina){top='#173055';calca='#122340';pe='#e9eef5';det='#35e0ff'}
@@ -925,6 +935,27 @@ function modelo(i,sk=vestida[i]){
   bracos.forEach(b=>{peca(b,'c',det,i==8?8.6:6.2,8,i==8?8.6:6.2,0,-13,0)});
   pernas.forEach(p=>{const w=i==8?11.4:7.4;peca(p,'c',det,w,8,w,0,-15.5,0);if(i==13)peca(p,'n',det,2,8,4,-4,-12,0,0).rotation.z=.9});
   if(i!=13&&!capa){capa=no(t,i==8?-13:-8,18,0);peca(capa,'b',i==15?det:'#3fe0d0',1.4,30,lg+5,0,-15,0,0)}}
+ if(saga){
+  const[,,,,simbolo,manto]=TRAJES[i],fx_=lg/2+2.6,P_=(tipo,sx,sy,sz,y,z,rx)=>{const n=peca(t,tipo,det,sx,sy,sz,fx_,y,z,0);if(rx)n.rotation.x=rx;return n};
+  // cinto, gola, ombreiras, listras laterais, luvas e botas
+  peca(t,'k',det,lg+1.6,2.6,lg+4.6,0,1.8,0,0);peca(t,'s',det,2,4,4,fx_,1.8,0,0);peca(t,'k',det,9,2.2,11,0,18.6,0);
+  [-1,1].forEach(z=>peca(t,'b',det,lg*.45,10,1,0,8,z*(lg/2+2.2),0));
+  bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s',top,9.4,6.4,9.4,0,.6,z);peca(b,'k',det,9,1.2,9,0,-1.4,z,0);peca(b,'c',det,6.8,8,6.8,0,-13,0)});
+  pernas.forEach(p=>{peca(p,'c',pe,8,9,8,0,-15,0);peca(p,'k',det,8.4,1.4,8.4,0,-10.4,0,0)});
+  // máscara de herói (quem usa óculos fica só com o uniforme)
+  if(!ocu)[-4.3,4.3].forEach(z=>{peca(h,'b',top,.7,4.4,6.2,10.3,1.4,z,0);peca(h,'b','#ffffff',.5,1.5,2.4,10.8,1.3,z*.95,0);peca(h,'b','#141018',.4,1.4,1,11.1,1.3,z*.95,0)}),peca(h,'b',top,.7,1.4,3,10.2,2,0,0);
+  // o símbolo de cada um no peito
+  if(simbolo=='coroa'){P_('b',1.4,3,9,10,0);[-3.6,0,3.6].forEach(z=>P_('n',2,z?5:6.5,2.2,z?14:15,z))}
+  if(simbolo=='coracao'){[-2.4,2.4].forEach(z=>P_('s',1.8,5,5,14,z));P_('b',1.6,5.4,5.4,11.6,0,.785)}
+  if(simbolo=='relogio'){P_('s',1.6,10,10,12,0);peca(t,'b',top,.6,4.4,1.1,fx_+1,13.6,0,0);peca(t,'b',top,.6,1.1,3.6,fx_+1,12,1.4,0)}
+  if(simbolo=='lua'){P_('b',1.4,1.8,8,15.6,0);P_('b',1.4,1.8,9.6,12,0,.7);P_('b',1.4,1.8,8,8.4,0)}
+  if(simbolo=='pata'){P_('s',1.8,6,7,10,0);[[-4.4,13],[-1.5,15.6],[1.5,15.6],[4.4,13]].forEach(([z,y])=>P_('s',1.6,2.8,2.8,y,z))}
+  if(simbolo=='martelo'){P_('b',1.6,4.4,10,14.6,0);P_('b',1.5,9,2.4,8.6,0)}
+  if(simbolo=='raio'){P_('b',1.4,7,2.6,15,1,.6);P_('b',1.4,2,5,12,0);P_('b',1.4,7,2.6,9,-1,.6)}
+  if(simbolo=='escudo'){P_('b',1.4,7,9,13.4,0);P_('b',1.3,6.4,6.4,10,0,.785);peca(t,'b',top,.6,8,1.6,fx_+1,12,0,0);peca(t,'b',top,.6,1.6,6,fx_+1,13.6,0,0)}
+  if(simbolo=='losango')P_('b',1.4,7,7,12,0,.785);
+  if(simbolo=='estrela'){P_('b',1.3,6,6,12,0);P_('b',1.2,6,6,12,0,.785)}
+  if(manto&&!capa){capa=no(t,-8,18,0);peca(capa,'b',manto,1.4,30,lg+5,0,-15,0,0);peca(capa,'b',det,1.6,1.4,lg+5.2,0,-30,0,0)}}
  if(pao){
   const massa='#eab04a',tostado='#b8742a',claro='#f8d88a';
   peca(t,'s',massa,31,29,33,0,7,0);peca(q,'s',massa,24,14,26,0,-1,0,0);
@@ -1182,7 +1213,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='29/12 · 23h40';
+const VERSAO='29/12 · 23h55';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2424,7 +2455,7 @@ function montarHQ(){
  for(let k=0;k<22;k++)peca(terra,'c',k%2?'#39ffd0':'#ff7ad8',7,14+k%4*8,7,-330+k*31,6,-120-k%5*16,0).rotation.z=(k%3-1)*.35;
  Object.assign(efeitos.userData,{portal,aneis,miolo,faiscas,holo,giro,disco,facho,onda,ilhas})}
 function ator(i,sk){
- if(HQ.a[i])return HQ.a[i];const base=i%100,m=modelo(base,sk===undefined?vestida[base]:sk);atores.add(m);
+ if(HQ.a[i])return HQ.a[i];const base=i%100,m=modelo(base,sk===undefined?(HQ.cine&&trajeSaga(base))||vestida[base]:sk);atores.add(m);
  const h=m.userData.h,sob=h.children.filter(n=>n.scale.x==1.5&&n.scale.y==1.2&&n.scale.z==5),boca=h.children.find(n=>n.scale.x==1&&n.scale.y==1.2&&n.scale.z==5);
  // o cajado do Carmon e a boca por cima da barba
  if(P[base][6]&&boca)boca.position.x=10.6;
@@ -5722,11 +5753,11 @@ const LUTAS_S2={
 function lutaS2_(n){
  const L=LUTAS_S2[n];fecharHQ();guardar(L.etapa,0,'Luta '+n+': '+L.nome);lutaHist=false;torre=null;F=[];tiros=[];fx=[];
  tela('<h2>⚔ Luta '+n+' · '+L.nome+'</h2><p>'+L.objetivo+'</p><div id="esc6"></div>');menu.classList.add('esc');
- const d=$('#esc6');OITO.forEach(i=>{const b=document.createElement('button'),t=document.createElement('span');t.textContent=P[i][0];b.append(lutador(i,1,'frente'),t);b.onclick=()=>{clique();comecarS2(n,i)};d.append(b)});
+ const d=$('#esc6');OITO.forEach(i=>{const b=document.createElement('button'),t=document.createElement('span');t.textContent=P[i][0];b.append(lutador(i,1,'frente','saga'),t);b.onclick=()=>{clique();comecarS2(n,i)};d.append(b)});
  botao('Menu principal',inicio)}
 function comecarS2(n,eu){
  const L=LUTAS_S2[n];fecharHQ();torre=null;modo=1;euS2=eu;sel=[eu,L.ondas[0]];arena=L.arena;lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=0;lutaS2=0;lutaS2=n;ondaS2=L.ondas.slice(1);lutar();
- F[0].v=F[1].v=1;tempo=99;ajustarInimigoS2()}
+ F[0].v=F[1].v=1;F[0].sk=trajeSaga(eu);tempo=99;ajustarInimigoS2()}
 function ajustarInimigoS2(){const e=F[1];if(e.i>=NPC)e.en=0;if(e.i==35){e.forte=true}}
 function limparApoio(){if(apoioS2){mundo.remove(apoioS2.m);apoioS2=null}}
 // chamado a cada quadro da luta: ondas de inimigos, falas e ajuda dos aliados
@@ -5740,7 +5771,7 @@ function regrasS2(){
  // o Colosso solta uma onda de choque no chão de tempos em tempos: é preciso pular
  if(e.i==35&&!fim&&!intro&&T%300==150){treme=26;som([70,50],.6);tiros.push({f:e,x:e.x+e.d*30,y:6,vx:e.d*3.2,t:'sopro'})}
  if(!intro&&!fim&&T%330==60){const f=L.falas[(T/330|0)%L.falas.length],de=f[0]==P[a.i][0]?a:f[0]==P[e.i][0]?e:null;fx.push({x:W/2,y:46,vx:0,vy:-.12,t:110,txt:f[0]+': '+f[1],c:'#fff3b0'})}
- if(L.apoio.length&&!apoioS2&&!intro&&!fim&&T%420==200){const id=L.apoio[(T/420|0)%L.apoio.length],base=id%100,m=modelo(base,id==114?HERO14:'');mundo.add(m);apoioS2={m,id,t:0,x:a.x<e.x?-20:W+20};som([520,780],.3);
+ if(L.apoio.length&&!apoioS2&&!intro&&!fim&&T%420==200){const id=L.apoio[(T/420|0)%L.apoio.length],base=id%100,m=modelo(base,id==114?HERO14:trajeSaga(base)||'');mundo.add(m);apoioS2={m,id,t:0,x:a.x<e.x?-20:W+20};som([520,780],.3);
   fx.push({x:a.x<e.x?60:W-60,y:58,vx:0,vy:-.2,t:80,txt:(base==14?'Emily Heroína':P[base][0])+' ajuda!',c:'#7fe8ff'})}
  if(apoioS2){const s=apoioS2;s.t++;const dir=s.x<e.x?1:-1;
   if(s.t<32){s.x+=(e.x-dir*26-s.x)*.14}else if(s.t==32){if(!fim){e.hp=Math.max(1,e.hp-7);treme=14;golpeSom(true);for(let k=0;k<16;k++)fx.push({x:e.x,y:100,vx:Math.cos(k*.39)*4,vy:Math.sin(k*.39)*3,t:22,c:k%2?'#7fe8ff':'#fff'})}}else if(s.t>52)s.x-=dir*7;
@@ -5749,8 +5780,9 @@ function fimLutaS2(w){
  const n=lutaS2,L=LUTAS_S2[n],perdeu=w.n==1;lutaS2=0;ondaS2=[];limparApoio();
  if(!perdeu)guardar(L.depois);
  const seguir=()=>ETAPAS[L.depois][2]();
- cena(perdeu?w.i:F[0].i,'festa',(perdeu?'<h1>Você perdeu</h1><p>Vença para continuar a história.</p>':'<h1>Vitória!</h1><p>'+(n==5?'O Executor foi encurralado...':'O Squad venceu: '+L.nome+'.')+'</p>')+ganho,
-  [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaS2_(n):seguir],['Menu principal',inicio]]);
+ const quem=perdeu?w.i:F[0].i;
+ cena(quem,'festa',(perdeu?'<h1>Você perdeu</h1><p>Vença para continuar a história.</p>':'<h1>Vitória!</h1><p>'+(n==5?'O Executor foi encurralado...':'O Squad venceu: '+L.nome+'.')+'</p>')+ganho,
+  [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaS2_(n):seguir],['Menu principal',inicio]],trajeSaga(quem));
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 function fimCapituloS2(){
  fecharHQ();ponto2=null;const novos=[26,27].filter(i=>libertar(i));salvar();mostrarMoedas();
@@ -6972,9 +7004,9 @@ function iniciarTorre(eu){
  while(fila.length<8)fila.push(eu); // conta nova tem poucos lutadores liberados: a última vaga é o espelho do próprio jogador
  // são 8 lutadores e, no 9º andar, o chefe: um chefe por torre, sorteado entre a Joyce, o Raul e o GNPEDRIN
  const chefes_=CHEFES.filter(i=>i!=eu);fila.push(chefes_[Math.random()*chefes_.length|0]);torre={eu,fila,andar:0};if(est){est.torre[nivel][4]++;salvar()}telaTorre()}
-function cena(campeao,pose,html,botoes){
+function cena(campeao,pose,html,botoes,sk){
  tela(`<canvas id="fundo"></canvas><div id="confete"></div><div id="campeao"></div><div id="resultado">${html}</div><div id="acoesv"></div>`);
- menu.classList.add('vitoria');masmorra($('#fundo'));$('#campeao').append(lutador(campeao,1,pose));
+ menu.classList.add('vitoria');masmorra($('#fundo'));$('#campeao').append(lutador(campeao,1,pose,sk));
  botoes.forEach(([t,fn])=>$('#acoesv').append(botao(t,fn)));ajustarVitoria()}
 function telaTorre(){
  const {eu,fila,andar}=torre,rival=fila[andar];
