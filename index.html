@@ -65,6 +65,7 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 #hq-escolha small{color:#ffc83d;text-transform:uppercase;letter-spacing:3px;font-size:12px}
 #hq-escolha h3{font-size:22px}#hq-escolha p{font-size:14px;color:#c9d2e6;margin-bottom:6px}
 #hq-escolha button{min-height:64px;padding:10px;font:inherit;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(#2a3a6a,#141c34);border:2px solid #7fb6f0;border-radius:12px;cursor:pointer}
+#hq-escolha button span{display:block;margin-top:4px;font-size:11.5px;font-weight:400;line-height:1.3;color:#c9d2e6}
 @media (max-width:420px){#hq-escolha>div{grid-template-columns:1fr}}
 #menu.inicio{display:block;overflow:hidden;padding:0}
 #fundo,#duelo{position:absolute;inset:0;width:100%;height:100%}
@@ -1258,7 +1259,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 12h25';
+const VERSAO='30/12 · 13h40';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1292,12 +1293,12 @@ function limparEst(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),lin
  return{cpu:porNivel(e&&e.cpu,2),torre:porNivel(e&&e.torre,5),historia:porNivel(e&&e.historia,2),treino:n(e&&e.treino),usos:Object.fromEntries(['cpu','torre','historia','treino'].map(m=>[m,usos(e&&e.usos&&e.usos[m])]))}}
 let est=null,extra=null;
 function contarUso(m,i){est.usos[m][i]=(est.usos[m][i]||0)+1}
-function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta3||luta4||luta5||luta6||lutaKet?'historia':torre&&torre.fila?'torre':'cpu',l=est[m][nivel];
+function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||lutaS2||luta2||luta3||luta4||luta5||luta6||lutaKet?'historia':torre&&torre.fila?'torre':'cpu',l=est[m][nivel];
  l[venceu?0:1]++;contarUso(m,F[0].i);
  if(m=='torre'&&venceu){l[3]=Math.max(l[3],torre.andar+1);if(torre.andar+1>=torre.fila.length)l[2]++}
  salvar()}
-const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|l[2345][1-4]|c6[a-ep]|l6[2-5]|s[12][a-z]|f3)$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
-const daSaga=e=>/^(s[12][a-z]|f3)$/.test(e);
+const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|l[2345][1-4]|c6[a-ep]|l6[2-5]|s[123][a-z]|f3)$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
+const daSaga=e=>/^(s[123][a-z]|f3)$/.test(e);
 const limpar=d=>({historia2:[d&&d.historia2,d&&d.historia].map(pontoValido).find(x=>x&&daSaga(x.e))||null,extra:limparExtra(d&&d.extra),est:limparEst(d&&d.est),historia:[pontoValido(d&&d.historia)].find(x=>x&&!daSaga(x.e))||null,terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),cap6:!!(d&&d.cap6),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
  chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>i===VAZIO||CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i)||i>=25&&i<29)});
@@ -1685,7 +1686,7 @@ const TRILHAS={t:'cena-tranquila.mp3',d:'cena-drama.mp3',s:'cena-tensao.mp3',a:'
  // temas das histórias: heróis, base, Executor, jornada, Imperador Vazio e as duas músicas de batalha
  h:'hist-herois.mp3',b:'hist-base.mp3',x:'hist-executor.mp3',j:'hist-jornada.mp3',v:'hist-vazio.mp3',H:'hist-batalha-herois.mp3',V:'hist-batalha-vazio.mp3'},VOL_CENA=.3;
 // clima de cada cena da Saga dos Heróis
-const CLIMA_S2={1:'h',2:'H',3:'x',4:'b',5:'b',6:'H',7:'x',8:'x',9:'H',10:'h',11:'x',12:'b',13:'x',14:'h',15:'b',16:'x',17:'b',18:'h',19:'x',20:'v'};
+const CLIMA_S2={1:'h',2:'H',3:'x',4:'b',5:'b',6:'H',7:'x',8:'x',9:'H',10:'h',11:'x',12:'b',13:'x',14:'h',15:'b',16:'x',17:'b',18:'h',19:'x',20:'v',21:'h',22:'h',23:'x',24:'x',25:'b',26:'x',27:'x',28:'b',29:'b',30:'v',31:'H',32:'b',33:'b',34:'x',35:'b'};
 const cenaA=new Audio();cenaA.loop=true;let cenaQ='',cenaV=0,cenaG=null,climas=null;
 function climaDe(titulo){if(!climas){climas={};for(const[caps,m]of[[CAPITULOS,'tsdst'],[CAPS1,'tdss'],[CAPS2,'tdtddtsttsd'],[CAPS4,'tsssssss'+'t'],[CAPS5,'sstdtsdttdsds'],[CAPS6,'dttssssssstts'],[CAPS7,'ttsdtdddssddss'],[CAPS8,'dstssdsssddattdt'],[CAPS9,'tttss']])Object.values(caps).forEach((t,k)=>climas[t]=m[k])}
  const s2=Object.keys(CAPS_S2).find(n=>CAPS_S2[n]===titulo);if(s2)return CLIMA_S2[s2];
@@ -2617,6 +2618,7 @@ function escolherSaga(){
  telaHistoria('<h2>⭐ Saga dos Heróis</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
  opcao('Capítulo 1','Uma Nova Realidade','cor-novo',()=>escolherNivel(7));
  {const ok=cap2Saga(),b=opcao((ok?'':'🔒 ')+'Capítulo 2',ok?'O Teste da Equipe':'Conclua o anterior','cor-novo',()=>escolherNivel(8));b.disabled=!ok}
+ {const ok=cap3Saga(),b=opcao((ok?'':'🔒 ')+'Capítulo 3',ok?'O Passado Oculto':'Conclua o anterior','cor-novo',()=>escolherNivel(9));b.disabled=!ok}
  opcao('Voltar','','volta',ponto2?historia2:historia)}
 function telaHistoria(html){lutaHist=false;torre=null;F=[];tiros=[];fx=[];telaLogin(html);menu.classList.add('dif')}
 function escolherCapitulo(){
@@ -2635,12 +2637,15 @@ function abertura(){
 function prologo(){abrirHQ(ROTEIRO,CAPITULOS,()=>fimPrologo(true),()=>fimPrologo(false))}
 // ===== escolhas da campanha: ficam salvas na conta e voltam a pesar nos capítulos seguintes =====
 const ESCOLHAS={
- e1:{n:1,titulo:'A confiança no Comandante',texto:'O Squad confia totalmente nas informações dele ou investiga antes de seguir?',A:'Confiar no Comandante',B:'Questionar as informações'}};
+ e1:{n:1,titulo:'A confiança no Comandante',texto:'O Squad confia totalmente nas informações dele ou investiga antes de seguir?',A:'Confiar no Comandante',B:'Questionar as informações'},
+ e2:{n:1,titulo:'O que fazer com os arquivos?',texto:'Escolha a prioridade do Squad.',A:'Investigar o Projeto Espelho',B:'Investigar o Executor',dA:'Mais pistas sobre a organização e o Comandante. Gabriel saberá menos sobre o Executor.',dB:'Gabriel descobre mais sobre o código E-01. O Squad saberá menos sobre a organização.'},
+ e3:{n:2,titulo:'Gabriel deve contar o que está sentindo?',texto:'As provocações do Executor deixaram dúvidas.',A:'Conversar com o Squad',B:'Guardar as dúvidas',dA:'O Squad entende o conflito dele e poderá ajudar mais adiante.',dB:'Ele investiga por conta própria e poderá surpreender o Squad.'},
+ e4:{n:3,titulo:'O objeto roubado pela Vó',texto:'Como o Squad vai investigar o artefato?',A:'Investigar a magia do objeto',B:'Rastrear a origem do objeto',dA:'Ajuda contra os poderes e as estratégias mágicas da Vó.',dB:'Ajuda contra os sistemas e dispositivos de JM.'}};
 const escolhaFeita=k=>extra&&extra.escolhas?extra.escolhas[k]:undefined;
 function mostrarEscolha(k){const E=ESCOLHAS[k],d=document.createElement('div');d.id='hq-escolha';HQ.escolhendo=true;
  d.innerHTML='<div><small></small><h3></h3><p></p><button></button><button></button></div>';
  d.querySelector('small').textContent='Escolha '+E.n;d.querySelector('h3').textContent=E.titulo;d.querySelector('p').textContent=E.texto;d.onclick=e=>e.stopPropagation();
- d.querySelectorAll('button').forEach((b,n)=>{const op=n?'B':'A';b.textContent=E[op];b.onclick=e=>{e.stopPropagation();if(!HQ||!HQ.escolhendo)return;clique();extra.escolhas[k]=op;salvar();HQ.escolhendo=false;d.remove();som([392,523],.5);avancarHQ()}});
+ d.querySelectorAll('button').forEach((b,n)=>{const op=n?'B':'A';b.textContent=E[op];const d_=E['d'+op];if(d_){const s_=document.createElement('span');s_.textContent=d_;b.append(s_)}b.onclick=e=>{e.stopPropagation();if(!HQ||!HQ.escolhendo)return;clique();extra.escolhas[k]=op;salvar();HQ.escolhendo=false;d.remove();som([392,523],.5);avancarHQ()}});
  $('#hq').append(d)}
 // "Pular" nunca pula uma decisão: avança até ela
 function pularAteEscolha(){if(!HQ)return false;if(HQ.escolhendo)return true;const j=HQ.rot.findIndex((s,n)=>n>HQ.k&&s.escolha);if(j<0)return false;
@@ -2775,7 +2780,7 @@ function desenharHistoria(){
   pitoco.rabo.rotation.x=Math.sin(T*.3)*.6;tv.material=HQ.tvOff?tvApagada:tvLigada;led.visible=!HQ.tvOff;if(!HQ.tvOff)desenharTV();
   ratosSala.forEach((r,k)=>r.position.x=r.userData.base+Math.sin(T*.03+k*2)*7)}
  const pisca=HQ.luz=='pisca'?(T%22<9?.25:1):HQ.luz=='roxa'?.7:1;
- const LUGAR={s2_praca:['#7fb6f0','#8f97ab'],s2_avenida:['#8a86b8','#5a5e6c'],s2_torre:['#07050c','#14101c'],s2_base:['#141c34','#39435e'],s2_distrito:['#f0b88a','#7a6a5c'],s2_comando:['#0a0810','#17141f'],s2_esconderijo:['#0c050b','#1f141c'],s2_treino:['#7fb6f0','#667062'],s2_simula:['#050d16','#0e1a26'],s2_corredor:['#141c2e','#333c55'],s2_missao:['#141c34','#39435e'],s2_descanso:['#3a2a48','#6e5240'],s2_oculta:['#030205','#0c0912'],quadra6:['#5a0f14','#3a3440'],camara:['#05030a','#14101c'],base:['#8fc4ee','#8a8a7a'],arena:['#101a34','#24304a'],vilad:['#2a1233','#4a3a38'],templof:['#24120e','#6a4030'],reino:['#170a22','#2a1c30'],arredor:['#170a22','#3a2a30'],ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a'],ponte:['#5a7fb8','#8a8290'],estrada:['#2a2038','#4a4038'],galpao:['#14110f','#3a332c'],obra:['#7aa0c8','#7a6248'],trevas:['#000000','#000000'],vazio:['#05020a','#0d0710'],colecao:['#020104','#08050a'],corredor:['#06040c','#17121f'],floresta:['#0c1a1c','#24352a'],montanha:['#3a1d33','#5a4248'],circo:['#1c1030','#7a5038'],templo:['#8fb8e8','#9a8a72'],passagem:['#1a120e','#4a3a2a'],salao:['#2a1a12','#8a5a36']}[HQ.mapa];
+ const LUGAR={s2_praca:['#7fb6f0','#8f97ab'],s2_avenida:['#8a86b8','#5a5e6c'],s2_torre:['#07050c','#14101c'],s2_base:['#141c34','#39435e'],s2_distrito:['#f0b88a','#7a6a5c'],s2_comando:['#0a0810','#17141f'],s2_esconderijo:['#0c050b','#1f141c'],s2_treino:['#7fb6f0','#667062'],s2_simula:['#050d16','#0e1a26'],s2_corredor:['#141c2e','#333c55'],s2_missao:['#141c34','#39435e'],s2_descanso:['#3a2a48','#6e5240'],s2_oculta:['#030205','#0c0912'],s2_transporte:['#7fb6f0','#2c3350'],s2_bunker:['#8a7f9c','#5c564c'],s2_controle:['#0a1420','#1a2434'],s2_laboratorio:['#061412','#122422'],s2_arquivo:['#100e18','#26222e'],s2_camara:['#0e0618','#1c1228'],s2_patio:['#e8905c','#6a5a58'],s2_central:['#05060c','#10121c'],s2_luxo:['#12060a','#3a1c14'],quadra6:['#5a0f14','#3a3440'],camara:['#05030a','#14101c'],base:['#8fc4ee','#8a8a7a'],arena:['#101a34','#24304a'],vilad:['#2a1233','#4a3a38'],templof:['#24120e','#6a4030'],reino:['#170a22','#2a1c30'],arredor:['#170a22','#3a2a30'],ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a'],ponte:['#5a7fb8','#8a8290'],estrada:['#2a2038','#4a4038'],galpao:['#14110f','#3a332c'],obra:['#7aa0c8','#7a6248'],trevas:['#000000','#000000'],vazio:['#05020a','#0d0710'],colecao:['#020104','#08050a'],corredor:['#06040c','#17121f'],floresta:['#0c1a1c','#24352a'],montanha:['#3a1d33','#5a4248'],circo:['#1c1030','#7a5038'],templo:['#8fb8e8','#9a8a72'],passagem:['#1a120e','#4a3a2a'],salao:['#2a1a12','#8a5a36']}[HQ.mapa];
  mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):LUGAR[0]);luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
  chao.material=mat(sala?MAPAS[2].chao:LUGAR[1]);chao.scale.z=420;
  if(HQ.entardecer)mundo.background=new V.Color('#e8854a');
@@ -5772,13 +5777,14 @@ const ETAPAS={pro:[0,ROTEIRO,prologo],c1a:[1,ROTEIRO1,capitulo1],l1:[1,null,()=>
  c4a:[4,R4A,cap4a],l41:[4,null,()=>lutaCap4(1)],c4b:[4,R4B,cap4p(R4B,2)],l42:[4,null,()=>lutaCap4(2)],c4c:[4,R4C,cap4p(R4C,3)],l43:[4,null,()=>lutaCap4(3)],c4d:[4,R4D,cap4d],
  c5a:[5,R5A,cap5a],l51:[5,null,()=>lutaCap5(1)],c5b:[5,R5B,cap5b],l52:[5,null,()=>lutaCap5(2)],c5c:[5,R5C,cap5c],
  c6a:[6,R6A,cap6a],l62:[6,null,()=>lutaCap6(2)],c6b:[6,R6B,cap6b],l63:[6,null,()=>lutaCap6(3)],c6c:[6,R6C,cap6c],l64:[6,null,()=>lutaCap6(4)],c6d:[6,R6D,cap6d],l65:[6,null,()=>lutaCap6(5)],c6e:[6,R6E,cap6e],c6p:[6,R9,cenaPos]};
-const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4','Capítulo 5','Capítulo 6','Saga dos Heróis · Capítulo 1','Saga dos Heróis · Capítulo 2'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a','c5a','c6a','s1a','s2a'];
+const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4','Capítulo 5','Capítulo 6','Saga dos Heróis · Capítulo 1','Saga dos Heróis · Capítulo 2','Saga dos Heróis · Capítulo 3'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a','c5a','c6a','s1a','s2a','s3a'];
 // ======================= SQUAD DOS CRIA 2 · CAPÍTULO 1: Uma Nova Realidade =======================
 // motor cinematográfico (só vale nas cenas com HQ.cine): planos de câmera, atuação, coreografia e efeitos
-const CAPS_S2={1:'CENA 1 · BEM-VINDOS AO MUNDO DOS HERÓIS',2:'CENA 2 · A PRIMEIRA AMEAÇA',3:'CENA 3 · O HOMEM POR TRÁS DOS MONSTROS',4:'CENA 4 · CONHECENDO A EQUIPE',5:'CENA 5 · O HERÓI QUE CHEGOU NA HORA CERTA',6:'CENA 6 · A INVASÃO DO DISTRITO RESIDENCIAL',7:'CENA 7 · A PRIMEIRA APARIÇÃO DO EXECUTOR',8:'CENA 8 · A INVASÃO À TORRE',9:'CENA 9 · EXECUTOR VS. SQUAD DOS CRIA',10:'CENA 10 · O PLANO DO COMANDANTE',11:'CENA 11 · A REUNIÃO DOS ANTAGONISTAS',12:'CENA 12 · O FIM DO PRIMEIRO DIA',13:'CENA PÓS-CRÉDITOS · O OUTRO LADO DA MÁSCARA',14:'CENA 14 · UM PROBLEMA PARA CADA UM',15:'CENA 15 · A TRANSMISSÃO INTERROMPIDA',16:'CENA 15.1 · UMA VISITA INESPERADA',17:'CENA 16 · A MISSÃO NA INSTALAÇÃO',18:'CENA 17 · UMA CONVERSA ENTRE AS MENINAS',19:'CENA 18 · O VERDADEIRO OBJETIVO',20:'CENA PÓS-CRÉDITOS · OS DOIS LOBOS'};
+const CAPS_S2={1:'CENA 1 · BEM-VINDOS AO MUNDO DOS HERÓIS',2:'CENA 2 · A PRIMEIRA AMEAÇA',3:'CENA 3 · O HOMEM POR TRÁS DOS MONSTROS',4:'CENA 4 · CONHECENDO A EQUIPE',5:'CENA 5 · O HERÓI QUE CHEGOU NA HORA CERTA',6:'CENA 6 · A INVASÃO DO DISTRITO RESIDENCIAL',7:'CENA 7 · A PRIMEIRA APARIÇÃO DO EXECUTOR',8:'CENA 8 · A INVASÃO À TORRE',9:'CENA 9 · EXECUTOR VS. SQUAD DOS CRIA',10:'CENA 10 · O PLANO DO COMANDANTE',11:'CENA 11 · A REUNIÃO DOS ANTAGONISTAS',12:'CENA 12 · O FIM DO PRIMEIRO DIA',13:'CENA PÓS-CRÉDITOS · O OUTRO LADO DA MÁSCARA',14:'CENA 14 · UM PROBLEMA PARA CADA UM',15:'CENA 15 · A TRANSMISSÃO INTERROMPIDA',16:'CENA 15.1 · UMA VISITA INESPERADA',17:'CENA 16 · A MISSÃO NA INSTALAÇÃO',18:'CENA 17 · UMA CONVERSA ENTRE AS MENINAS',19:'CENA 18 · O VERDADEIRO OBJETIVO',20:'CENA PÓS-CRÉDITOS · OS DOIS LOBOS',21:'CAPÍTULO 3 · CENA 1 · DEPOIS DA INSTALAÇÃO',22:'CENA 2 · UMA VIAGEM NADA TRANQUILA',23:'CENA 3 · O CENTRO DE PESQUISA',24:'CENA 3 · O SETOR INTERNO',25:'CENA 4 · OS ARQUIVOS PERDIDOS',26:'CENA 5 · A VISITA DO EXECUTOR',27:'CENA 6 · UMA AJUDA INESPERADA',28:'CENA 7 · A VERDADE DE UM ARQUIVO',29:'CENA 8 · A ESCOLHA DO SQUAD',30:'CENA 9 · A VÓ DOS PRIMINHOS',31:'CENA 10 · O EXECUTOR ESTÁ ESPERANDO',32:'CENA 11 · UMA CONVERSA NECESSÁRIA',33:'CENA 12 · O COMANDANTE E A PRÓXIMA MISSÃO',34:'CENA 13 · O VERDADEIRO PROJETO',35:'DE VOLTA À BASE · O OBJETO ROUBADO'};
 Object.assign(NOMES_HQ,{DG:25,WB:26,BI:27,LA:28,EX:30,JM:31,VP:32,CM:37,DN:38,LR:39});
 Object.assign(EXTRAS,{SC:{n:'Sistema da cidade',c:'#39d0ff',v:[0,80,-70,330]},VD:{n:'Voz desconhecida',c:'#ff3b4f',v:[0,70,-70,260]},MSG:{n:'Mensagem do Comandante',c:'#ffc83d',v:[0,60,-60,200]}});
 Object.assign(EXTRAS,{FM:{n:'Figura misteriosa',c:'#8a8a96',v:[0,56,-40,230]}});Object.assign(NOMES_HQ,{FM:'FM'});
+Object.assign(EXTRAS,{GV:{n:'Gravação',c:'#9fd8ff',v:[0,90,-130,260]}});Object.assign(NOMES_HQ,{GV:'GV'});
 const HERO14='heroina';
 let s2mundo=null,s2fx=null,s2sets={};
 const lerp=(a,b,t)=>a+(b-a)*t,suave=t=>t*t*(3-2*t);
@@ -5836,11 +5842,36 @@ const CENARIOS_S2={
   peca(q,'k','#8a5a36',46,4,46,-6,20,-104,0);peca(q,'c','#6b3f22',8,20,8,-6,10,-104,0);[[-10,'#f4f4f4'],[6,'#ffc83d']].forEach(([x,c])=>peca(q,'c',c,7,9,7,x-4,27,-104,0));
   [-210,210].forEach(x=>{peca(q,'c','#a8603a',20,22,20,x,11,-112,0);peca(q,'s','#3f9a4a',38,46,34,x,42,-112,0)});[-90,90].forEach(x=>solto(q,geo.s,'#ffe9a0',1,11,11,11,x,146,-130))},
  oculta(q){const u=q.userData;solto(q,geo.b,'#030205',1,900,360,2,0,120,-180);[-150,-52,52,150].forEach(x=>[[14,0],[78,1]].forEach(([y])=>{solto(q,geo.b,'#2a2440',1,80,58,1,x*1.02-0,y+38,-168);solto(q,geo.b,'#07060f',1,75,53,1,x*1.02,y+38,-166)}));
-  [-230,230].forEach(x=>{peca(q,'c','#100c18',26,240,26,x,110,-140,0);solto(q,geo.b,'#6a3aa0',1,27,2,27,x,60,-140)});for(let k=1;k<4;k++)solto(q,geo.k,'#6a3aa0',.18,k*92,.5,k*46,0,.7,-40)}};
+  [-230,230].forEach(x=>{peca(q,'c','#100c18',26,240,26,x,110,-140,0);solto(q,geo.b,'#6a3aa0',1,27,2,27,x,60,-140)});for(let k=1;k<4;k++)solto(q,geo.k,'#6a3aa0',.18,k*92,.5,k*46,0,.7,-40)},
+ transporte(q){const u=q.userData;solto(q,geo.b,'#8fd0ff',1,900,200,2,0,120,-230);
+  u.paisagem=[];for(let k=0;k<12;k++){const g_=no(q,-420+k*72,0,-205);predio(g_,0,0,36,60+k*37%60,['#41598f','#56719f','#34477a'][k%3],'#ffe9a0');u.paisagem.push(g_)}
+  peca(q,'b','#39435e',900,50,10,0,25,-150,0);peca(q,'b','#39435e',900,70,10,0,168,-150,0);for(let x=-320;x<=320;x+=128)peca(q,'b','#56607a',22,86,12,x,91,-148,0);
+  solto(q,geo.b,'#35e0ff',1,900,2,1,0,51,-143);solto(q,geo.b,'#ffc83d',1,900,2,1,0,133,-143);[-256,-128,0,128,256].forEach(x=>{peca(q,'b','#2a3a6a',44,40,16,x,22,-126,0);solto(q,geo.b,'#fff6d0',1,40,4,10,x,160,-120)})},
+ bunker(q){const u=q.userData;solto(q,geo.s,'#ffe0b0',1,40,40,40,200,200,-330);for(let k=0;k<9;k++)peca(q,'n','#4a4458',150,80+k*29%70,60,-360+k*90,40,-260-k%2*30,0);
+  peca(q,'b','#6a6660',240,110,60,0,55,-172,0);peca(q,'b','#4a4640',260,14,70,0,112,-170,0);peca(q,'b','#14121a',80,82,6,0,41,-140,0);[-46,46].forEach(x=>peca(q,'b','#ffc83d',8,86,8,x,43,-138,0));solto(q,geo.b,'#ff3040',1,60,5,3,0,92,-138);
+  [[-165,-112,'#5a6a4a',.22],[170,-104,'#7a5a3a',-.3],[-250,-70,'#4a5468',-.12]].forEach(([x,z,c,r])=>{const car=no(q,x,0,z);car.rotation.z=r;peca(car,'b',c,56,16,28,0,12,0);peca(car,'b',c,28,16,24,-6,27,0);[-18,18].forEach(k=>peca(car,'s','#15131a',13,13,30,k,5,0,0))});
+  [[110,-128],[-105,-132],[240,-90]].forEach(([x,z])=>{peca(q,'c','#3a4048',14,28,14,x,14,z,0);peca(q,'b','#8a3a2a',24,12,18,x+22,6,z+8,0).rotation.y=x})},
+ controle(q){const u=q.userData;solto(q,geo.b,'#0a1420',1,900,320,2,0,110,-180);tela_(q,0,104,-150,150,80,'#0c2a3a');[-150,150].forEach(x=>{tela_(q,x,120,-148,80,48,'#1c1c3a');tela_(q,x,62,-148,80,48,'#10302a')});
+  peca(q,'b','#2a3448',210,26,30,0,13,-122,0);u.telas=[-70,0,70].map(x=>solto(q,geo.b,'#2ee58a',.85,36,3,2,x,29,-108));[-240,240].forEach(x=>{peca(q,'c','#1c2a3a',24,200,24,x,90,-134,0);for(let n=0;n<6;n++)solto(q,geo.b,'#39d0ff',1,25,2,25,x,24+n*28,-134)})},
+ laboratorio(q){const u=q.userData;solto(q,geo.b,'#061412',1,900,320,2,0,110,-180);for(let x=-320;x<=320;x+=106){if(x>60&&x<150)continue;peca(q,'c','#3a4a52',46,12,46,x,6,-134,0);peca(q,'c','#3a4a52',46,10,46,x,106,-134,0);solto(q,geo.b,'#2ee58a',.2,34,88,34,x,56,-134);solto(q,geo.b,'#9fffe0',.7,2,84,1,x-12,56,-116)}
+  const c=no(q,100,0,-68);peca(c,'c','#56607a',60,6,60,0,3,0);u.campo=[-26,26].flatMap(x=>[-16,16].map(z=>solto(c,geo.b,'#35e0ff',.8,2,74,2,x,40,z)));u.teto=no(c,0,78,0);peca(u.teto,'c','#56607a',60,8,60,0,0,0)},
+ arquivo(q){const u=q.userData;solto(q,geo.b,'#100e18',1,900,320,2,0,110,-180);for(let x=-330;x<=330;x+=60){if(Math.abs(x)<70)continue;peca(q,'b','#2a2632',42,150,24,x,75,-146,0);for(let n=0;n<6;n++){solto(q,geo.b,'#14121a',1,34,2,1,x,18+n*24,-133);solto(q,geo.b,(x+n)%3?'#2ee58a':'#ffc83d',1,4,4,1,x-12+(n*7)%24,28+n*24,-133)}}
+  tela_(q,0,96,-152,110,70,'#14243a');peca(q,'b','#3a3448',110,24,28,0,12,-120,0);solto(q,geo.b,'#35e0ff',.8,70,3,2,0,26,-105)},
+ camara(q){const u=q.userData;solto(q,geo.b,'#0e0618',1,900,320,2,0,110,-180);[-210,-130,130,210].forEach(x=>{peca(q,'c','#2c2038',26,200,26,x,90,-130,0);solto(q,geo.b,'#b060ff',1,27,3,27,x,66,-130)});
+  peca(q,'c','#3a2c4a',40,28,40,0,14,-86,0);peca(q,'c','#4a3a5e',52,6,52,0,30,-86,0);u.objeto=no(q,0,48,-86);solto(u.objeto,geo.s,'#ffd23a',1,13,13,13,0,0,0);u.halo=solto(u.objeto,geo.s,'#ffd23a',.22,26,26,26,0,0,0);
+  [1,2,3].forEach(k=>solto(q,geo.k,'#6a3aa0',.2,k*64,.5,k*40,0,.7,-86))},
+ patio(q){const u=q.userData;solto(q,geo.s,'#fff0c0',1,54,54,54,-150,150,-330);for(let k=0;k<12;k++)predio(q,-360+k*66,-230-k%2*26,44,40+k*43%66,['#4a3450','#5a3c50','#3a2a48'][k%3],'#ffb070');
+  peca(q,'b','#7a6a70',800,26,10,0,13,-150,0);for(let x=-360;x<=360;x+=60)peca(q,'b','#a89098',8,40,12,x,20,-148,0);
+  u.tampas=[[20,-84],[80,-24],[190,-70],[60,-52]].map(([x,z])=>{peca(q,'c','#2a2430',34,1.6,34,x,.8,z,0);const t=no(q,x,2,z);peca(t,'c','#8a7a80',30,3,30,0,0,0);solto(t,geo.b,'#ff3040',1,14,1,3,0,2,0);return t})},
+ central(q){const u=q.userData;solto(q,geo.b,'#05060c',1,900,340,2,0,120,-180);u.telas=[];for(let i=-3;i<=3;i++)for(let j=0;j<2;j++){const x=i*62,y=52+j*46;tela_(q,x,y,-156,50,34,['#0c2a3a','#2a1020','#10242a'][(i+j+6)%3]);u.telas.push(solto(q,geo.b,(i+j+6)%3==1?'#ff3040':'#2fa8ff',.7,30,2,1,x,y,-152))}
+  peca(q,'b','#14182a',300,18,30,0,9,-126,0);peca(q,'b','#10121c',70,116,10,210,58,-130,0);u.porta=no(q,210,0,-123);peca(u.porta,'b','#3a4258',66,110,4,0,55,0,0);solto(u.porta,geo.b,'#ff3040',1,22,4,5,0,78,0)},
+ luxo(q){solto(q,geo.b,'#220a10',1,900,360,2,0,120,-180);for(let x=-300;x<=300;x+=100){peca(q,'b','#3a141c',60,200,4,x+50,100,-174,0);peca(q,'c','#c8a050',14,190,14,x,95,-164,0);peca(q,'b','#e0b860',24,8,24,x,192,-164,0);peca(q,'b','#e0b860',24,8,24,x,4,-164,0)}
+  peca(q,'b','#c8a050',146,92,3,0,100,-158,0);solto(q,geo.b,'#07060f',1,138,84,1,0,100,-155);solto(q,geo.b,'#7a1020',1,120,.6,200,0,.6,-60);[-190,190].forEach(x=>{peca(q,'c','#c8a050',6,62,6,x,31,-100,0);solto(q,geo.s,'#ffe9a0',1,13,17,13,x,70,-100)});
+  const p=no(q,-92,0,-92);peca(p,'b','#5a1f2a',40,16,32,0,10,0);peca(p,'b','#6a2432',40,52,10,0,38,-14);[0,120,240].forEach((d,k)=>solto(q,geo.s,'#ffe9a0',1,7,7,7,-30+k*30,178,-110))}};
 // as lutas da Saga dos Heróis acontecem nos cenários do próprio capítulo
 function fundoLutaS2(){
  if(!s2mundo)return;const on=!!lutaS2;s2mundo.visible=on;s2fx.visible=false;if(!on)return;
- const [m,ceu,piso]={1:['avenida','#8a86b8','#5a5e6c'],2:['distrito','#f0b88a','#7a6a5c'],3:['distrito','#c98a7a','#6a5a52'],4:['torre','#07050c','#1c1828'],5:['torre','#0c0410','#241420'],6:['treino','#7fb6f0','#667062'],7:['simula','#050d16','#0e1a26'],8:['treino','#f0b88a','#6a6258'],9:['simula','#140610','#241420'],10:['treino','#8a86b8','#5a5e6c'],11:['simula','#061410','#10241e'],12:['corredor','#141c2e','#333c55']}[lutaS2];
+ const [m,ceu,piso]={1:['avenida','#8a86b8','#5a5e6c'],2:['distrito','#f0b88a','#7a6a5c'],3:['distrito','#c98a7a','#6a5a52'],4:['torre','#07050c','#1c1828'],5:['torre','#0c0410','#241420'],6:['treino','#7fb6f0','#667062'],7:['simula','#050d16','#0e1a26'],8:['treino','#f0b88a','#6a6258'],9:['simula','#140610','#241420'],10:['treino','#8a86b8','#5a5e6c'],11:['simula','#061410','#10241e'],12:['corredor','#141c2e','#333c55'],13:['bunker','#8a7f9c','#5c564c'],14:['controle','#0a1420','#1a2434'],15:['corredor','#0e1220','#262c40'],16:['laboratorio','#061412','#122422'],17:['arquivo','#100e18','#26222e'],18:['patio','#e8905c','#6a5a58']}[lutaS2];
  if(!s2sets[m]){const q=no(s2mundo,0,0,0);CENARIOS_S2[m](q);s2sets[m]=q}
  for(const k in s2sets)s2sets[k].visible=k==m;const u=s2sets[m].userData;if(u.restos)u.restos.visible=false;if(u.telas&&m=='distrito')u.telas.forEach(t=>t.visible=false);
  if(u.porta){u.porta.position.y=106;u.alarme.material.opacity=.08+.07*Math.sin(T*.12)}
@@ -5852,6 +5883,13 @@ function cenarioS2(){
  for(const k in s2sets)s2sets[k].visible=k==m;const u=s2sets[m].userData;
  if(u.carros)u.carros.forEach(c=>{const k=c.userData.k,d=k&1?1:-1;c.position.x=d*(((T*(.9+k*.25)+k*170)%760)-380);c.rotation.y=d>0?0:Math.PI});
  if(u.holos)u.holos.forEach((h,k)=>h.position.y=[92,104,132][k]+Math.sin(T*.04+k*2)*3);
+ if(u.paisagem)u.paisagem.forEach((p,k)=>p.position.x=432-((T*2.2+k*72)%864));
+ if(u.campo){u.campo.forEach(b=>b.visible=!HQ.solta);u.teto.position.y=HQ.solta?140:78}
+ if(u.objeto){u.objeto.visible=!HQ.pegou;u.objeto.rotation.y=T*.03;u.objeto.position.y=48+Math.sin(T*.07)*3;u.halo.scale.setScalar(HQ.brilha?34+Math.sin(T*.2)*9:22)}
+ if(u.tampas){const k=HQ.abre?Math.min(1,(T-HQ.abre)/40):0;u.tampas.forEach(t=>{t.position.x+=0;t.rotation.z=k*1.9;t.position.y=2+k*14})}
+ if(u.telas&&(m=='central'||m=='controle'))u.telas.forEach((l,k)=>{l.scale.x=8+Math.abs(Math.sin(T*.03+k*1.7))*28});
+ if(HQ.radio&&T%9==0)particula(geo.b,'#9fd8ff',.7,3,(Math.random()-.5)*260,40+Math.random()*90,-60,(Math.random()-.5)*3,0,0,12);
+ if(HQ.objVo&&T%4==0){const a=HQ.a[32];if(a&&!a.some){particula(geo.s,'#ffd23a',.95,8,a.x+15,34,a.z+12,0,0,0,5);particula(geo.s,'#ffd23a',.25,18,a.x+15,34,a.z+12,0,0,0,5)}}
  if(u.joia){u.joia.rotation.y=T*.04;u.joia.scale.setScalar(14+Math.sin(T*.1)*2)}
  if(u.globo)u.globo.scale.setScalar(30+Math.sin(T*.08)*3);
  if(u.restos)u.restos.visible=!!HQ.ataque;
@@ -5944,6 +5982,13 @@ function galeria(){for(let i=0;i<8;i++){const x=-69+(i%4)*46,y=i<4?92:44,quadro_
   const t=new V.CanvasTexture(lutador(i,1,'frente','saga')),m=new V.Mesh(new V.PlaneGeometry(29,43.5),new V.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,-132);s2fx.add(m)}}
 // figura misteriosa: só a silhueta, para não revelar quem é
 function silhueta(i){const a=ator(i);a.m.traverse(o=>{if(o.isMesh)o.material=new V.MeshBasicMaterial({color:'#0b0910'})})}
+// telão holográfico com o nome do arquivo (capítulo 3)
+function arquivoHolo(texto,cor='#35e0ff'){const c=document.createElement('canvas');c.width=512;c.height=224;const x=c.getContext('2d');x.fillStyle='#06182a';x.fillRect(0,0,512,224);x.strokeStyle=cor;x.lineWidth=8;x.strokeRect(6,6,500,212);
+ x.fillStyle=cor;x.globalAlpha=.28;for(let k=0;k<7;k++)x.fillRect(30,26+k*28,120+k*97%300,7);x.globalAlpha=1;x.fillStyle='#06182a';x.fillRect(22,78,468,68);x.fillStyle=cor;x.textAlign='center';x.textBaseline='middle';let px=42;x.font='900 '+px+'px system-ui,sans-serif';while(x.measureText(texto).width>456)x.font='900 '+(--px)+'px system-ui,sans-serif';x.fillText(texto,256,112);
+ const m=new V.Mesh(new V.PlaneGeometry(112,49),new V.MeshBasicMaterial({map:new V.CanvasTexture(c),transparent:true}));m.position.set(0,104,-128);s2fx.add(m)}
+// um retrato só, em moldura
+function retratoHolo(i,x,y){const q_=solto(s2fx,geo.b,'#35e0ff',.95,48,58,1,x,y,-130),f_=solto(s2fx,geo.b,'#08182a',1,44,54,1,x,y,-129);
+ const m=new V.Mesh(new V.PlaneGeometry(36,54),new V.MeshBasicMaterial({map:new V.CanvasTexture(lutador(i,1,'frente',trajeSaga(i)||'')),transparent:true}));m.position.set(x,y,-128);s2fx.add(m)}
 // transmissão: quem não está ali aparece dentro de um telão
 function telao(a){
  const grande=a.holo&&a.alto>0;
@@ -5968,10 +6013,10 @@ function lobosDaHistoria(){const a=HQ.a&&HQ.a[29],ver=!!HQ.lobos&&!!a&&!a.some&&
  if(!ver&&!lobosCena.length)return;
  if(!lobosCena.length)lobosCena.push(lobo(true),lobo(false));
  lobosCena.forEach((l,k)=>{const pai=ver&&a.m.parent;l.visible=!!pai;if(!pai)return;if(l.parent!==pai)pai.add(l);
-  const lado_=k?1:-1,e=a.holo&&a.alto?1.5:1,longe=HQ.lobosVem?Math.max(0,1-(T-HQ.lobosVem)/280):0,rosna=k&&HQ.rosna&&T-HQ.rosna<100;l.position.set(a.x+lado_*(30+95*longe)*e+(rosna?Math.sin(T*1.9)*.7:0),a.alto||0,a.z+8);
+  const lado_=k?1:-1,e=a.holo&&a.alto?1.5:1,longe=HQ.lobosVem?Math.max(0,1-(T-HQ.lobosVem)/280):0,rosna=k&&HQ.rosna&&T-HQ.rosna<100;const vai=!k&&HQ.anda?Math.min(1,(T-HQ.anda)/90):0;l.position.set(a.x+lado_*(30+95*longe)*e+(rosna?Math.sin(T*1.9)*.7:0)+vai*18,a.alto||0,a.z+8-vai*64);
   (l.userData.patas||[]).forEach((p,n)=>p.rotation.z=longe>0?Math.sin(T*.17+n*2)*.4:0);l.rotation.z=rosna?-.09:0;l.scale.setScalar(1.25*e);l.rotation.y=-Math.PI/2-lado_*.45;fantasma(l,!!a.vulto||!!a.holo)})}
 function cenaS2(n,mapa,marcas,clima,local,hora){
- s2limparFx();HQ.lobos=false;HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.alarme=0;HQ.pisca=0;HQ.porta=0;HQ.mapaHolo=0;HQ.lobosVem=0;HQ.rosna=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
+ s2limparFx();HQ.lobos=false;HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.alarme=0;HQ.pisca=0;HQ.porta=0;HQ.mapaHolo=0;HQ.lobosVem=0;HQ.rosna=0;HQ.radio=0;HQ.solta=0;HQ.brilha=0;HQ.pegou=0;HQ.abre=0;HQ.objVo=0;HQ.anda=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
  $('#hq').classList.add('cine');
  for(const i in HQ.a){const a=HQ.a[i];a.some=true;a.mv=null;a.pose=null;a.gdur=0;a.morto=false;a.holo=false;a.alto=0;a.rolar=0;a.vulto=false}
  for(const i in marcas){const[x,z,modo]=marcas[i],a=i==114?vestir(114,HERO14):ator(+i);a.x=a.ax=x;a.z=a.az=z;a.modo=modo||'';a.some=false;a.vira=null;a.alto=0}
@@ -5992,7 +6037,13 @@ const LUTAS_S2={
  9:{num:4,nome:'Drones de Combate',objetivo:'Força física, trabalho em equipe e improvisação. Lute com Samuel ou Arthur.',ondas:[45,45,45],escolha:[3,5],ritmo:240,arena:12,etapa:'s2h',depois:'s2i',vitoria:'Os equipamentos foram destruídos. A arena sobreviveu.',falas:[['Samuel','Finalmente uma luta que parece coisa séria!'],['Arthur','Só precisamos destruir os equipamentos sem destruir a arena.'],['Samuel','Você se preocupa demais!'],['Arthur','Samuel, preciso de mais alguns segundos!'],['Samuel','MAIS ALGUNS SEGUNDOS?! TEM UM MONTE DE COISA TENTANDO ME ACERTAR!']]},
  10:{num:5,nome:'Múltiplos Adversários',objetivo:'Combate contra vários inimigos e leitura de movimentos. Eles atacam em grupos de três.',ondas:[33,34,36],escolha:[4,6],ritmo:240,arena:11,etapa:'s2j',depois:'s2k',vitoria:'Todos os inimigos foram derrotados.',falas:[['Isaac','Agora sim! Estava esperando por isso!'],['Walk','Calma. Tem mais deles do que parece.'],['Walk','Isaac! À sua direita!'],['Walk','Eles sempre atacam em grupos de três. Quando dois avançam, o terceiro fica vulnerável!'],['Isaac','Então vamos aproveitar!']]},
  11:{num:6,nome:'Sistema de Defesa',objetivo:'Investigação, tecnologia e combate estratégico. Lute com João ou Larissa, com a ajuda de Daniel e Laura.',ondas:[46,36,46],escolha:[7,28],extra:[38,39],ritmo:210,arena:12,etapa:'s2l',depois:'s2m',vitoria:'Sistema de defesa pronto para ser desligado.',falas:[['João','Acho que isso vai ser mais complicado do que parecia.'],['Larissa','Relaxa. Eu cuido da parte difícil.'],['João','Qual seria a parte fácil?'],['Larissa','Você fica aí me dando apoio moral.'],['João','Excelente divisão de trabalho!'],['Larissa','Daniel, vai naquela torre! Laura, me ajuda com o painel!'],['João','Larissa, preciso que você mantenha os robôs ocupados!'],['Larissa','Você está falando com a pessoa certa!']]},
- 12:{num:7,nome:'Sentinela de JM',objetivo:'Uma ameaça real. Segure a Sentinela até o sinal ser interrompido. Pule as ondas de choque!',ondas:[47],escolha:[0,1,2,3,4,5,6,7],extra:[26,38,39],ritmo:230,arena:5,etapa:'s2n',depois:'s2o',vitoria:'A Sentinela perdeu o controle. É agora!',falas:[['Lucas','Todo mundo, cuidado!'],['Gabriel','Ela está tentando nos separar!'],['David','Não deixem ela controlar o espaço da luta!'],['Samuel','EI, LATARIA! VEM PRA CÁ!'],['Arthur','Samuel, você não precisa provocar tudo que aparece na sua frente!'],['Samuel','FUNCIONOU, NÃO FUNCIONOU?!'],['Walk','Isaac, espera! Ela está preparando outro ataque!'],['Gabriel','Ela não está agindo sozinha! Alguém está controlando os movimentos!'],['Lucas','Então precisamos interromper o sinal!'],['David','O núcleo fica exposto quando ela prepara o ataque principal!'],['Arthur','Eu consigo abrir espaço, mas preciso que vocês segurem ela por alguns segundos!'],['Walber','Deixa comigo!']]}};
+ 12:{num:7,nome:'Sentinela de JM',objetivo:'Uma ameaça real. Segure a Sentinela até o sinal ser interrompido. Pule as ondas de choque!',ondas:[47],escolha:[0,1,2,3,4,5,6,7],extra:[26,38,39],ritmo:230,arena:5,etapa:'s2n',depois:'s2o',vitoria:'A Sentinela perdeu o controle. É agora!',falas:[['Lucas','Todo mundo, cuidado!'],['Gabriel','Ela está tentando nos separar!'],['David','Não deixem ela controlar o espaço da luta!'],['Samuel','EI, LATARIA! VEM PRA CÁ!'],['Arthur','Samuel, você não precisa provocar tudo que aparece na sua frente!'],['Samuel','FUNCIONOU, NÃO FUNCIONOU?!'],['Walk','Isaac, espera! Ela está preparando outro ataque!'],['Gabriel','Ela não está agindo sozinha! Alguém está controlando os movimentos!'],['Lucas','Então precisamos interromper o sinal!'],['David','O núcleo fica exposto quando ela prepara o ataque principal!'],['Arthur','Eu consigo abrir espaço, mas preciso que vocês segurem ela por alguns segundos!'],['Walber','Deixa comigo!']]},
+ 13:{num:1,nome:"Criaturas Experimentais",objetivo:"Derrotar as criaturas que protegem o setor externo.",ondas:[33, 34, 41, 33],escolha:[0, 1, 2, 3, 4, 5, 6, 7],extra:[],ritmo:220,arena:11,etapa:'s3b',depois:'s3c',vitoria:"O Squad vence e consegue avançar.",falas:[["Samuel", "Por que todo lugar abandonado tem monstros?!"], ["Lucas", "Porque se tivesse gente normal, seria um escritório!"], ["Walk", "Menos conversa, mais luta!"]]},
+ 14:{num:2,nome:"Sentinelas do Centro",objetivo:"Desativar os robôs e recuperar o controle da sala.",ondas:[36, 46, 36, 44],escolha:[4, 6, 1, 0],extra:[7, 28, 2, 5, 3],ritmo:220,arena:12,etapa:'s3d',depois:'s3e',vitoria:"Os robôs foram desativados.",falas:[["Samuel", "Esses robôs não cansam?!"], ["Isaac", "Robô não tem pulmão, Samuel!"], ["Samuel", "Então é por isso que não param de correr!"]]},
+ 15:{num:3,nome:"Gabriel vs. Executor",objetivo:"Gabriel enfrenta o Executor enquanto o grupo tenta abrir uma rota de segurança.",ondas:[30],escolha:[1],extra:[],ritmo:420,arena:5,etapa:'s3f',depois:'s3g',vitoria:"O Executor cria uma distração...",falas:[["Executor", "Você continua fazendo exatamente o que eu esperava."], ["Gabriel", "E você continua falando demais!"], ["Executor", "Pelo menos eu tenho estilo."], ["Gabriel", "Você parece um entregador de aplicativo que perdeu a moto!"], ["Lucas", "Essa foi boa!"]]},
+ 16:{num:4,nome:"Guardiões de Contenção",objetivo:"Desativar os guardiões sem prejudicar a criatura presa.",ondas:[44, 36, 44],escolha:[2, 3, 5, 4, 6],extra:[26, 8, 27, 19, 114],ritmo:220,arena:12,etapa:'s3h',depois:'s3i',vitoria:"O grupo consegue libertar a criatura.",falas:[["Isaac", "Alguém sabe desligar isso?!"], ["João", "Estou tentando!"], ["Samuel", "Tenta mais rápido, porque eu estou começando a ficar sem paciência!"], ["Walk", "Você já chegou sem paciência."]]},
+ 17:{num:5,nome:"Unidade de Segurança de JM",objetivo:"Impedir que JM apague os arquivos e derrotar a unidade de segurança.",ondas:[36, 45, 46, 44],escolha:[0, 1, 4, 6],extra:[28, 7, 5, 2, 3],ritmo:220,arena:5,etapa:'s3j',depois:'s3k',vitoria:"Larissa recupera parte dos arquivos.",falas:[["Samuel", "Eu estou segurando um teto! Alguém pode reconhecer meu esforço?!"], ["Arthur", "Depois a gente te dá uma medalha!"], ["Samuel", "Pode ser de ouro!"], ["Walk", "Se continuar falando, vai ganhar uma de papelão!"]]},
+ 18:{num:6,nome:"Criaturas do Executor",objetivo:"Sobreviver ao ataque e impedir que o Executor escape com os últimos arquivos.",ondas:[34, 41, 33, 40],escolha:[0, 1, 2, 3, 4, 5, 6, 7],extra:[19, 8, 114, 13, 15],ritmo:210,arena:11,etapa:'s3l',depois:'s3m',vitoria:"As criaturas foram derrotadas!",falas:[["Ana Francisca", "Eu sabia que não devia ter vindo!"], ["Jheny", "Você fala isso em toda missão!"], ["Ana Francisca", "E continuo certa em todas!"]]}};
 function lutaS2_(n){
  const L=LUTAS_S2[n],num=L.num||n;fecharHQ();guardar(L.etapa,0,'Luta '+num+': '+L.nome);lutaHist=false;torre=null;F=[];tiros=[];fx=[];
  tela('<h2>⚔ Luta '+num+' · '+L.nome+'</h2><p>'+L.objetivo+'</p><div id="esc6"></div>');menu.classList.add('esc');
@@ -6017,7 +6068,7 @@ function regrasS2(){
  if((e.i==35||e.i==47)&&!fim&&!intro&&T%300==150){treme=26;som([70,50],.6);tiros.push({f:e,x:e.x+e.d*30,y:6,vx:e.d*3.2,t:'sopro'})}
  if(!intro&&!fim&&T%330==60){const f=L.falas[(T/330|0)%L.falas.length],de=f[0]==P[a.i][0]?a:f[0]==P[e.i][0]?e:null;{const t=f[0]+': '+f[1],c=t.length>52?t.lastIndexOf(' ',Math.ceil(t.length/2)+6):-1;(c>0?[t.slice(0,c),t.slice(c+1)]:[t]).forEach((l,n)=>fx.push({x:W/2,y:46+n*11,vx:0,vy:-.06,t:240,txt:l,c:'#fff3b0'}))}
   const q=P.findIndex(x=>x[0]==f[0]);if(q>=0)[...f[1]].slice(0,24).forEach((l,k)=>setTimeout(()=>{if(estado=='luta'&&!pausado)bipe(q,l)},k*45))}
- if(L.apoio.length&&!apoioS2&&!intro&&!fim&&T%(L.ritmo||420)==(L.ritmo?120:200)){const id=L.apoio[(T/(L.ritmo||420)|0)%L.apoio.length],base=id%100,m=modelo(base,id==114?HERO14:trajeSaga(base)||'');mundo.add(m);apoioS2={m,id,t:0,x:a.x<e.x?-20:W+20};som([520,780],.3);
+ if(L.apoio&&L.apoio.length&&!apoioS2&&!intro&&!fim&&T%(L.ritmo||420)==(L.ritmo?120:200)){const id=L.apoio[(T/(L.ritmo||420)|0)%L.apoio.length],base=id%100,m=modelo(base,id==114?HERO14:trajeSaga(base)||'');mundo.add(m);apoioS2={m,id,t:0,x:a.x<e.x?-20:W+20};som([520,780],.3);
   fx.push({x:a.x<e.x?60:W-60,y:58,vx:0,vy:-.2,t:80,txt:(base==14?'Emily Heroína':P[base][0])+' ajuda!',c:'#7fe8ff'})}
  if(apoioS2){const s=apoioS2;s.t++;const dir=s.x<e.x?1:-1;
   if(s.t<32){s.x+=(e.x-dir*26-s.x)*.14}else if(s.t==32){if(!fim){e.hp=Math.max(1,e.hp-7);treme=14;golpeSom(true);for(let k=0;k<16;k++)fx.push({x:e.x,y:100,vx:Math.cos(k*.39)*4,vy:Math.sin(k*.39)*3,t:22,c:k%2?'#7fe8ff':'#fff'})}}else if(s.t>52)s.x-=dir*7;
@@ -6816,11 +6867,408 @@ const R_s2o=[
 ];
 const s1ff=(rot,n)=>s2p(rot,n),c2a=s1ff(R_s2a,6),c2c=s1ff(R_s2c,7),c2e=s1ff(R_s2e,8),c2g=s1ff(R_s2g,9),c2i=s1ff(R_s2i,10),c2k=s1ff(R_s2k,11),c2m=s1ff(R_s2m,12),c2o=()=>abrirHQ(R_s2o,CAPS_S2,fimCapituloH2,fimCapituloH2);
 Object.assign(ETAPAS,{s2a:[8,R_s2a,c2a],s2b:[8,null,()=>lutaS2_(6)],s2c:[8,R_s2c,c2c],s2d:[8,null,()=>lutaS2_(7)],s2e:[8,R_s2e,c2e],s2f:[8,null,()=>lutaS2_(8)],s2g:[8,R_s2g,c2g],s2h:[8,null,()=>lutaS2_(9)],s2i:[8,R_s2i,c2i],s2j:[8,null,()=>lutaS2_(10)],s2k:[8,R_s2k,c2k],s2l:[8,null,()=>lutaS2_(11)],s2m:[8,R_s2m,c2m],s2n:[8,null,()=>lutaS2_(12)],s2o:[8,R_s2o,c2o]});
-const cap2Saga=()=>TESTE||livres_.includes(26)||!!(extra&&extra.saga2)||!!(ponto2&&ponto2.e.startsWith('s2'));
+const cap2Saga=()=>TESTE||livres_.includes(26)||!!(extra&&extra.saga2)||!!(ponto2&&/^s[23]/.test(ponto2.e));
 function fimCapituloH2(){
- fecharHQ();ponto2=null;extra.saga2=true;salvar();mostrarMoedas();
+ fecharHQ();extra.saga2=true;guardar('s3a');mostrarMoedas();
  tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 2 · O Teste da Equipe</p><h2>CONTINUA...</h2>'+(escolhaFeita('e1')?'<p class="premio">📝 Sua decisão foi registrada.</p>':''));menu.classList.add('epilogo');
- som([196,262,330,392],2);botao('Ver o capítulo de novo',c2a);botao('Menu principal',inicio);conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
+ som([196,262,330,392],2);botao('Capítulo 3 ▶',c3a);botao('Ver o capítulo de novo',c2a);botao('Menu principal',inicio);conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
+Object.assign(GATILHOS,{
+ h3_1(){cenaS2(21,'base',{1:[-24,-30],0:[16,-24],3:[-128,-98,'sofa'],4:[-70,-42],5:[52,-40],2:[-58,-66],6:[86,-60],7:[122,-30],28:[156,-44]},'h','BASE DOS HERÓIS','Depois da instalação');[0,1,2,4,5,6].forEach((i,k)=>{const a=vivo(i);a.x=a.ax-170;mover(i,a.ax,a.az,60+k*7,{pose:'walk'})})},
+ h3_2(){gesto(3,'sim',160);gesto(4,'digitar',160);gesto(7,'digitar',160);gesto(28,'pensar',160)},
+ h3_3(){[0,1,2,3,4,5,6,7,28].forEach(i=>gesto(i,'rir',90));som([392,523,659],.6)},
+ h3_4(){gesto(7,'digitar',120);particula(geo.b,'#2ee58a',.8,8,122,44,-28,0,.6,0,70)},
+ h3_5(){arquivoHolo('E-01');s2flash('#35e0ff');som([220,180,140],1.4)},
+ h3_6(){s2limparFx();const c=vivo(37);c.x=c.ax=-260;c.z=c.az=-52;mover(37,-106,-50,80,{pose:'walk'})},
+ h3_7(){mover(37,-70,-40,40,{pose:'walk'});gesto(0,'sim',90)},
+ h3_8(){encarar(0,37);gesto(0,'cruzar',130);gesto(7,'pensar',130)},
+ h3_9(){gesto(37,'apontar',150);arquivoHolo('CENTRO DE PESQUISA')},
+ h3_10(){s2limparFx();cenaS2(22,'transporte',{25:[196,-52],26:[158,-34],0:[-20,-24],1:[16,-40],2:[52,-58],28:[88,-28],114:[118,-68],19:[-56,-48],8:[-92,-66],13:[-124,-30],15:[-158,-52],3:[-60,-78],4:[-8,-76],5:[40,-84],6:[-190,-30],7:[-200,-76],27:[90,-80]},'h','TRANSPORTE DOS HERÓIS','A caminho do centro de pesquisa');som([60,90],1.6);HQ.a[25].vira=0},
+ h3_11(){s2flash('#ff3040');HQ.radio=1;som([900,200,700,150],1.2)},
+ h3_12(){HQ.radio=0;s2flash('#35e0ff');som([600,200,60],.8)},
+ h3_13(){[0,2,28,114,19,8,13,15,3,4,5,6,7,26].forEach(i=>gesto(i,'rir',100));gesto(1,'cruzar',130);som([392,523,659],.6)},
+ h3_14(){cenaS2(23,'bunker',{5:[-20,-40],4:[14,-30],15:[-56,-30],13:[-90,-46],0:[52,-46],7:[120,-66],28:[152,-52],1:[-124,-64],2:[-160,-36],3:[-190,-62],6:[-70,-72],19:[86,-26]},'x','CENTRO DE PESQUISA','Setor externo')},
+ h3_15(){mover(5,-10,-70,40,{pose:'walk'});depois(44,()=>gesto(5,'pensar',90))},
+ h3_16(){mover(7,116,-104,40,{pose:'walk'});mover(28,148,-100,44,{pose:'walk'});depois(48,()=>{gesto(7,'digitar',100);gesto(28,'digitar',100)})},
+ h3_17(){cenaS2(24,'corredor',{0:[-60,-26],1:[-92,-44],2:[-124,-28],3:[-156,-56],4:[-44,-64],5:[-190,-34],6:[-80,-76],7:[-210,-70],28:[-150,-84]},'x','SETOR INTERNO','Corredores');[33,34,41,133,134].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=240+k*24;a.z=a.az=-22-k*15;a.vira=Math.PI;mover(i,[40,84,128,70,150][k],a.z,50+k*8,{pose:'run'})});depois(50,()=>{HQ.treme=20;som([80,60],1)})},
+ h3_18(){cartazVS('SQUAD DOS CRIA','LUTA 1','CRIATURAS','EXPERIMENTAIS')},
+ h3_19(){cenaS2(24,'corredor',{5:[-20,-28],0:[-64,-30],114:[30,-34],1:[-100,-56],2:[-132,-30],3:[72,-54],4:[108,-30],6:[-168,-58],7:[140,-60]},'h')},
+ h3_20(){cenaS2(25,'controle',{7:[-28,-96],28:[30,-94],1:[-70,-40],0:[-36,-28],37:[78,-50],2:[-108,-60],3:[-142,-34],4:[116,-30],5:[150,-62],6:[-176,-58]},'x','SALA DE CONTROLE','Centro de pesquisa');gesto(7,'digitar',200);gesto(28,'digitar',200)},
+ h3_21(){arquivoHolo('GRAVAÇÃO');HQ.radio=1;som([300,280],1)},
+ h3_22(){HQ.radio=0;s2limparFx();som([200,80],.6)},
+ h3_23(){HQ.a[37].vira=Math.atan2(-22,-114);som([60,55],1.2)},
+ h3_24(){HQ.alarme=1;s2flash('#ff3040');HQ.treme=26;[36,46,136,146].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=[-230,230,-250,250][k];a.z=a.az=-30-k*16;mover(i,[-190,186,-150,196][k],a.z,44,{pose:'walk'})});som([880,660,880,660],1.6)},
+ h3_25(){cartazVS('SQUAD DOS CRIA','LUTA 2','SENTINELAS','DO CENTRO')},
+ h3_26(){cenaS2(25,'controle',{28:[-20,-92],7:[28,-94],1:[-30,-34],0:[10,-28],2:[-78,-50],3:[62,-52],4:[-112,-28],5:[96,-30],6:[-146,-56]},'h');gesto(28,'digitar',120);arquivoHolo('LISTA · PROJETO ESPELHO')},
+ h3_27(){s2limparFx();arquivoHolo('E-01 — STATUS: ATIVO','#ff3040');s2flash('#ff3040');som([180,120],1.4)},
+ h3_28(){mover(1,-24,-46,30,{pose:'walk'});depois(34,()=>{HQ.a[1].vira=Math.PI/2;gesto(1,'pensar',110)})},
+ h3_29(){s2limparFx();cenaS2(26,'corredor',{1:[-60,-26],0:[-94,-44],2:[-128,-30],3:[-160,-58],4:[-46,-62],5:[-196,-34],6:[-90,-76],7:[-200,-70]},'x','CORREDOR CENTRAL','Luzes apagadas');HQ.pisca=1;som([50,40],1.4)},
+ h3_30(){holo(30,110,12,-96);HQ.a[30].modo='sofa';gesto(30,'digitar',200);s2flash('#ff3040');cartaoHQ('EXECUTOR','Transmissão','#ff3040','vilao')},
+ h3_31(){HQ.a[30].modo='';som([80,120],1)},
+ h3_32(){s2limparFx();const e_=vivo(30);e_.holo=false;e_.alto=0;e_.modo='';e_.x=e_.ax=60;e_.z=e_.az=-34;e_.vira=Math.PI;ondaChoque(60,2,-34,'#ff3040',34,4);fumaca(60,6,-34,'#3a1020',12,18);s2flash('#ff3040');HQ.treme=22;som([60,240],1)},
+ h3_33(){cartazVS('SQUAD DOS CRIA','LUTA 3','GABRIEL','E O EXECUTOR')},
+ h3_34(){cenaS2(26,'corredor',{1:[-36,-28],30:[40,-34],0:[-110,-52],4:[-140,-30],7:[-170,-60],19:[-84,-70],3:[-200,-40],2:[-216,-72]},'x');golpe(1,30,{forte:1,salto:30});depois(50,()=>{s2flash('#fff');fumaca(60,8,-34,'#8a8f9c',26,24);som([1200,200],1)})},
+ h3_35(){const e_=vivo(30);e_.some=true;fumaca(e_.x,8,-34,'#3a1020',14,20);particula(geo.b,'#ffc83d',1,7,40,5,-30,0,0,0,110,{gira:1});mover(7,30,-32,56,{pose:'walk'});depois(70,()=>gesto(7,'pensar',90))},
+ h3_36(){cenaS2(27,'laboratorio',{2:[-44,-30],5:[-78,-48],8:[-16,-50],1:[-112,-30],0:[-146,-56],3:[-180,-34],4:[-96,-72],6:[-200,-70],7:[-130,-84],33:[100,-70]},'x','LABORATÓRIO INFERIOR','Área isolada');HQ.a[33].vira=Math.PI},
+ h3_37(){HQ.treme=0;for(let k=0;k<6;k++)depois(k*18,()=>{ondaChoque(100,30,-68,'#35e0ff',20,1.4,false);som([140+k%2*40],.2)})},
+ h3_38(){[2,5,8].forEach((i,k)=>mover(i,20-k*28,-36-k*18,60,{pose:'walk'}))},
+ h3_39(){HQ.alarme=1;HQ.treme=26;s2flash('#ff3040');[44,144,244].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=[250,-260,280][k];a.z=a.az=-28-k*22;mover(i,[190,-230,160][k],a.z,50,{pose:'walk'})});som([880,660,880,660],1.6)},
+ h3_40(){cartazVS('SQUAD DOS CRIA','LUTA 4','GUARDIÕES','DE CONTENÇÃO')},
+ h3_41(){cenaS2(27,'laboratorio',{7:[-20,-34],28:[-56,-48],2:[-92,-30],5:[-124,-56],8:[-156,-32],3:[-60,-74],33:[90,-66]},'h');HQ.solta=1;mover(33,260,-80,60,{pose:'run'});depois(20,()=>particula(geo.b,'#35e0ff',1,8,80,5,-58,0,0,0,150,{gira:1}));depois(70,()=>{HQ.a[33].some=true})},
+ h3_42(){mover(7,56,-52,44,{pose:'walk'});depois(50,()=>gesto(7,'pensar',80))},
+ h3_43(){gesto(7,'sim',80)},
+ h3_44(){s2limparFx();cenaS2(28,'arquivo',{28:[-28,-92],7:[26,-92],1:[-34,-32],0:[8,-28],2:[-82,-50],3:[58,-52],4:[-118,-30],37:[150,-56],5:[94,-30],6:[-150,-58]},'x','ARQUIVO RESTRITO','Centro de pesquisa');HQ.a[37].some=true;gesto(28,'digitar',180);gesto(7,'digitar',180)},
+ h3_45(){arquivoHolo('PROJETO ESPELHO');som([240,200,240],1.4)},
+ h3_46(){s2limparFx();arquivoHolo('CORRESPONDÊNCIAS · E-01','#ff3040');som([180,120],1)},
+ h3_47(){const c=vivo(37);c.x=c.ax=260;c.z=c.az=-56;mover(37,142,-50,60,{pose:'walk'})},
+ h3_48(){encarar(0,37);gesto(0,'pensar',130);som([60,55],1.2)},
+ h3_49(){s2limparFx();arquivoHolo('ACESSO NÃO AUTORIZADO','#ff3040');HQ.alarme=1;s2flash('#ff3040');som([880,440,880,440],1.4)},
+ h3_50(){s2limparFx();holo(31,0,46,-118);cartaoHQ('JM','Sistemas de segurança','#2fa8ff','vilao')},
+ h3_51(){som([55],1)},
+ h3_52(){vivo(31).some=true;HQ.breu=1;HQ.treme=30;som([60,40],1.8);depois(60,()=>{HQ.breu=0;HQ.pisca=1;explosao(-190,30,-110);explosao(180,50,-120)});depois(90,()=>{[36,45,144].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=[190,230,-240][k];a.z=a.az=-30-k*18;mover(i,[150,190,-200][k],a.z,30,{pose:'walk'})})})},
+ h3_53(){cartazVS('SQUAD DOS CRIA','LUTA 5','UNIDADE DE','SEGURANÇA DE JM')},
+ h3_54(){cenaS2(29,'arquivo',{28:[-20,-80],7:[28,-90],1:[-44,-32],0:[8,-28],2:[-90,-48],3:[60,-50],4:[-122,-28],5:[96,-32],6:[-154,-58],37:[140,-60]},'h');gesto(28,'digitar',100);HQ.a[37].some=true},
+ h3_55(){holo(31,0,46,-118)},
+ h3_56(){vivo(31).some=true;arquivoHolo('3 DESCOBERTAS');const c=vivo(37);c.x=c.ax=240;mover(37,138,-60,60,{pose:'walk'});gesto(7,'digitar',160)},
+ h3_57(){s2limparFx();cenaS2(30,'camara',{32:[-120,-60]},'v','CÂMARA SECRETA','Área distante');mover(32,-42,-62,100,{pose:'walk'})},
+ h3_58(){gesto(32,'apontar',70);HQ.brilha=1;ondaChoque(0,44,-78,'#ffd23a',40,3,false);som([200,400,800],1.4);depois(70,()=>holo(31,86,44,-112))},
+ h3_59(){mover(32,-10,-70,24,{pose:'walk'});depois(28,()=>{HQ.pegou=1;gesto(32,'maos',50);for(let k=0;k<5;k++)depois(k*8,()=>ondaChoque(-10,30,-70,['#b060ff','#ffd23a'][k%2],30,2.6,false));som([300,600,900],1)});depois(80,()=>{vivo(32).some=true;s2flash('#b060ff')})},
+ h3_60(){vivo(31).some=true},
+ h3_61(){s2limparFx();cenaS2(31,'patio',{30:[130,-50],1:[-30,-30],0:[-64,-46],2:[-96,-28],3:[-128,-54],4:[-160,-30],5:[-192,-58],6:[-60,-72],7:[-110,-80],28:[-150,-84],19:[-200,-34],8:[-224,-64],114:[-180,-86],13:[-232,-30],15:[-248,-78]},'H','PÁTIO SUPERIOR','Centro de pesquisa');HQ.a[30].vira=Math.PI},
+ h3_62(){gesto(30,'apontar',80);HQ.abre=T;s2flash('#ff3040');HQ.treme=28;[34,41,40,133].forEach((i,k)=>depois(30+k*16,()=>{const a=vivo(i);a.x=a.ax=[20,80,190,60][k];a.z=a.az=[-84,-24,-70,-52][k];a.alto=0;a.vira=Math.PI;ondaChoque(a.x,2,a.z,'#ff3040',26,3);fumaca(a.x,4,a.z,'#3a1020',8,16);golpeSom(true)}))},
+ h3_63(){cartazVS('SQUAD DOS CRIA','LUTA 6','CRIATURAS','DO EXECUTOR')},
+ h3_64(){cenaS2(31,'patio',{30:[70,-36],1:[-30,-30],0:[-100,-52],2:[-140,-30],6:[-170,-60],19:[-200,-34]},'H');HQ.a[30].vira=Math.PI},
+ h3_65(){gesto(1,'pensar',90);som([60,55],1.4)},
+ h3_66(){HQ.a[30].vira=null;mover(30,200,-44,40,{pose:'run'});depois(14,()=>mover(1,162,-40,34,{pose:'run'}));depois(56,()=>{ondaChoque(184,30,-42,'#ff3040',50,2.4,false);raio(184,0,-42,184,110,-42,'#ff3040',60);mover(1,110,-38,20,{arco:20,pose:'hit'});golpeSom(true)});depois(90,()=>{vivo(30).some=true;fumaca(200,8,-44,'#3a1020',14,20)})},
+ h3_67(){gesto(1,'cruzar',110)},
+ h3_68(){s2limparFx();cenaS2(32,'transporte',{1:[-90,-40],19:[-156,-34],0:[-30,-28],3:[14,-52],4:[52,-32],6:[88,-58],7:[150,-36],28:[184,-48],2:[-4,-78],5:[50,-82],25:[210,-76]},'b','TRANSPORTE DOS HERÓIS','Voltando para a base')},
+ h3_69(){mover(19,-120,-38,50,{pose:'walk'})},
+ h3_70(){[0,1,3,4,6,19].forEach(i=>gesto(i,'rir',90));som([392,523,659],.6)},
+ h3_71(){HQ.a[28].vira=Math.PI;HQ.a[7].vira=0},
+ h3_72(){cenaS2(33,'base',{37:[-176,-50],1:[-24,-30],0:[16,-24],3:[50,-46],4:[-58,-52],5:[84,-28],2:[-92,-30],6:[118,-56],7:[150,-34],28:[182,-52]},'b','BASE DOS HERÓIS');mover(37,-134,-44,40,{pose:'walk'})},
+ h3_73(){gesto(37,'apontar',150);arquivoHolo('COMPLEXO CENTRAL','#ffc83d')},
+ h3_74(){s2limparFx();[0,1,2,3,4,5,6,7,28].forEach(i=>gesto(i,'rir',90));som([392,523,659],.6)},
+ h3_75(){[0,1,2,3,4,5,6,7,28].forEach((i,k)=>depois(k*10,()=>gesto(i,'punho',150)))},
+ h3_76(){s2limparFx();cenaS2(34,'central',{31:[20,-84],32:[-190,-52]},'x','COMPLEXO CENTRAL','Sala desconhecida');HQ.a[31].vira=Math.PI/2;mover(32,-56,-50,90,{pose:'walk'});HQ.objVo=1},
+ h3_77(){HQ.a[31].vira=null},
+ h3_78(){retratoHolo(1,-34,96);HQ.a[32].vira=Math.PI/2},
+ h3_79(){HQ.a[32].vira=null;HQ.porta=T;som([45,40],1.4);const e_=vivo(30);e_.x=e_.ax=200;e_.z=e_.az=-90;depois(50,()=>mover(30,58,-50,70,{pose:'walk'}))},
+ h3_80(){som([55],1.2)},
+ h3_81(){mover(30,-4,-66,50,{pose:'walk'});depois(56,()=>{HQ.a[30].vira=Math.PI/2+.4})},
+ h3_82(){s2limparFx();HQ.objVo=0;cenaS2(33,'base',{7:[-30,-70],28:[28,-68],1:[-70,-34],0:[62,-30],27:[-110,-52],114:[104,-50]},'h');gesto(7,'digitar',160);gesto(28,'digitar',160);retratoHolo(32,0,104);HQ.cap=35},
+ h3_83(){s2limparFx();HQ.breu=1;som([45,42],2)},
+ h3_84(){cenaS2(20,'luxo',{29:[0,-40]},'v','CENA PÓS-CRÉDITOS','Dois lados da mesma história');retratoHolo(1,-32,100);retratoHolo(30,32,100);silhueta(29);HQ.a[29].vira=Math.PI/2;HQ.lobos=true},
+ h3_85(){gesto(29,'apontar',70);depois(30,()=>{s2flash('#ffc83d');som([900,300],.3)})},
+ h3_86(){HQ.anda=T;som([120,90],1.4)},
+ h3_87(){s2limparFx();retratoHolo(0,0,100);silhueta(29);gesto(29,'pensar',90)},
+ h3_88(){HQ.rosna=T;som([62,55,66,50],1.4);HQ.treme=8},
+ h3_89(){HQ.a[29].vira=null;gesto(29,'',0)},
+ h3_90(){HQ.breu=1;cartaoHQ('CONTINUA...','Saga dos Heróis','#ffc83d','equipe');som([55,41],2.4)},
+ h3_e2a(){arquivoHolo('PROJETO ESPELHO');gesto(7,'digitar',110);gesto(28,'digitar',110)},
+ h3_e2b(){arquivoHolo('E-01','#ff3040');gesto(1,'punho',110)},
+ h3_e3a(){gesto(1,'abre',120);[0,3,4,6,19].forEach(i=>gesto(i,'sim',110))},
+ h3_e3b(){gesto(1,'nao',90);depois(60,()=>gesto(1,'cruzar',70))},
+ h3_e4a(){retratoHolo(32,0,104);gesto(27,'cast',110);pose_(27,'cast',110);gesto(114,'digitar',110)},
+ h3_e4b(){arquivoHolo('ORIGEM DO OBJETO');gesto(7,'digitar',110);gesto(28,'digitar',110)}});
+const R_s3a=[
+{"go": "h3_1", "n": "O Squad retorna da instalação subterrânea. Todos estão cansados.", "dur": 170, "v": [0, 56, -60, 340], "para": [0, 48, -50, 270], "tempo": 170},
+{"go": "h3_2", "n": "Samuel come no sofá, Isaac mexe em um equipamento e João e Larissa analisam os arquivos.", "dur": 130, "v": [0, 48, -70, 300]},
+["S", "Rapaz, eu tenho uma pergunta muito importante.", "n", 0, "lider"],
+["A", "Lá vem...", "n", 0, "lider"],
+["S", "Depois de tudo que aconteceu, alguém pensou em pedir uma pizza?", "s", 0, "abre"],
+["I", "Tu só pensa em comida?", "s", 0, "apontar"],
+["S", "Não. Também penso em sobremesa.", "n", 0, "sim"],
+["W", "Pelo menos ele é sincero.", "n", 0, ""],
+["G", "A gente quase foi eliminado naquela instalação e o cidadão está preocupado com pizza.", "n", 0, "lider"],
+["S", "E tu queria que eu estivesse preocupado com o quê? Com a decoração daquele lugar?", "s", 0, ""],
+["L", "Pior que era feia mesmo. Parecia um hospital construído por alguém que odeia pacientes.", "n", 0, "cruzar"],
+{"go": "h3_3", "n": "Todos riem.", "dur": 90, "v": [0, 52, -44, 320], "som": "KKKKKK!"},
+{"go": "h3_4", "n": "João consegue abrir um dos arquivos recuperados.", "dur": 100, "v": [60, 50, -44, 230]},
+["J", "Pessoal, acho que encontrei alguma coisa.", "n", 0, ""],
+["LA", "Finalmente! Eu estava quase começando a acreditar que a gente invadiu aquele lugar só para passear.", "n", 0, "sim"],
+["D", "O que você encontrou?", "s", 0, "abre"],
+["J", "Um arquivo chamado Projeto Espelho.", "n", 0, "lider"],
+{"go": "h3_5", "n": "Na tela aparecem imagens corrompidas, documentos sobre experimentos e uma referência a um indivíduo identificado apenas como E-01.", "dur": 170, "v": [0, 80, -110, 300], "som": "BZZT..."},
+["G", "E-01? Isso tem alguma coisa a ver com o Executor?", "s", 0, ""],
+["LA", "Não sei. Mas tem uma coisa estranha. Alguém apagou quase todas as informações.", "n", 0, "cruzar"],
+["L", "Então temos um arquivo misterioso, um inimigo mascarado e um laboratório secreto. Estamos oficialmente dentro de um filme ruim.", "n", 0, ""],
+["W", "Pelo menos no filme ruim alguém costuma sobreviver.", "n", 0, "sim"],
+["S", "E geralmente tem comida no intervalo.", "n", 0, ""],
+{"go": "h3_6", "n": "O Comandante entra na sala.", "dur": 110, "v": [-100, 54, -50, 260]},
+{"go": "h3_7", "n": "Como o Squad decidiu confiar nele, o Comandante se aproxima e recebe os detalhes da missão.", "dur": 130, "v": [-70, 50, -44, 240], "se": ["e1", "A"]},
+{"go": "h3_8", "n": "Desde a decisão de questionar as informações, Lucas e João observam cada resposta do Comandante.", "dur": 130, "v": [20, 50, -40, 280], "se": ["e1", "B"]},
+["CM", "Vejo que vocês encontraram algo interessante.", "n", 0, "lider"],
+["J", "O senhor conhece o Projeto Espelho?", "s", 0, ""],
+["CM", "Já ouvi falar. Mas não tenho informações suficientes para explicar o que significa.", "n", 0, "cruzar"],
+["L", "Engraçado. Toda vez que aparece alguma coisa estranha, o senhor já ouviu falar né.", "n", 0, ""],
+["CM", "É por isso que estou aqui para ajudar vocês.", "n", 0, "sim"],
+{"go": "h3_9", "n": "O Comandante explica que os arquivos apontam para um antigo centro de pesquisa, abandonado depois de um incidente. Segundo ele, pode haver informações sobre o Executor naquele lugar.", "dur": 200, "v": [0, 70, -90, 320]},
+["CM", "Precisamos descobrir o que aconteceu ali antes que nossos inimigos cheguem primeiro.", "n", 0, ""],
+["G", "Então vamos descobrir quem é aquele mascarado.", "n", 0, "lider"],
+["L", "Só espero que ele não seja mais um parente seu. Já temos problemas suficientes.", "n", 0, ""],
+["G", "Muito engraçado, Lucas.", "n", 0, "cruzar"],
+{"go": "h3_10", "n": "O Squad segue para o antigo centro de pesquisa. Emily super-heroína, Sarah, Joyce, Jheny e Ana Francisca acompanham a missão. Douglas está responsável pelo transporte.", "dur": 210, "v": [0, 56, -50, 360], "para": [10, 52, -48, 320], "tempo": 210, "som": "VRUUUM!"},
+["DG", "Todo mundo pronto? Papai!", "n", 0, "abre"],
+["WB", "Vai devagar, rapaz! Isso aqui não é campeonato de Fórmula 1!", "n", 0, "apontar"],
+["DG", "Relaxa, meu parceiro. Eu sou profissional.", "n", 0, ""],
+["D", "Profissional em quê?", "s", 0, "apontar"],
+["DG", "Em chegar primeiro.", "n", 0, ""],
+["LA", "E em fazer barulho, pelo visto.", "n", 0, "cruzar"],
+{"go": "h3_11", "n": "No caminho, o sistema de comunicação começa a apresentar interferências. Uma voz desconhecida surge no rádio.", "dur": 150, "v": [0, 70, -80, 320], "som": "KRSSSH..."},
+["EX", "Olha só... os heróis chegaram.", "n", 0, ""],
+["G", "Você de novo?", "s", 0, ""],
+["EX", "Sentiu saudade, Gabriel?", "n", 0, "abre"],
+["L", "Ihhh, começou a sarah parte dois.", "n", 0, "lider"],
+["G", "Lucas, cala a boca.", "n", 0, ""],
+["EX", "Não precisa ficar nervoso. Eu só queria saber se você continua tão previsível quanto da última vez.", "n", 0, "cruzar"],
+["G", "Aparece e fala isso na minha frente seu merdinha!", "n", 0, "abre"],
+["EX", "Talvez mais tarde. Tenho algumas surpresas preparadas para vocês.", "n", 0, "sim"],
+{"go": "h3_12", "n": "A transmissão é interrompida.", "dur": 80, "v": [0, 60, -70, 300], "som": "BZZT!"},
+["X", "Ele parece conhecer você muito bem.", "n", 0, ""],
+["G", "Melhor do que você pelo visto. Isso está começando a me incomodar.", "n", 0, "lider"],
+["L", "Se ele começar a mandar mensagem de bom dia, a gente precisa se preocupar.", "n", 0, ""],
+{"go": "h3_13", "n": "Todos riem, menos Gabriel.", "dur": 110, "v": [0, 52, -48, 340], "som": "KKKKKK!"},
+{"go": "h3_14", "n": "O transporte chega ao centro de pesquisa. O lugar parece abandonado: veículos destruídos, equipamentos antigos e marcas de uma evacuação apressada.", "dur": 230, "v": [0, 90, -120, 520], "para": [0, 56, -60, 330], "tempo": 220},
+{"go": "h3_15", "n": "Arthur observa a entrada.", "dur": 90, "v": [-20, 48, -60, 230]},
+["A", "Esse lugar está precisando de uma reforma.", "n", 0, "cruzar"],
+["I", "Reforma? Isso aqui precisa é de um exorcismo.", "n", 0, ""],
+["Z", "Eu não entraria aí nem se me pagassem.", "n", 0, "sim"],
+["F", "Você não entraria porque está com medo?", "s", 0, "abre"],
+["Z", "Não. Porque está sujo.", "n", 0, "lider"],
+["L", "Deixa de ser fresca menina, normalmente seus namorados são do mesmo nível.", "n", 0, ""],
+{"go": "h3_16", "n": "João e Larissa encontram uma entrada de manutenção.", "dur": 130, "v": [120, 48, -80, 230]},
+["J", "Consegui abrir. Mas o sistema de segurança ainda está funcionando.", "n", 0, "cruzar"],
+["LA", "Ótimo. Um lugar abandonado que ainda quer impedir visitas. Muito educado.", "n", 0, ""],
+{"go": "h3_17", "n": "Quando o grupo entra, várias criaturas experimentais aparecem nos corredores.", "dur": 180, "v": [0, 60, -60, 360], "som": "GRAAAUR!"},
+{"go": "h3_18", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s3c=[
+{"go": "h3_19", "n": "O Squad vence e consegue avançar.", "dur": 90, "v": [0, 52, -46, 300]},
+["EV", "Vocês estão melhorando. Já conseguem trabalhar juntos sem destruir tudo.", "n", 0, "sim"],
+["A", "Isso foi uma indireta?", "s", 0, "abre"],
+["EV", "Foi uma observação.", "n", 0, "lider"],
+["L", "Então foi uma indireta com diploma.", "n", 0, ""],
+{"go": "h3_20", "n": "João e Larissa conseguem acessar o computador principal. Na tela aparecem documentos sobre experimentos, registros de pessoas e imagens de câmeras de segurança.", "dur": 190, "v": [0, 70, -110, 330], "para": [0, 70, -120, 260], "tempo": 180, "som": "BIP BIP..."},
+["J", "Encontrei os arquivos do Projeto Espelho.", "n", 0, "cruzar"],
+["LA", "E tem muita coisa aqui. Parece que eles estavam tentando criar cópias de habilidades humanas.", "n", 0, ""],
+["G", "Cópias?", "s", 0, ""],
+["LA", "Pelo que estou vendo, eles estudavam pessoas com habilidades especiais e tentavam reproduzir suas capacidades.", "n", 0, ""],
+{"go": "h3_21", "n": "Uma gravação começa a ser reproduzida. A imagem mostra um pesquisador falando sobre um projeto de duplicação.", "dur": 150, "v": [0, 96, -140, 260], "som": "CLIC... SHHH..."},
+["GV", "“O indivíduo precisa manter suas características originais... a memória, os comportamentos e a capacidade de adaptação são fundamentais...”", "n", 0, "lider"],
+{"go": "h3_22", "n": "O vídeo termina.", "dur": 70, "v": [0, 80, -120, 300]},
+["G", "Isso tem relação com o Executor?", "s", 0, ""],
+["J", "Não podemos afirmar ainda.", "n", 0, "cruzar"],
+["L", "Então temos um projeto de cópias, um mascarado que conhece o Gabriel e um comandante que sempre sabe de alguma coisa.", "n", 0, ""],
+["CM", "Lucas, sugiro que concentre sua atenção na missão.", "n", 0, "sim"],
+["L", "Estou concentrado. Só estou organizando minhas desconfianças.", "n", 0, ""],
+{"go": "h3_23", "n": "O Comandante não responde.", "dur": 110, "v": [60, 48, -48, 170], "para": [70, 48, -48, 140], "tempo": 110, "roll": -0.05},
+{"go": "h3_24", "n": "De repente, o sistema de segurança é ativado. Portas se fecham e robôs de defesa surgem.", "dur": 150, "v": [0, 70, -70, 360], "som": "ALERTA!"},
+{"go": "h3_25", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s3e=[
+{"go": "h3_26", "n": "Larissa consegue recuperar um arquivo adicional: uma lista de indivíduos associados ao Projeto Espelho.", "dur": 170, "v": [0, 60, -100, 300]},
+{"go": "h3_27", "n": "Entre os registros aparece uma identificação incompleta: E-01 — STATUS: ATIVO.", "dur": 160, "v": [0, 96, -130, 250]},
+{"go": "h3_28", "n": "Gabriel fica olhando para a tela.", "dur": 110, "v": [-30, 44, -34, 150], "para": [-24, 44, -46, 120], "tempo": 110},
+["G", "Ele está envolvido nisso.", "n", 0, "lider"],
+["L", "Agora precisamos descobrir por quê.", "n", 0, ""],
+{"go": "h3_29", "n": "As luzes se apagam. Uma tela acende no fim do corredor.", "dur": 130, "v": [40, 70, -90, 360], "som": "TSSK... TSSK..."},
+{"go": "h3_30", "n": "O Executor aparece sentado em uma cadeira, girando uma pequena peça tecnológica entre os dedos.", "dur": 190, "v": [80, 64, -100, 230]},
+["EX", "Vocês são realmente insistentes.", "n", 0, "cruzar"],
+["G", "Finalmente resolveu aparecer.", "n", 0, ""],
+["EX", "Eu estava esperando você terminar de brincar de investigador.", "n", 0, "sim"],
+["G", "O que você quer comigo?", "s", 0, "abre"],
+["EX", "Com você? Nada. Ainda.", "n", 0, "lider"],
+["L", "Esse \"ainda\" foi bastante desnecessário.", "n", 0, ""],
+["EX", "E você deve ser o engraçadinho do grupo.", "n", 0, "cruzar"],
+["L", "Finalmente alguém reconheceu meu talento.", "n", 0, ""],
+["EX", "Deve ser cansativo ser tão pouco útil.", "n", 0, "sim"],
+["L", "E deve ser cansativo usar uma máscara o tempo todo. Mas cada um tem seus problemas.", "n", 0, ""],
+{"go": "h3_31", "n": "O Executor se levanta.", "dur": 80, "v": [100, 66, -100, 230]},
+["EX", "Gabriel, quero ver se você é tão bom quanto dizem.", "n", 0, "lider"],
+{"go": "h3_32", "n": "Ele desaparece da tela e surge no corredor, bloqueando a passagem.", "dur": 130, "v": [20, 54, -44, 300], "som": "VUSH!"},
+{"go": "h3_33", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s3g=[
+{"go": "h3_34", "n": "Quando Gabriel parece conseguir vantagem, o Executor ativa um dispositivo e cria uma distração.", "dur": 130, "v": [0, 56, -44, 300], "som": "POF!"},
+["G", "Volta aqui!", "n", 0, "apontar"],
+["EX", "Até a próxima, Gabriel.", "n", 0, "cruzar"],
+{"go": "h3_35", "n": "O Executor escapa e deixa uma pequena peça tecnológica no chão. João recolhe o objeto.", "dur": 170, "v": [0, 40, -40, 260]},
+["X", "Você está bem?", "s", 0, "apontar"],
+["G", "Estou. Só não entendo como ele sabe tanto sobre mim.", "n", 0, "sim"],
+["L", "Talvez ele tenha assistido aos seus melhores momentos.", "n", 0, ""],
+["G", "Eu não tenho melhores momentos.", "n", 0, "lider"],
+["S", "Isso é verdade.", "n", 0, ""],
+["G", "Obrigado pelo apoio, Samuel.", "n", 0, "cruzar"],
+{"go": "h3_36", "n": "O grupo encontra uma área isolada. Há cápsulas vazias e registros de criaturas submetidas aos experimentos.", "dur": 190, "v": [0, 80, -110, 400], "para": [10, 52, -60, 300], "tempo": 180},
+{"go": "h3_37", "n": "Uma criatura ainda está presa em uma estrutura de contenção. Ela não ataca, mas parece assustada.", "dur": 140, "v": [80, 46, -70, 210]},
+["D", "Espera. Acho que ela está tentando pedir ajuda.", "n", 0, ""],
+["A", "Pode ser uma armadilha.", "n", 0, "sim"],
+["M", "Ou pode ser alguém que precisa de ajuda. Não vamos decidir sem observar.", "n", 0, ""],
+{"go": "h3_38", "n": "O grupo se aproxima com cuidado.", "dur": 100, "v": [20, 50, -56, 320]},
+{"go": "h3_39", "n": "A criatura começa a reagir ao sistema de segurança e várias unidades de contenção são ativadas.", "dur": 150, "v": [0, 66, -60, 380], "som": "ALERTA!"},
+{"go": "h3_40", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s3i=[
+{"go": "h3_41", "n": "O grupo consegue libertar a criatura. Ela foge por uma passagem lateral, mas deixa cair um pequeno dispositivo de identificação.", "dur": 180, "v": [30, 50, -60, 320]},
+{"go": "h3_42", "n": "João percebe que o símbolo é o mesmo dos arquivos do Projeto Espelho.", "dur": 110, "v": [20, 44, -40, 200]},
+["J", "Isso não é coincidência.", "n", 0, "lider"],
+["LA", "Não. Essa criatura também fazia parte do projeto.", "n", 0, ""],
+{"go": "h3_43", "n": "O grupo guarda o dispositivo para investigar depois.", "dur": 90, "v": [0, 50, -50, 300]},
+{"go": "h3_44", "n": "Larissa conecta a peça deixada pelo Executor ao computador. João consegue recuperar parte das informações.", "dur": 160, "v": [0, 60, -90, 320]},
+{"go": "h3_45", "n": "Surge um vídeo de um pesquisador explicando que o Projeto Espelho tinha uma finalidade maior: estudar indivíduos com capacidades especiais e desenvolver versões capazes de reproduzir suas habilidades. Quase todos os nomes foram apagados.", "dur": 240, "v": [0, 90, -130, 300], "som": "SHHH..."},
+["J", "Tem uma pasta chamada \"Correspondências\".", "n", 0, "cruzar"],
+["LA", "Abre.", "n", 0, ""],
+{"go": "h3_46", "n": "O arquivo contém registros de compatibilidade entre indivíduos. Um deles está associado ao código E-01.", "dur": 150, "v": [0, 90, -130, 270]},
+["G", "É ele.", "n", 0, "sim"],
+["D", "Mas por que alguém faria uma cópia de outra pessoa?", "s", 0, "abre"],
+["L", "Talvez para criar alguém que pudesse substituir essa pessoa.", "n", 0, "lider"],
+["S", "Substituir? Tipo quando a gente perde alguém no futebol e coloca outro?", "s", 0, ""],
+["I", "Samuel, pelo amor de Deus...", "n", 0, "pensar"],
+["S", "Ué, estou tentando entender!", "n", 0, "abre"],
+{"go": "h3_47", "n": "O Comandante interrompe a conversa.", "dur": 90, "v": [110, 52, -56, 250]},
+["CM", "Esses arquivos podem ser perigosos. Não devemos tirar conclusões precipitadas.", "n", 0, "sim"],
+["L", "Concordo. Mas também não devemos esconder informações.", "n", 0, ""],
+["CM", "Ninguém está escondendo nada.", "n", 0, "lider"],
+{"go": "h3_48", "n": "A resposta é rápida demais. Lucas percebe, mas não insiste.", "dur": 130, "v": [60, 48, -44, 220]},
+{"go": "h3_49", "n": "Uma mensagem aparece na tela: “ACESSO NÃO AUTORIZADO. REMOÇÃO DE ARQUIVOS INICIADA.”", "dur": 170, "v": [0, 90, -130, 280], "som": "PIIIM!"},
+{"go": "h3_50", "n": "JM invade o sistema.", "dur": 120, "v": [0, 90, -120, 300]},
+["JM", "Vocês realmente não sabem quando parar, não é?", "n", 0, ""],
+["LA", "Ah, pronto. Chegou o fiscal de computador.", "n", 0, "cruzar"],
+["JM", "Larissa, você continua sendo um problema.", "n", 0, ""],
+["LA", "E você continua sendo um antivírus com personalidade.", "n", 0, "sim"],
+{"go": "h3_51", "n": "JM não demonstra nenhuma reação.", "dur": 80, "v": [0, 100, -118, 230]},
+["L", "Alguém avisa para ele que rir não gasta internet.", "n", 0, ""],
+["JM", "Não estou aqui para conversar.", "n", 0, "lider"],
+{"go": "h3_52", "n": "A tela fica preta. Os sistemas do laboratório começam a entrar em colapso.", "dur": 170, "v": [0, 60, -60, 360], "som": "KRRRAK!"},
+{"go": "h3_53", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s3k=[
+{"go": "h3_54", "n": "O Squad vence e Larissa recupera parte dos arquivos.", "dur": 100, "v": [0, 56, -60, 320]},
+{"go": "h3_55", "n": "Antes de desaparecer, JM deixa uma mensagem.", "dur": 90, "v": [0, 90, -116, 300]},
+["JM", "Vocês não entendem o que estão procurando. E, quando entenderem, talvez seja tarde demais.", "n", 0, ""],
+["LA", "Nossa, que dramático. Parece vilão de novela.", "n", 0, "cruzar"],
+{"go": "h3_56", "n": "João e Larissa organizam as informações. O Projeto Espelho foi financiado por uma organização ainda não identificada. O Executor está diretamente relacionado aos experimentos. E há registros de comunicação entre a instalação e alguém que usa o título de Comandante.", "dur": 280, "v": [0, 80, -120, 320]},
+["G", "Se isso tem relação com o Executor, precisamos continuar investigando.", "n", 0, ""],
+["D", "Mas não podemos esquecer que ainda existem pessoas e criaturas envolvidas nisso.", "n", 0, "sim"],
+["J", "Temos informações suficientes para seguir por caminhos diferentes.", "n", 0, ""],
+["CM", "A prioridade deve ser encontrar os responsáveis pelo projeto.", "n", 0, "lider"],
+["L", "E descobrir por que o Executor parece conhecer o Gabriel melhor do que deveria.", "n", 0, ""],
+{"go": "h3_e2", "n": "", "escolha": "e2"},
+{"go": "h3_e2a", "n": "João e Larissa concentram os esforços nos registros e nas conexões da organização.", "se": ["e2", "A"], "dur": 130, "v": [0, 60, -90, 300]},
+{"go": "h3_e2b", "n": "Gabriel insiste em descobrir a ligação entre o mascarado e os experimentos.", "se": ["e2", "B"], "dur": 130, "v": [-40, 48, -40, 220]},
+{"go": "h3_57", "n": "Enquanto isso, uma passagem escondida se abre em uma área distante. A Vó dos Priminhos aparece diante de um objeto mágico.", "dur": 180, "v": [0, 64, -80, 330], "para": [0, 50, -72, 250], "tempo": 170},
+["VP", "Então era aqui que estavam escondendo isso...", "n", 0, "pensar"],
+{"go": "h3_58", "n": "Ela toca o objeto, que começa a emitir uma luz. Uma projeção de JM aparece.", "dur": 160, "v": [20, 70, -90, 310], "som": "FWOOOM!"},
+["JM", "Você não deveria estar aí.", "n", 0, ""],
+["VP", "E você não deveria ficar me dando ordens, meu filho.", "n", 0, "sim"],
+["JM", "O Comandante não vai gostar disso.", "n", 0, ""],
+["VP", "O Comandante que cuide dos próprios problemas. Eu tenho os meus.", "n", 0, "lider"],
+{"go": "h3_59", "n": "A Vó pega o objeto e desaparece por um portal mágico.", "dur": 150, "v": [-10, 56, -70, 280], "som": "VUMMM!"},
+["JM", "Isso vai complicar tudo.", "n", 0, ""],
+{"go": "h3_60", "n": "O Squad nem percebe o que aconteceu.", "dur": 100, "v": [0, 60, -80, 330]},
+{"go": "h3_61", "n": "O Squad consegue deixar a área principal da instalação. No pátio, o Executor está esperando. Há dispositivos espalhados pelo local.", "dur": 210, "v": [0, 80, -80, 460], "para": [20, 54, -50, 330], "tempo": 200},
+["EX", "Achei que vocês nunca fossem sair.", "n", 0, "cruzar"],
+["G", "Você está ficando insistente.", "n", 0, ""],
+["EX", "E você está ficando previsível.", "n", 0, "sim"],
+["L", "Vocês dois precisam resolver isso no casos de família. A gente tem outros compromissos.", "n", 0, ""],
+["EX", "Não se preocupe, engraçadinho. Você também vai ter sua vez.", "n", 0, "lider"],
+{"go": "h3_62", "n": "O Executor ativa os dispositivos. Criaturas experimentais saem de compartimentos escondidos.", "dur": 180, "v": [40, 66, -60, 420], "som": "KLANK!"},
+{"go": "h3_63", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s3m=[
+{"go": "h3_64", "n": "Durante o combate, o Executor observa Gabriel e faz uma provocação.", "dur": 100, "v": [30, 50, -46, 300]},
+["EX", "Você ainda acredita que sabe quem é?", "n", 0, ""],
+{"go": "h3_65", "n": "Gabriel fica momentaneamente desconcentrado.", "dur": 100, "v": [-30, 44, -30, 150], "para": [-30, 44, -30, 120], "tempo": 100, "roll": 0.05},
+["G", "Do que você está falando?!", "n", 0, "punho"],
+{"go": "h3_66", "n": "O Executor aproveita a distração e tenta escapar. Gabriel consegue alcançá-lo, mas o mascarado ativa uma barreira e desaparece.", "dur": 180, "v": [60, 56, -44, 340], "som": "VZZZT!"},
+{"go": "h3_67", "n": "O Squad vence as criaturas, mas não consegue capturar o Executor.", "dur": 110, "v": [0, 58, -46, 360]},
+{"go": "h3_68", "n": "O grupo retorna para a base. Gabriel está quieto, incomodado com as provocações.", "dur": 150, "v": [-20, 52, -46, 320]},
+{"go": "h3_69", "n": "Sarah se aproxima.", "dur": 80, "v": [-110, 48, -36, 210]},
+["X", "Você não precisa enfrentar tudo sozinho, pode contar comigo!", "n", 0, "abre"],
+["G", "Eu sei. Só quero entender por que ele age como se me conhecesse.", "n", 0, "sim"],
+["L", "Talvez ele seja seu fã número um.", "n", 0, ""],
+["G", "Lucas...", "n", 0, "pensar"],
+["L", "O quê? Pelo menos você tem um fã.", "n", 0, ""],
+["G", "Um fã que tenta me derrotar toda vez que aparece.", "n", 0, "cruzar"],
+["S", "Tem gente que demonstra carinho de um jeito estranho.", "n", 0, ""],
+["I", "Samuel, isso não é carinho!", "n", 0, "apontar"],
+["W", "Deixa ele. Está tentando encontrar o lado positivo da situação.", "n", 0, ""],
+{"go": "h3_e3", "n": "", "escolha": "e3"},
+{"go": "h3_e3a", "n": "Gabriel admite ao Squad que as provocações do Executor estão mexendo com ele.", "se": ["e3", "A"], "dur": 140, "v": [-60, 50, -40, 260]},
+{"go": "h3_e3b", "n": "Gabriel diz que está tudo bem e prefere resolver o problema sozinho.", "se": ["e3", "B"], "dur": 140, "v": [-90, 48, -40, 210]},
+{"go": "h3_70", "n": "O grupo ri. Gabriel finalmente relaxa um pouco.", "dur": 110, "v": [0, 52, -44, 340], "som": "KKKKKK!"},
+{"go": "h3_71", "n": "Do outro lado do transporte, João conversa com Larissa.", "dur": 80, "v": [168, 48, -42, 220]},
+["J", "Você conseguiu salvar todos os arquivos?", "s", 0, "apontar"],
+["LA", "Quase todos. Mas alguém acessou o sistema antes de nós.", "n", 0, ""],
+["J", "JM?", "s", 0, "abre"],
+["LA", "Provavelmente. Só que existe outra coisa...", "n", 0, "lider"],
+["J", "O quê?", "s", 0, ""],
+["LA", "Os registros mostram que o Projeto Espelho não foi encerrado. Ele continua funcionando.", "n", 0, ""],
+{"go": "h3_72", "n": "Na base, o Comandante recebe o grupo.", "dur": 120, "v": [0, 60, -60, 340]},
+["CM", "Vocês fizeram um bom trabalho. Conseguimos informações importantes.", "n", 0, "lider"],
+["L", "E também descobrimos que nosso mascarado favorito está envolvido em um projeto de duplicação.", "n", 0, ""],
+["CM", "Precisamos ter cuidado. Não sabemos até onde isso pode chegar.", "n", 0, "cruzar"],
+["G", "Eu quero encontrar o Executor novamente.", "n", 0, ""],
+["CM", "Teremos essa oportunidade. Mas não podemos agir por impulso.", "n", 0, "sim"],
+["D", "Só de pensar meu joelho já está doendo.", "n", 0, ""],
+["J", "Precisamos entender por que o Projeto Espelho continua ativo.", "n", 0, "lider"],
+{"go": "h3_73", "n": "O Comandante apresenta uma nova localização encontrada nos arquivos. É uma estrutura muito maior, chamada Complexo Central.", "dur": 190, "v": [0, 100, -140, 320]},
+["CM", "Se os registros estiverem corretos, é lá que encontraremos as respostas.", "n", 0, ""],
+["L", "Mais um lugar abandonado?", "s", 0, "abre"],
+["S", "Espero que pelo menos tenha uma lanchonete.", "n", 0, ""],
+["A", "Você acha que tem lanchonete em laboratório secreto?", "s", 0, ""],
+["S", "Depois de tudo que aconteceu, eu não duvido de mais nada.", "n", 0, ""],
+{"go": "h3_74", "n": "Todos riem.", "dur": 90, "v": [0, 52, -44, 340], "som": "KKKKKK!"},
+["CM", "Preparem-se. Nossa próxima missão será mais perigosa.", "n", 0, "lider"],
+{"go": "h3_75", "n": "A câmera se afasta enquanto o Squad começa a se preparar.", "dur": 170, "v": [0, 56, -50, 300], "para": [0, 80, -60, 460], "tempo": 160},
+{"go": "h3_76", "n": "Em uma sala escura, JM está diante de vários monitores. A Vó dos Priminhos aparece com o objeto mágico que roubou da instalação.", "dur": 190, "v": [0, 70, -90, 360], "para": [-10, 54, -64, 260], "tempo": 180},
+{"go": "h3_77", "n": "JM se vira para ela.", "dur": 60, "v": [0, 54, -70, 230]},
+["JM", "Você não deveria ter levado aquilo.", "n", 0, ""],
+["VP", "E você não deveria ficar tão preocupado com as minhas coisas.", "n", 0, "cruzar"],
+["JM", "O Comandante vai exigir explicações.", "n", 0, ""],
+["VP", "Eu não trabalho para ele.", "n", 0, "sim"],
+["JM", "Então por que continua ajudando?", "n", 0, "abre"],
+["VP", "Porque nossos objetivos coincidem... por enquanto.", "n", 0, "lider"],
+{"go": "h3_78", "n": "A Vó observa uma imagem de Gabriel.", "dur": 110, "v": [-30, 80, -110, 240]},
+["VP", "E aquele rapaz ainda não sabe de nada?", "n", 0, ""],
+["JM", "Não. Mas o Executor está começando a perder a paciência.", "n", 0, "cruzar"],
+["VP", "Ótimo. Quero ver até onde essa brincadeira vai.", "n", 0, ""],
+{"go": "h3_79", "n": "Uma porta se abre. O Executor entra.", "dur": 150, "v": [80, 56, -70, 300], "som": "KRRRNK..."},
+["EX", "Já terminaram de falar de mim?", "n", 0, ""],
+["JM", "Você deveria ter eliminado os arquivos.", "n", 0, ""],
+["EX", "Eu tinha outros assuntos para resolver.", "n", 0, "lider"],
+["VP", "Assuntos pessoais, imagino.", "n", 0, ""],
+["EX", "Cuide da sua vida, velha.", "n", 0, "cruzar"],
+["VP", "Olha como fala comigo, menino!", "n", 0, "abre"],
+{"go": "h3_80", "n": "JM permanece em silêncio.", "dur": 90, "v": [10, 60, -84, 190]},
+["JM", "Vocês dois são um problema.", "n", 0, "sim"],
+{"go": "h3_81", "n": "O Executor olha para a imagem de Gabriel.", "dur": 120, "v": [0, 80, -110, 250], "para": [-16, 86, -112, 180], "tempo": 110},
+["EX", "Na próxima vez, não vou deixar você escapar.", "n", 0, ""],
+{"go": "h3_82", "n": "De volta à base, João e Larissa revisam as câmeras do centro de pesquisa e descobrem que a Vó dos Priminhos levou um objeto misterioso da instalação.", "dur": 220, "v": [0, 60, -90, 320]},
+{"go": "h3_e4", "n": "", "escolha": "e4"},
+{"go": "h3_e4a", "n": "Bianca e Emily tentam descobrir o que a Vó está planejando.", "se": ["e4", "A"], "dur": 140, "v": [0, 50, -50, 310]},
+{"go": "h3_e4b", "n": "João e Larissa procuram descobrir de onde o objeto veio e quem o construiu.", "se": ["e4", "B"], "dur": 140, "v": [0, 56, -70, 230]},
+{"go": "h3_83", "n": "A tela escurece.", "dur": 80, "v": [0, 60, -60, 200]},
+{"go": "h3_84", "n": "Em uma sala luxuosa, uma figura observa as imagens da missão do Squad. Ao seu lado estão dois lobos: um branco e outro preto.", "dur": 220, "v": [0, 66, -80, 380], "para": [0, 56, -60, 260], "tempo": 210},
+{"go": "h3_85", "n": "A figura pausa a gravação no momento em que Gabriel enfrenta o Executor.", "dur": 130, "v": [0, 84, -110, 220], "som": "CLIC!"},
+["FM", "Interessante...", "n", 0, "pensar"],
+{"go": "h3_86", "n": "O lobo branco se aproxima da tela.", "dur": 130, "v": [-20, 40, -60, 200]},
+["FM", "Eles estão começando a fazer as perguntas certas.", "n", 0, ""],
+{"go": "h3_87", "n": "A figura muda a imagem e observa Lucas.", "dur": 130, "v": [0, 90, -120, 200]},
+["FM", "Mas ainda não entenderam o que estão procurando.", "n", 0, "cruzar"],
+{"go": "h3_88", "n": "O lobo preto rosna.", "dur": 120, "v": [34, 24, -30, 110], "som": "GRRRRR...", "roll": -0.05},
+["FM", "Calma. Cada coisa no seu tempo.", "n", 0, ""],
+{"go": "h3_89", "n": "A câmera se aproxima da figura, mas seu rosto continua escondido.", "dur": 170, "v": [0, 46, -40, 150], "para": [0, 50, -40, 86], "tempo": 170},
+["FM", "O passado sempre encontra uma maneira de voltar.", "n", 0, "sim"],
+{"go": "h3_90", "n": "", "dur": 180, "v": [0, 60, -60, 200]}
+];
+const c3a=s2p(R_s3a,13),c3c=s2p(R_s3c,14),c3e=s2p(R_s3e,15),c3g=s2p(R_s3g,16),c3i=s2p(R_s3i,17),c3k=s2p(R_s3k,18),c3m=()=>abrirHQ(R_s3m,CAPS_S2,fimCapituloH3,fimCapituloH3);
+Object.assign(ETAPAS,{s3a:[9,R_s3a,c3a],s3b:[9,null,()=>lutaS2_(13)],s3c:[9,R_s3c,c3c],s3d:[9,null,()=>lutaS2_(14)],s3e:[9,R_s3e,c3e],s3f:[9,null,()=>lutaS2_(15)],s3g:[9,R_s3g,c3g],s3h:[9,null,()=>lutaS2_(16)],s3i:[9,R_s3i,c3i],s3j:[9,null,()=>lutaS2_(17)],s3k:[9,R_s3k,c3k],s3l:[9,null,()=>lutaS2_(18)],s3m:[9,R_s3m,c3m]});
+const cap3Saga=()=>TESTE||!!(extra&&(extra.saga2||extra.saga3))||!!(ponto2&&ponto2.e.startsWith('s3'));
+function fimCapituloH3(){
+ fecharHQ();ponto2=null;extra.saga3=true;salvar();mostrarMoedas();
+ const n=['e2','e3','e4'].filter(k=>escolhaFeita(k)).length;
+ tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 3 · O Passado Oculto</p><h2>CONTINUA...</h2>'+(n?'<p class="premio">📝 Suas decisões foram registradas.</p>':''));menu.classList.add('epilogo');
+ som([196,262,330,392],2);botao('Ver o capítulo de novo',c3a);botao('Menu principal',inicio);conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
 // zerar a história no Difícil = concluir os capítulos 1 a 6 nessa dificuldade
 function zerouNoDificil(c){if(nivel!='dificil'||!extra)return;if(!extra.dif.includes(c))extra.dif.push(c);salvar();
  if([1,2,3,4,5,6].every(n=>extra.dif.includes(n))&&libertar(VAZIO)){avisos.push('🌑 O Vazio se abriu: Eder desbloqueado!');mostrarAvisos()}}
@@ -6843,7 +7291,7 @@ function assentar(){
 function limparExtra(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),o=e&&typeof e=='object'?e:{},d=o.dia&&typeof o.dia=='object'?o.dia:{};
  return{cont:Object.fromEntries(['vitoria','ult','combo','bloq','invicto','perfeito','torre','torneio','missao'].map(k=>[k,n(o.cont&&o.cont[k])])),
   feitas:Array.isArray(o.feitas)?[...new Set(o.feitas.filter(x=>typeof x=='string'&&/^[a-z0-9]{1,12}$/.test(x)))]:[],
-  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,saga2:!!o.saga2,escolhas:Object.fromEntries(['e1'].map(k=>[k,o.escolhas&&o.escolhas[k]]).filter(x=>x[1]=='A'||x[1]=='B')),dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5,6].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>[0,1,11,12].includes(k)))]:[],
+  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,saga2:!!o.saga2,saga3:!!o.saga3,escolhas:Object.fromEntries(['e1'].map(k=>[k,o.escolhas&&o.escolhas[k]]).filter(x=>x[1]=='A'||x[1]=='B')),dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5,6].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>[0,1,11,12].includes(k)))]:[],
   rec:Object.fromEntries(['sob','pen','cor','pon'].map(k=>[k,n(o.rec&&o.rec[k])])),
   album:o.album?{ids:Array.isArray(o.album.ids)?[...new Set(o.album.ids.filter(x=>typeof x=='string'&&/^(p([0-9]|1[0-9]|2[0-4])|f[1-6])$/.test(x)))]:[],pac:n(o.album.pac),premio:!!o.album.premio}:{ids:[],pac:2,premio:false}}}
 const soma_=(m,k)=>Object.values(est[m]).reduce((a,l)=>a+l[k],0);
@@ -6884,6 +7332,7 @@ CONQUISTAS.push(['al10','📒','Colecionador','Junte 10 figurinhas no Álbum',10
  ['alt','🌟','Álbum completo','Complete o Álbum do Squad',31,()=>extra.album.ids.length,500]);
 CONQUISTAS.push(['loja','🛍️','Zerou a loja','Compre todos os itens da Loja',SKINS.filter(k=>!k.historia).length+Object.keys(PRECO).length+Object.keys(PRECO_MAPA).length,()=>itensDaLoja().filter(Boolean).length,500]);
 CONQUISTAS.push(['h7','🦸','De volta ao treino','Conclua o Capítulo 2 da Saga dos Heróis',1,()=>extra.saga2?1:0,200]);
+CONQUISTAS.push(['h8','🗂️','O que ficou para trás','Conclua o Capítulo 3 da Saga dos Heróis',1,()=>extra.saga3?1:0,200]);
 // a última: todas as outras. Fica no fim da lista para ser conferida depois delas
 CONQUISTAS.push(['tudo','🐐','Lenda do Squad','Complete todas as outras conquistas',CONQUISTAS.length,()=>CONQUISTAS.filter(c=>c[0]!='tudo'&&extra.feitas.includes(c[0])).length,1000]);
 // aviso rápido do que foi conquistado fora de uma luta
