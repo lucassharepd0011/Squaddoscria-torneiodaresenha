@@ -541,7 +541,7 @@ const P=[
 // chefes: aparecem bloqueados e só são liberados ao serem vencidos na Torre. Para um novo boss, acrescente o índice aqui.
 const CHEFES=[8,17,23];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
-const PRECO={9:1500,11:2000,13:1800,14:2200,15:2500,18:3000,19:2500};
+const PRECO={9:1500,11:2000,13:1800,14:2200,15:2500,18:3000,19:2500,25:3000,28:3000};
 // liberados digitando um código na tela de personagens (sem diferenciar maiúsculas, acentos ou vírgulas)
 const CODIGOS={'meu fi meu fi':20,joycexriquelme:21,'verde verde':22};
 const porCodigo=i=>Object.values(CODIGOS).includes(i);
@@ -1182,7 +1182,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='29/12 · 23h20';
+const VERSAO='29/12 · 23h25';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -5743,8 +5743,8 @@ function fimLutaS2(w){
   [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaS2_(n):seguir],['Menu principal',inicio]]);
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 function fimCapituloS2(){
- fecharHQ();ponto=null;const novos=[25,26,27,28].filter(i=>libertar(i));salvar();mostrarMoedas();
- tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 1 · Uma Nova Realidade</p><h2>CONTINUA...</h2>'+(novos.length?'<p class="premio">🔓 DOUGLAS, WALBER, BIANCA E LARISSA DESBLOQUEADOS!</p>':''));menu.classList.add('epilogo');
+ fecharHQ();ponto=null;const novos=[26,27].filter(i=>libertar(i));salvar();mostrarMoedas();
+ tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 1 · Uma Nova Realidade</p><h2>CONTINUA...</h2>'+(novos.length?'<p class="premio">🔓 WALBER E BIANCA DESBLOQUEADOS!</p><p class="premio">🛒 Douglas e Larissa já podem ser comprados na Loja.</p>':''));menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Ver o capítulo de novo',ETAPAS.s1a[2]);botao('Menu principal',inicio)}
 Object.assign(GATILHOS,{
  s2_1(){cenaS2(1,'praca',{},'t','PRAÇA CENTRAL','Universo dos Super-Heróis');HQ.breu=1},
@@ -6916,7 +6916,7 @@ function escolher(){
   if(porCodigo(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Desbloqueie com um código';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
   if(i==VAZIO&&trancado(i)){pg.classList.add('trancado');pg.style.setProperty('--cor','#4a3a66');pg.innerHTML='<div class="quem vazio"></div><div class="dados"><h3>???</h3><p class="frase">Somente o vazio.</p></div>';ok.textContent='🔒 Zere a história no Difícil';ok.disabled=true}
-  if(i>=SAGA2&&trancado(i)){pg.classList.add('trancado');pg.style.setProperty('--cor','#4a3a66');pg.innerHTML='<div class="quem vazio"></div><div class="dados"><h3>???</h3><p class="frase">Saga dos Heróis.</p></div>';ok.textContent=(i<29?'🔒 Conclua o Capítulo 1 da Saga dos Heróis':'🔒 Em breve: Saga dos Heróis');ok.disabled=true}
+  if(i>=SAGA2&&!PRECO[i]&&trancado(i)){pg.classList.add('trancado');pg.style.setProperty('--cor','#4a3a66');pg.innerHTML='<div class="quem vazio"></div><div class="dados"><h3>???</h3><p class="frase">Saga dos Heróis.</p></div>';ok.textContent=(i<29?'🔒 Conclua o Capítulo 1 da Saga dos Heróis':'🔒 Em breve: Saga dos Heróis');ok.disabled=true}
   ok.onclick=()=>{sel.push(i);if(sobre)iniciarSobre(i);else if(torneio)iniciarTorneio(i);else if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
     const rotulo=t=>ok.innerHTML=t+' '+preco+' '+MOEDA_IMG;rotulo('🔒 Comprar por');
     ok.onclick=()=>{clique();if(!TESTE&&moedas<preco){ok.textContent='Faltam '+(preco-moedas)+' Squad Coin';delete ok.dataset.ok;return}
