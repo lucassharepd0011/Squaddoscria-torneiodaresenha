@@ -494,44 +494,48 @@ kbd{display:inline-block;font:700 12px system-ui,sans-serif;background:#fff;colo
 @keyframes entraD{0%{transform:translateX(105%)}8%,92%{transform:none;opacity:1}100%{transform:translateX(105%);opacity:0}}
 @keyframes estoura{0%{transform:scale(2.2);opacity:0}8%,90%{transform:none;opacity:1}100%{transform:scale(.96);opacity:0}}
 
-/* seleção de capítulos */
+/* seleção de capítulos: arraste para o lado; tudo em coluna, para nada ficar um em cima do outro */
 #menu.tt{display:block!important;padding:0;overflow:hidden;background:#07060c}
-#tt{position:absolute;inset:0;text-align:left;color:#fff;overflow:hidden}
-#tt-arte{position:absolute;top:0;right:0;height:88%;aspect-ratio:16/9;background:center right/cover no-repeat;animation:tt-surge .5s ease-out both;-webkit-mask:linear-gradient(90deg,transparent,#000 22%),linear-gradient(0deg,transparent,#000 28%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 22%),linear-gradient(0deg,transparent,#000 28%);mask-composite:intersect}
+#tt{position:absolute;inset:0;display:flex;flex-direction:column;text-align:left;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+ padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+#tt-arte{position:absolute;inset:0 0 0 auto;width:max(80%,100vh*16/9);background:center right/cover no-repeat;animation:tt-surge .45s ease-out both;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%);transition:translate .15s}
 #tt-arte.fechado{filter:brightness(.28) grayscale(1) blur(7px)}
 @keyframes tt-surge{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
-#tt-sombra{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,4,10,.9) 0,rgba(5,4,10,.6) 30%,rgba(5,4,10,0) 56%),linear-gradient(0deg,rgba(5,4,10,.95) 0,rgba(5,4,10,.6) 20%,rgba(5,4,10,0) 40%)}
-#tt-info{position:absolute;left:max(26px,env(safe-area-inset-left));top:max(52px,9vh);width:min(440px,50vw)}
-.tt-num{font-size:clamp(13px,2.2vw,20px);color:#c9c6d6}
-#tt-info h2{margin:2px 0 6px;font-size:clamp(22px,4.2vw,46px);line-height:1.05;font-weight:400;letter-spacing:0;text-align:left;color:#fff;text-shadow:0 2px 10px #000;-webkit-text-stroke:0;background:none;transform:none;padding:0}
-.tt-estado{font-size:clamp(10px,1.3vw,13px);letter-spacing:1.5px;color:#a9a5bb;font-weight:700}
-#tt-acoes{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:clamp(10px,3vh,26px)}
-#menu#menu#menu#menu #tt#tt button{margin:0!important;font-family:inherit!important;font-style:normal!important;text-transform:none!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;animation:none!important;-webkit-text-stroke:0!important;letter-spacing:0;min-height:0!important;width:auto;cursor:pointer;line-height:1.2!important;clip-path:none!important;filter:none!important}
+@keyframes tt-lado{from{opacity:0;translate:var(--de,40px) 0}to{opacity:1;translate:0 0}}
+#tt-sombra{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,4,10,.92) 0,rgba(5,4,10,.62) 32%,rgba(5,4,10,0) 58%),linear-gradient(0deg,rgba(5,4,10,.85) 0,rgba(5,4,10,0) 24%),linear-gradient(180deg,rgba(5,4,10,.6) 0,rgba(5,4,10,0) 20%)}
+#tt-abas,#tt-info,#tt-rodape{position:relative}
+#tt-abas{display:flex;gap:20px;flex:none;padding-right:130px}
+#tt-info{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;width:min(460px,52vw)}
+#tt-info.entra_{animation:tt-lado .3s ease-out}
+.tt-num{font-size:clamp(12px,min(2.2vw,4.6vh),20px);color:#c9c6d6}
+#menu #tt-info h2{margin:2px 0 6px;font-size:clamp(19px,min(4.2vw,8.5vh),46px);line-height:1.08;font-weight:400;letter-spacing:0;text-align:left;text-transform:none;white-space:normal;color:#fff;text-shadow:0 2px 10px #000;-webkit-text-stroke:0;background:none;transform:none;padding:0}
+.tt-estado{font-size:clamp(10px,1.3vw,13px);line-height:1.3;letter-spacing:1.2px;color:#b6b2c8;font-weight:700}
+#tt-acoes{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:clamp(8px,3.5vh,26px)}
+#menu#menu#menu#menu #tt#tt button{margin:0!important;font-family:inherit!important;font-style:normal!important;text-transform:none!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;animation:none!important;-webkit-text-stroke:0!important;letter-spacing:0;min-height:0!important;width:auto;cursor:pointer;line-height:1.2!important;clip-path:none!important;filter:none!important;white-space:nowrap}
 #menu#menu#menu#menu #tt#tt button::before,#menu#menu#menu#menu #tt#tt button::after{display:none}
-#menu#menu#menu#menu #tt#tt .tt-ir{background:#fff!important;color:#111!important;border:2px solid #fff!important;border-radius:4px!important;padding:11px 34px!important;font-size:clamp(14px,1.8vw,19px)!important;font-weight:800!important;min-width:min(270px,34vw)}
-#menu#menu#menu#menu #tt#tt .tt-sec,#menu#menu#menu#menu #tt#tt .tt-nivel{background:rgba(10,8,18,.7)!important;color:#fff!important;border:2px solid #ffffffaa!important;border-radius:4px!important;padding:10px 18px!important;font-size:clamp(13px,1.6vw,17px)!important;font-weight:700!important}
+#menu#menu#menu#menu #tt#tt .tt-ir{background:#fff!important;color:#111!important;border:2px solid #fff!important;border-radius:4px!important;padding:clamp(8px,2.6vh,13px) 30px!important;font-size:clamp(14px,1.8vw,19px)!important;font-weight:800!important;min-width:min(270px,34vw)}
+#menu#menu#menu#menu #tt#tt .tt-sec,#menu#menu#menu#menu #tt#tt .tt-nivel{background:rgba(10,8,18,.7)!important;color:#fff!important;border:2px solid #ffffffaa!important;border-radius:4px!important;padding:clamp(8px,2.4vh,11px) 16px!important;font-size:clamp(13px,1.6vw,17px)!important;font-weight:700!important}
 #menu#menu#menu#menu #tt#tt .tt-nivel:hover,#menu#menu#menu#menu #tt#tt .tt-nivel:active,#menu#menu#menu#menu #tt#tt #tt-acoes button.foco{background:#fff!important;color:#111!important;border-color:#ffd23f!important;outline:3px solid #ffd23f!important}
-#tt-baixo{position:absolute;left:0;right:0;bottom:0;padding:0 max(14px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-#tt-abas{display:flex;gap:20px;padding:0 12px}
-#menu#menu#menu#menu #tt#tt .tt-aba{background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:#8d8a9c!important;font-size:clamp(11px,1.4vw,14px)!important;font-weight:800!important;letter-spacing:1px;padding:6px 0 4px!important}
+#menu#menu#menu#menu #tt#tt .tt-aba{background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:#9a97aa!important;font-size:clamp(12px,1.5vw,15px)!important;font-weight:800!important;letter-spacing:1px;padding:8px 0 5px!important}
 #menu#menu#menu#menu #tt#tt .tt-aba.on{color:#fff!important;border-bottom-color:#fff!important}
-#tt-fita{display:flex;gap:10px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none;touch-action:pan-x;position:relative}
-#tt-fita::-webkit-scrollbar{display:none}
-#menu#menu#menu#menu #tt#tt .tt-cap{flex:0 0 clamp(104px,14vw,200px);background:none!important;border:0!important;padding:0!important;border-radius:0!important;color:#8d8a9c!important}
-.tt-mini{display:block;position:relative;aspect-ratio:16/9;background:center right/cover;border:2px solid #ffffff22;filter:brightness(.6)}
-.tt-mini i,.tt-mini em{position:absolute;font-style:normal}
-.tt-mini i{right:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#000b;color:#7dff9b;font-size:11px;line-height:17px;text-align:center}
-.tt-mini em{inset:0;display:flex;align-items:center;justify-content:center;font-size:20px}
-.tt-cap.fechado .tt-mini{filter:grayscale(1);box-shadow:inset 0 0 0 100px #000b}
-.tt-leg{display:block;text-align:center;font-size:clamp(10px,1.3vw,13px);padding-top:3px}
-#menu#menu#menu#menu #tt#tt .tt-cap.on{color:#fff!important}
-.tt-cap.on .tt-mini{border-color:#fff;filter:none}
-.tt-cap.fechado.on .tt-mini{filter:grayscale(1);box-shadow:inset 0 0 0 100px #0008}
-#tt-rodape{display:flex;align-items:center;gap:22px;padding:2px 12px 0;font-size:12px;color:#8d8a9c;white-space:pre}
-#menu#menu#menu#menu #tt#tt #tt-voltar{background:none!important;border:0!important;color:#d6d3e2!important;font-size:13px!important;font-weight:700!important;padding:6px 10px 4px 0!important}
+#tt-rodape{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+#menu#menu#menu#menu #tt#tt #tt-voltar{justify-self:start;background:none!important;border:0!important;color:#d6d3e2!important;font-size:14px!important;font-weight:700!important;padding:8px 10px 8px 0!important}
 #tt-voltar b{display:inline-block;width:19px;height:19px;border:2px solid currentColor;border-radius:50%;text-align:center;line-height:15px;margin-right:4px}
-@media (orientation:landscape) and (max-height:430px){#tt-info{top:max(14px,5vh)}#tt-fita{padding-top:5px}#menu#menu#menu#menu #tt#tt .tt-cap{flex-basis:108px}}
-@media (orientation:portrait){#tt-acoes{flex-wrap:wrap!important}#tt-arte{left:0;height:auto;aspect-ratio:auto;bottom:36%;background-position:70% center}#tt-sombra{background:linear-gradient(0deg,#05040a 40%,rgba(5,4,10,0) 66%)}#tt-info{top:auto;bottom:178px;width:auto;right:20px}#tt-rodape span{display:none}}
+#tt-nav{display:flex;align-items:center;gap:12px}
+#menu#menu#menu#menu #tt#tt .tt-seta{width:38px;height:34px;background:#0009!important;border:1px solid #ffffff55!important;border-radius:6px!important;color:#fff!important;font-size:22px!important;line-height:1!important;padding:0!important}
+#menu#menu#menu#menu #tt#tt .tt-seta:disabled{opacity:.25}
+#tt-pontos{display:flex;align-items:center;gap:7px}
+#tt-pontos i{width:8px;height:8px;border-radius:5px;background:#ffffffaa;cursor:pointer;transition:width .2s}
+#tt-pontos i.fechado{background:#ffffff38}
+#tt-pontos i.on{width:22px;background:#fff}
+#tt-rodape span{justify-self:end;font-size:11px;color:#8d8a9c;text-align:right}
+/* o nome da música fica no canto de cima e só aparece na tela inicial, onde não há título para ele cobrir */
+body:not(:has(#menu.inicio)) #aba-musica{display:none}
+body.com-aba:not(:has(#menu.inicio)) #moedas{margin-top:0}
+body.com-aba:not(:has(#menu.inicio)) #secoes-loja{margin-top:8px}
+@media (orientation:portrait){#tt-arte{left:0;width:auto;bottom:34%;-webkit-mask:linear-gradient(0deg,transparent,#000 30%);mask:linear-gradient(0deg,transparent,#000 30%)}#tt-info{width:auto;justify-content:flex-end;padding-bottom:16px}#tt-rodape span{display:none}#tt-abas{padding-right:80px;gap:14px}}
+/* menu da conta: nomes compridos cabem inteiros no botão, sem passar um por cima do outro */
+#menu#menu#menu #extras#extras button{font-size:11px!important;line-height:1.15!important;letter-spacing:0!important;padding:5px 3px!important;min-height:40px!important;height:auto!important;white-space:normal!important;overflow:visible!important}
 </style></head><body>
 <canvas id="jogo"></canvas><div id="ctl"></div><div id="menu"></div>
 <div id="carregando" style="position:fixed;inset:0;z-index:9;background:#1b1038;color:#fff3d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui,sans-serif">
@@ -1298,7 +1302,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 14h40';
+const VERSAO='30/12 · 14h55';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2662,27 +2666,41 @@ function telaTT(saga,cap,dificuldade){
  const lista=TT_SAGAS[saga].caps.filter(c=>c!='pc'||ttAberto(c));
  if(cap===undefined){const p=saga?ponto2:ponto;cap=p?ETAPAS[p.e][0]:lista.filter(c=>c!='pc'&&ttAberto(c)).pop();if(cap===undefined)cap=lista[0]}
  TT={saga,cap,lista,dif:!!dificuldade};
- tela('<div id="tt"><div id="tt-arte"></div><div id="tt-sombra"></div><div id="tt-info"></div><div id="tt-baixo"><div id="tt-abas"></div><div id="tt-fita"></div><div id="tt-rodape"></div></div></div>');
+ tela('<div id="tt"><div id="tt-arte"></div><div id="tt-sombra"></div><div id="tt-abas"></div><div id="tt-info"></div><div id="tt-rodape"></div></div>');
  menu.classList.add('tt');
  const abas=$('#tt-abas');
  TT_SAGAS.forEach((x,n)=>{const b=document.createElement('button');b.className='tt-aba'+(n==saga?' on':'');b.textContent=(n&&!ttSagaAberta()?'🔒 ':'')+x.nome;b.onclick=()=>{clique();telaTT(n)};abas.append(b)});
- lista.forEach(c=>{const b=document.createElement('button'),ok=ttAberto(c);b.className='tt-cap'+(ok?'':' fechado');b.dataset.c=c;
-  b.innerHTML='<span class="tt-mini" style="background-image:url('+ttArte(c)+')">'+(ok?(c!='pc'&&ttFeito(c)?'<i>✓</i>':''):'<em>🔒</em>')+'</span><span class="tt-leg">'+ttNumero(c)+'</span>';
-  b.onclick=()=>{clique();ttEscolher(c)};$('#tt-fita').append(b)});
- const r=$('#tt-rodape'),v=document.createElement('button');v.id='tt-voltar';v.innerHTML='<b>‹</b> Voltar';v.onclick=()=>{clique();TT.dif?(TT.dif=false,ttInfo()):modos()};r.append(v);
- if(PC){const t=document.createElement('span');t.textContent='← → capítulo   ·   ↑ ↓ saga   ·   Enter começar   ·   Esc voltar';r.append(t)}
+ const r=$('#tt-rodape'),novo_=(t,id,cls,fn)=>{const x=document.createElement(t);if(id)x.id=id;if(cls)x.className=cls;if(fn)x.onclick=()=>{clique();fn()};return x};
+ const v=novo_('button','tt-voltar','',()=>{TT.dif?(TT.dif=false,ttInfo()):modos()});v.innerHTML='<b>‹</b> Voltar';
+ const nav=novo_('div','tt-nav'),ant=novo_('button','tt-ant','tt-seta',()=>ttPasso(-1)),prox=novo_('button','tt-prox','tt-seta',()=>ttPasso(1)),pts=novo_('div','tt-pontos');ant.textContent='‹';prox.textContent='›';
+ lista.forEach(c=>{const p=novo_('i','',ttAberto(c)?'':'fechado');p.dataset.c=c;p.onclick=()=>{clique();ttEscolher(c)};pts.append(p)});
+ nav.append(ant,pts,prox);
+ const dica=novo_('span');dica.textContent=PC?'← → capítulo · ↑ ↓ saga · Enter':'arraste para o lado';
+ r.append(v,nav,dica);
+ ttArrastar($('#tt'));
  ttEscolher(cap,true)}
+const ttPasso=d=>{const i=TT.lista.indexOf(TT.cap),n=Math.max(0,Math.min(TT.lista.length-1,i+d));if(n!=i){ttEscolher(TT.lista[n]);const x=$('#tt-info');x.style.setProperty('--de',d*40+'px');x.classList.remove('entra_');void x.offsetWidth;x.classList.add('entra_')}};
+// arrastar a tela para o lado troca de capítulo (a arte acompanha o dedo)
+function ttArrastar(el){
+ let x0=null,y0=0,arrastou=false;const arte=$('#tt-arte');
+ el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;arrastou=false});
+ el.addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(e.clientY-y0)){arrastou=true;arte.style.translate=Math.max(-90,Math.min(90,dx*.5))+'px 0'}});
+ const solta=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;arte.style.translate='';if(arrastou&&Math.abs(dx)>45)ttPasso(dx<0?1:-1)};
+ el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta);el.addEventListener('pointerleave',solta);
+ // quem arrastou não queria apertar o botão onde o dedo começou
+ el.addEventListener('click',e=>{if(arrastou){e.stopPropagation();e.preventDefault();arrastou=false}},true)}
 function ttEscolher(c,manter){
  TT.cap=c;if(!manter)TT.dif=false;
  const a=$('#tt-arte');a.style.backgroundImage='url('+ttArte(c)+')';a.className=ttAberto(c)?'':'fechado';
  a.style.animation='none';void a.offsetWidth;a.style.animation='';
- document.querySelectorAll('.tt-cap').forEach(b=>{const on=b.dataset.c==String(c);b.classList.toggle('on',on);if(on){const f=$('#tt-fita');f.scrollLeft=b.offsetLeft-(f.clientWidth-b.offsetWidth)/2}});
+ document.querySelectorAll('#tt-pontos i').forEach(p=>p.classList.toggle('on',p.dataset.c==String(c)));
+ const i=TT.lista.indexOf(c);$('#tt-ant').disabled=i==0;$('#tt-prox').disabled=i==TT.lista.length-1;
  ttInfo()}
 function ttInfo(){
  const c=TT.cap,ok=ttAberto(c),p=ttSalvo(c),box=$('#tt-info');
  let estado_=!ok?(TT.saga&&!ttSagaAberta()?'🔒 ZERE A SAGA DO VAZIO':'🔒 CONCLUA O CAPÍTULO ANTERIOR'):p?'EM ANDAMENTO · '+(p.t||'do começo')+' · '+NIVEIS[p.n].nome:c=='pc'?'DESBLOQUEADA':ttFeito(c)?'✓ CONCLUÍDO':'DISPONÍVEL';
  box.innerHTML='<div class="tt-num">'+ttNumero(c)+'</div><h2></h2><div class="tt-estado"></div><div id="tt-acoes"></div>';
- box.querySelector('h2').textContent=ok||c==0||c==7?ttTitulo(c):'???';box.querySelector('.tt-estado').textContent=TT.dif?'ESCOLHA A DIFICULDADE DAS LUTAS':estado_;
+ box.querySelector('h2').textContent=ok||c==0||c==7?ttTitulo(c):'???';box.querySelector('.tt-estado').textContent=TT.dif&&ok?'ESCOLHA A DIFICULDADE DAS LUTAS':estado_;
  const ac=$('#tt-acoes'),bt=(t,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=()=>{clique();fn()};ac.append(b);return b};
  if(!ok)return;
  if(c=='pc'){bt('Assistir','tt-ir',cenaPos);return}
@@ -2693,8 +2711,8 @@ function ttInfo(){
 function ttComecar(c,k){treino=false;nivel=k;ligar();if(c)ETAPAS[INICIO_CAP[c]][2]();else abertura()}
 addEventListener('keydown',ev=>{
  if(!TT||menu.style.display=='none'||!menu.classList.contains('tt'))return;
- const k=ev.key,i=TT.lista.indexOf(TT.cap);
- if(k=='ArrowLeft'||k=='ArrowRight'){if(TT.dif){ttFoco(k=='ArrowLeft'?-1:1)}else ttEscolher(TT.lista[Math.max(0,Math.min(TT.lista.length-1,i+(k=='ArrowLeft'?-1:1)))])}
+ const k=ev.key;
+ if(k=='ArrowLeft'||k=='ArrowRight'){if(TT.dif){ttFoco(k=='ArrowLeft'?-1:1)}else ttPasso(k=='ArrowLeft'?-1:1)}
  else if(k=='ArrowUp'||k=='ArrowDown')telaTT(1-TT.saga);
  else if(k=='Enter'){const b=$('#tt-acoes button.foco')||$('#tt-acoes button');if(b)b.click()}
  else if(k=='Escape')$('#tt-voltar').click();
