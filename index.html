@@ -936,12 +936,13 @@ function visualSaga(i,{t,q,h,bracos,pernas,lg,extra,pele,cab,top,calca,det}){
   peca(t,'k','#ffd21a',lg+1,2,lg+4,0,18.4,0,0);brilho(h,det,1,2,14,10.4,4.6,0);
   pernas.forEach(p=>{brilho(p,det,6.4,1.2,6.4,0,-15,0);peca(p,'s',det,4,3,4,7,-20,0,0)});bracos.forEach(b=>brilho(b,det,5.2,1.2,5.2,0,-12,0))}
  if(i==26){ // quase careca, armadura branca e prata e o escudo de energia
-  [-9.4,9.4].forEach(z=>peca(h,'s',cab,10,7,3.6,-3,1,z,0));peca(h,'s',cab,4,6,17,-9,1,0,0);[-3.6,3.6].forEach(z=>peca(h,'b','#d8d8de',1.6,1.4,5.6,9.8,4.6,z,0));
+  peca(h,'s',cab,6,5,19,-7.6,-1,0,0);[-3.6,3.6].forEach(z=>peca(h,'b','#d8d8de',.8,1,4,9.2,4.3,z,0));
   peca(t,'c','#f6f8fc',lg+3,13,lg+6,0,11.6,0);peca(t,'k','#aab2c0',lg+4,1.6,lg+7,0,4.8,0,0);brilho(t,det,1,5,5,frente+2.2,12,0);
   bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s','#f6f8fc',13,10,13,0,1.5,z*1.5);peca(b,'k','#aab2c0',12,1.4,12,0,-.6,z*1.5,0);peca(b,'c','#cfd6e2',8,9,8,0,-13,0)});
   pernas.forEach(p=>{peca(p,'c','#f6f8fc',8.6,10,8.6,0,-14.5,0);peca(p,'s','#aab2c0',12,6,8.4,2,-20,0)});
-  const e=no(bracos[1],5,-13,0),disco=new V.Mesh(new V.CircleGeometry(15,6),new V.MeshBasicMaterial({color:det,transparent:true,opacity:.42,side:V.DoubleSide,depthWrite:false}));disco.rotation.y=Math.PI/2;disco.position.x=3;e.add(disco);
-  const aro=new V.Mesh(new V.TorusGeometry(15,1.1,6,6),mat('#f6f8fc'));aro.rotation.y=Math.PI/2;aro.position.x=3;e.add(aro)}
+  // escudo de lado no antebraço: aparece inteiro tanto de frente quanto de perfil, sem cortar o rosto
+  const e=no(bracos[1],1,-13,5),disco=new V.Mesh(new V.CircleGeometry(11,6),new V.MeshBasicMaterial({color:det,transparent:true,opacity:.5,side:V.DoubleSide,depthWrite:false}));e.rotation.y=.8;e.add(disco);
+  e.add(new V.Mesh(new V.TorusGeometry(11,1.1,6,6),mat('#f6f8fc')))}
  if(i==27){ // feiticeira: vestido roxo, colar e a esfera na mão
   const saia=peca(q,'c',top,21,17,22,0,-6,0);saia.rotation.z=Math.PI;peca(q,'k',det,23,1.4,24,0,-13.6,0,0);peca(t,'k','#e8c870',11,2,14,0,1,0,0);
   peca(t,'s',det,2.6,3.6,3.6,frente,15,0,0);capaDe('#3d1a6e',33,lg+7);
@@ -1136,7 +1137,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='29/12 · 22h20';
+const VERSAO='29/12 · 22h30';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
