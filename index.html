@@ -1226,7 +1226,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 02h35';
+const VERSAO='30/12 · 02h40';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -5880,15 +5880,15 @@ function virarAtor(a,i){
   if(f&&!f.some&&f!==a)alvo=mistura(base,olhar(f.x,f.z),.6);
   else if(f===a){let p=null,d=1e9;for(const k in HQ.a){const o=HQ.a[k];if(o===a||o.some||o.holo)continue;const q=Math.hypot(o.x-a.x,o.z-a.z);if(q<d){d=q;p=o}}if(p)alvo=mistura(base,olhar(p.x,p.z),.34)}}
  a.ry=a.ry===undefined||HQ.t<2?alvo:mistura(a.ry,alvo,v?.4:.12);m.rotation.y=a.ry}
-// os lobos andam ao lado do Arquiteto em qualquer cena em que ele estiver
+// os lobos são invocações: só aparecem quando uma cena os chama (HQ.lobos), e somem na cena seguinte
 const lobosCena=[];
-function lobosDaHistoria(){const a=HQ.a&&HQ.a[29],ver=!!a&&!a.some&&!!a.m;
+function lobosDaHistoria(){const a=HQ.a&&HQ.a[29],ver=!!HQ.lobos&&!!a&&!a.some&&!!a.m;
  if(!ver&&!lobosCena.length)return;
  if(!lobosCena.length)lobosCena.push(lobo(true),lobo(false));
  lobosCena.forEach((l,k)=>{const pai=ver&&a.m.parent;l.visible=!!pai;if(!pai)return;if(l.parent!==pai)pai.add(l);
   const lado_=k?1:-1,e=a.holo&&a.alto?1.5:1;l.position.set(a.x+lado_*30*e,a.alto||0,a.z+8);l.scale.setScalar(1.25*e);l.rotation.y=-Math.PI/2-lado_*.45;fantasma(l,!!a.vulto||!!a.holo)})}
 function cenaS2(n,mapa,marcas,clima,local,hora){
- s2limparFx();HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
+ s2limparFx();HQ.lobos=false;HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
  $('#hq').classList.add('cine');
  for(const i in HQ.a){const a=HQ.a[i];a.some=true;a.mv=null;a.pose=null;a.gdur=0;a.morto=false;a.holo=false;a.alto=0;a.rolar=0;a.vulto=false}
  for(const i in marcas){const[x,z,modo]=marcas[i],a=i==114?vestir(114,HERO14):ator(+i);a.x=a.ax=x;a.z=a.az=z;a.modo=modo||'';a.some=false;a.vira=null;a.alto=0}
