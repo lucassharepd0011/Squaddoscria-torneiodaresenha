@@ -585,6 +585,12 @@ const SKINS=[{id:'craque',p:0,nome:'Lucas Craque',curto:'Craque',desc:'Visual de
  {id:'vazio',p:24,historia:true,nome:'Imperador Vazio Eder',curto:'Imperador',desc:'A armadura negra do Imperador do Vazio.',preco:0}];
 // armaduras brancas dos oito: só aparecem (loja e seleção) depois de zerar o Modo História
 ['Lucas','Gabriel','David','Samuel','Isaac','Arthur','Walk','João'].forEach((n,i)=>SKINS.push({id:'armadura'+i,p:i,zerou:true,nome:n+' de Armadura',curto:'Armadura',desc:'A armadura branca do despertar: capa e detalhes na cor de '+n+'.',preco:2000}));
+// uniformes da Saga dos Heróis: viram skins jogáveis ao concluir o Capítulo 1 dela
+[0,1,2,3,4,5,6,7,19,14].forEach(i=>SKINS.push({id:'uni'+i,p:i,historia:true,saga:true,nome:['Lucas','Gabriel','David','Samuel','Isaac','Arthur','Walk','João'][i]||{19:'Sarah',14:'Emily'}[i],curto:'Saga',desc:'O uniforme de herói usado na Saga dos Heróis.',preco:0}));
+SKINS.forEach(k=>{if(k.saga)k.nome+=' Herói da Saga'});
+// Joyce, Jheny e Ana usam na Saga as roupas de heroína: também são dadas de presente
+const TRAJES_SAGA=()=>SKINS.filter(k=>k.saga||['heroi_joyce','heroi_jheny','heroi_ana'].includes(k.id)).map(k=>k.id);
+function ganharTrajes(){const n=TRAJES_SAGA().filter(id=>!skins.includes(id));skins.push(...n);return n.length}
 const skinVisivel=k=>!k.zerou||cap6||TESTE||skins.includes(k.id);
 let skins=[],vestida={},ponto=null,ponto2=null,mudoHQ=false;
 // cabelo branco: guarda as peças que trocaram para devolver a cor certa depois
@@ -600,6 +606,7 @@ const TRAJES={0:['#c4142c','#1c1226','#ffc83d','#ffc83d','coroa','#8f0d20'],1:['
 const HEROINAS={8:'heroi_joyce',13:'heroi_jheny',15:'heroi_ana'};
 const trajeSaga=i=>TRAJES[i]?'saga':HEROINAS[i];
 function modelo(i,sk=vestida[i]){
+ if(sk=='uni'+i)sk='saga';
  if(sk=='saga'&&HEROINAS[i])sk=HEROINAS[i];
  const saga=sk=='saga'&&!!TRAJES[i];
  if(sk=='armadura'+i)sk='armadura';
@@ -1213,7 +1220,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='29/12 · 23h55';
+const VERSAO='30/12 · 00h05';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1259,7 +1266,7 @@ const limpar=d=>({historia2:[d&&d.historia2,d&&d.historia].map(pontoValido).find
 const nomeLimpo=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
 function gravar(){try{localStorage.setItem('squad-contas',JSON.stringify({conta,contas}))}catch(e){}}
 function salvar(){if(!conta)return;contas[conta]=limpar({extra,est,xp,coroados,chefes:livres_,moedas,historia:ponto,historia2:ponto2,castelo,terras,cap4,cap5,cap6,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
-function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;cap6=d.cap6;ponto=d.historia;ponto2=d.historia2;skins=d.skins;vestida=d.vestida;est=d.est;extra=d.extra;avisos=[];dupla=[];gravar()}
+function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;cap6=d.cap6;ponto=d.historia;ponto2=d.historia2;skins=d.skins;vestida=d.vestida;est=d.est;extra=d.extra;avisos=[];dupla=[];if(livres_.includes(26))ganharTrajes();salvar()}
 // a senha nunca é guardada em texto: só um resumo embaralhado com um número sorteado
 function resumo(senha,sal){let a=0x811c9dc5,b=0x01000193;const t=sal+'|'+senha;
  for(let r=0;r<400;r++)for(let k=0;k<t.length;k++){a=Math.imul(a^t.charCodeAt(k),16777619);b=Math.imul(b^(a>>>13),2246822507)}
@@ -5785,8 +5792,8 @@ function fimLutaS2(w){
   [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaS2_(n):seguir],['Menu principal',inicio]],trajeSaga(quem));
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 function fimCapituloS2(){
- fecharHQ();ponto2=null;const novos=[26,27].filter(i=>libertar(i));salvar();mostrarMoedas();
- tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 1 · Uma Nova Realidade</p><h2>CONTINUA...</h2>'+(novos.length?'<p class="premio">🔓 WALBER E BIANCA DESBLOQUEADOS!</p><p class="premio">🛒 Douglas e Larissa já podem ser comprados na Loja.</p>':''));menu.classList.add('epilogo');
+ fecharHQ();ponto2=null;const novos=[26,27].filter(i=>libertar(i)),trajes=ganharTrajes();salvar();mostrarMoedas();
+ tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 1 · Uma Nova Realidade</p><h2>CONTINUA...</h2>'+(trajes?'<p class="premio">🦸 UNIFORMES DE HERÓI LIBERADOS COMO SKINS!</p>':'')+(novos.length?'<p class="premio">🔓 WALBER E BIANCA DESBLOQUEADOS!</p><p class="premio">🛒 Douglas e Larissa já podem ser comprados na Loja.</p>':''));menu.classList.add('epilogo');
  som([196,262,330,392],2);botao('Ver o capítulo de novo',ETAPAS.s1a[2]);botao('Menu principal',inicio)}
 Object.assign(GATILHOS,{
  s2_1(){cenaS2(1,'praca',{},'t','PRAÇA CENTRAL','Universo dos Super-Heróis');HQ.breu=1},
@@ -5919,8 +5926,8 @@ const R_s1a=[
 ["EV", "Estamos na minha cidade. Bem-vindos ao universo dos super-heróis.", "n", 0, "abre", "s2_12"],
 ["EO", "Então você é uma super-heroína?", "s", 0, "apontar"],
 ["EV", "Sou.", "n", 0, "lider"],
-["EO", "E por que você está vestida assim?", "s", 0, ""],
-["EV", "Porque sou uma super-heroína.", "n", 0, "cruzar"],
+["EO", "E por que a gente tá vestido assim?", "s", 0, ""],
+["EV", "Porque neste universo vocês são super-heróis.", "n", 0, "cruzar"],
 ["EO", "Nossa. Faz sentido.", "n", 0, "pensar"],
 ["F", "Meu Deus, são duas Emilys. Uma já era suficiente!", "n", 0, "maos"],
 ["Z", "Pelo menos agora temos uma reserva.", "n", 0, ""],
@@ -6789,7 +6796,7 @@ function loja(msg,quem){
   (vazio?todas:[{id:'',nome:'Original',desc:'O visual padrão de '+P[i][0]+'.'},...todas]).forEach(k=>{
    const tem=!k.id||skins.includes(k.id)||!!(k.historia&&TESTE),usa=(vestida[i]||'')==k.id,d=document.createElement('div');d.className='item'+(usa?' usando':'');
    d.innerHTML='<div class="vitrine"></div><b></b><small></small><span class="preco"></span>';
-   if(k.historia&&(!tem||vazio)){d.querySelector('.vitrine').innerHTML='<div class="quem vazio"></div>';d.querySelector('b').textContent='???';d.querySelector('small').textContent='Somente o vazio.';
+   if(k.historia&&(!tem||vazio)){d.querySelector('.vitrine').innerHTML='<div class="quem vazio"></div>';d.querySelector('b').textContent='???';d.querySelector('small').textContent=k.saga?'Conclua o Capítulo 1 da Saga dos Heróis.':'Somente o vazio.';
     const x=document.createElement('button');x.className='forte';x.textContent='🔒 Bloqueado';x.disabled=true;d.append(x);sec.querySelector('.grade').append(d);return}
    d.querySelector('b').textContent=k.nome;d.querySelector('small').textContent=k.desc;
    d.querySelector('.preco').innerHTML=usa?'✔ Em uso':!k.id?'Grátis':tem?'Já é seu':MOEDA_IMG+k.preco;
