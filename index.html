@@ -59,6 +59,13 @@ button{border:0;border-radius:14px;background:linear-gradient(#7a4bc4,#43237a);b
 @media (orientation:landscape) and (max-height:440px){#menu.dif{gap:5px}#menu.dif small{display:none!important}#menu.dif button{min-height:38px;padding:5px}#menu.dif h1{font-size:22px}}
 @media (orientation:portrait){#rolo section{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;font-size:clamp(10.5px,min(1.65vh,3.4vw),16px);background:radial-gradient(ellipse 50% 6% at 50% 46%,var(--cor),transparent 100%),radial-gradient(ellipse 75% 32% at 50% 27%,color-mix(in srgb,var(--cor) 45%,transparent),transparent 100%),linear-gradient(#050208,#17070f)}.dados{padding:0 10px 10px}.dados h3{text-align:center}}
 #ctl .barreira{display:none;position:absolute;top:42%;transform:translate(-50%,-50%);pointer-events:auto;width:min(200px,42vw);height:76px;font-size:22px;background:linear-gradient(#2ee58a,#0d8f52);border:3px solid #fff;border-radius:40px;z-index:2}
+#hq-escolha{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#05010c99,#05010cee);padding:12px}
+#hq-escolha>div{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;width:min(560px,100%);text-align:center;color:#fff}
+#hq-escolha small,#hq-escolha h3,#hq-escolha p{grid-column:1/-1;margin:0}
+#hq-escolha small{color:#ffc83d;text-transform:uppercase;letter-spacing:3px;font-size:12px}
+#hq-escolha h3{font-size:22px}#hq-escolha p{font-size:14px;color:#c9d2e6;margin-bottom:6px}
+#hq-escolha button{min-height:64px;padding:10px;font:inherit;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(#2a3a6a,#141c34);border:2px solid #7fb6f0;border-radius:12px;cursor:pointer}
+@media (max-width:420px){#hq-escolha>div{grid-template-columns:1fr}}
 #menu.inicio{display:block;overflow:hidden;padding:0}
 #fundo,#duelo{position:absolute;inset:0;width:100%;height:100%}
 #nome{position:absolute;left:50%;transform:translateX(-50%);top:max(4px,env(safe-area-inset-top));z-index:2;max-width:56vw;max-height:calc(100% - 200px);filter:drop-shadow(0 6px 10px #000c);pointer-events:none}
@@ -542,6 +549,8 @@ const P=[
 ['Laura','Poder da Larissa',32,'#f8d8c2','#5a341c',4,0,0,'#d84ac0','#3a1a44','#20102a','#ff5ad8',['Pulso:Δ:Pulso','Avanço:f:Avanço','Escudo:µ:Escudo'],'Juntos'],
 ['Monstro de Núcleo Azul','Mini-chefe',68,'#3a4258','#3a4258',6,0,0,'#222838','#181c2a','#0c0e18','#35e0ff',['Investida:f:Investida','Pancada:5:Pancada','Núcleo:o:Núcleo'],'Sobrecarga'],
 ['Besta Atiradora','Dispara energia',52,'#5a6a4a','#5a6a4a',6,0,0,'#38442e','#2a3222','#161a12','#9fff4a',['Disparo:Δ:Disparo','Rajada:β:Rajada','Recuo:t:Recuo'],'Sobrecarga']];
+// inimigos dos simuladores e a Sentinela (Saga dos Heróis, capítulo 2)
+P.push(['Drone de Velocidade','Simulador de combate',40,'#c9d2e6','#c9d2e6',6,0,0,'#2a3040','#1c2030','#10121c','#35e0ff',['Rasante:f:Rasante','Disparo:Δ:Disparo','Recuo:t:Recuo'],'Protocolo'],['Construto Mágico','Simulador de combate',58,'#6a3aa0','#6a3aa0',6,0,0,'#2a3040','#1c2030','#10121c','#d9a0ff',['Cópias:7:Cópias','Pulso:Δ:Pulso','Barreira:µ:Barreira'],'Protocolo'],['Robô de Impacto','Simulador de combate',68,'#8a8f9c','#8a8f9c',6,0,0,'#2a3040','#1c2030','#10121c','#ff8a2a',['Pancada:5:Pancada','Investida:f:Investida','Escudo:µ:Escudo'],'Protocolo'],['Drone de Combate','Simulador de combate',44,'#3a3f4c','#3a3f4c',6,0,0,'#2a3040','#1c2030','#10121c','#ff3040',['Disparo:Δ:Disparo','Rajada:β:Rajada','Recuo:t:Recuo'],'Protocolo'],['Torre Automática','Sistema de defesa',50,'#56607a','#56607a',6,0,0,'#2a3040','#1c2030','#10121c','#2ee58a',['Disparo:Δ:Disparo','Rajada:β:Rajada','Onda:o:Onda'],'Protocolo'],['Sentinela de JM','Máquina de combate',76,'#232838','#232838',6,0,0,'#2a3040','#1c2030','#10121c','#2fa8ff',['Canhão:Δ:Canhão','Esmagar:5:Esmagar','Rajada:β:Rajada'],'Protocolo']);
 // chefes: aparecem bloqueados e só são liberados ao serem vencidos na Torre. Para um novo boss, acrescente o índice aqui.
 const CHEFES=[8,17,23];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
@@ -564,6 +573,7 @@ function libertar(i){if(!trancado(i))return false;livres_.push(i);salvar();retur
 // dano de cada Ultimate, por instante da cena
 const ULT=[{105:32},{105:32},{105:32},{80:32},{60:12,90:4,100:4,110:4,125:8},{58:4,70:4,82:4,94:4,128:16},{45:4,60:4,75:4,90:4,105:4,130:12},{56:4,68:4,80:4,92:4,104:4,128:12},{70:6,82:6,94:6,106:6,128:8},{45:4,57:4,69:4,81:4,93:4,128:12},{60:6,82:6,104:6,128:14},{110:8,128:24},{60:5,80:5,100:5,128:17},{40:4,52:4,64:4,76:4,88:4,100:4,128:8},{50:5,70:5,90:5,110:5,130:12},{60:5,76:5,92:5,128:17},{60:5,80:5,100:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:12},{110:8,128:24},{45:4,57:4,69:4,81:4,93:4,128:12},{60:5,78:5,96:5,128:17},{60:4,74:4,88:4,102:4,116:4,128:12},{56:4,68:4,80:4,92:4,104:4,128:12},{58:6,74:5,90:5,128:16},{50:3,62:3,74:3,86:3,98:3,128:17},
  {50:4,60:4,70:4,80:4,90:4,100:4,128:12},{70:6,90:6,128:20},{60:5,80:5,100:5,128:17},{60:5,72:5,84:5,96:5,128:16},{60:5,76:5,92:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:14},{60:6,82:6,104:6,128:14},{110:8,128:24},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12}];
+for(let k=0;k<6;k++)ULT.push({90:5,128:12});
 let W=320,F=[],tiros=[],fx=[],estado='menu',modo=1,sel=[],tempo=99,fim=0,aviso='',arena=0,T=0;
 const R=(c,x,y,w,h,k)=>{c.fillStyle='#0d0814';c.fillRect(x-1,y-1,w+2,h+2);c.fillStyle=k;c.fillRect(x,y,w,h)};
 const B=(c,x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x|0,y|0,w,h)};
@@ -1049,7 +1059,7 @@ function visualSaga(i,{t,q,h,bracos,pernas,lg,extra,pele,cab,top,calca,det}){
   const m=no(bracos[1],3,-17,0),haste=no(m,2,0,0);haste.rotation.z=-.15;peca(haste,'c','#6b4a2a',2.4,46,2.4,0,4,0);peca(haste,'s','#b060ff',8,8,8,0,30,0);brilho(haste,'#fff',2.4,2.4,2.4,0,30,0)}
  if(i>=NPC)capa=visualApoio(i,{t,q,h,bracos,pernas,lg,pele,cab,top,det,brilho,peca})||capa;
  return capa}
-function visualApoio(i,{t,h,bracos,pernas,lg,pele,cab,top,det,brilho}){
+function visualApoio(i,{t,q,h,bracos,pernas,lg,pele,cab,top,det,brilho,peca:_}){
  const olhos=(c,larg=15)=>{peca(h,'b','#0b0c14',3.4,6.4,larg+2,9.6,1.4,0);brilho(h,c,.8,2.4,larg-2,11.6,1.6,0)};
  if(i==33||i==34||i==40||i==41){olhos(det,i==34?13:15);[-7,7].forEach(z=>peca(h,'n',top,4,11,4,-2,13,z).rotation.x=z*.05);
   const nucleo=i==40?9:5;brilho(t,det,1.6,nucleo,nucleo,lg/2+1.8,11,0).rotation.x=.785;
@@ -1062,6 +1072,26 @@ function visualApoio(i,{t,h,bracos,pernas,lg,pele,cab,top,det,brilho}){
   peca(h,'s','#1c2a52',22.4,15,21.4,-.8,5,0);peca(h,'b','#1c2a52',5,8,19,8,3,0);brilho(h,det,1,2.6,16,11,2.6,0);peca(h,'b','#c4ccda',3,2,19.4,9.4,8,0);[-10.8,10.8].forEach(z=>{peca(h,'s','#c4ccda',6,9,3,0,1,z,0);brilho(h,det,2,2,1,0,1,z*1.14)});peca(h,'b','#c4ccda',14,2.6,3,-2,13,0);
   peca(t,'c','#24356a',lg+3,11,lg+6,0,12,0);[-4,4].forEach(z=>peca(t,'b','#c4ccda',1,18,1.4,lg/2+2.4,9,z));brilho(t,det,1,5,5,lg/2+3.2,12,0).rotation.x=.785;
   bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s','#c4ccda',12,8,12,0,1.4,z);peca(b,'c','#24356a',7.6,9,7.6,0,-12.6,0);brilho(b,det,7.8,1,7.8,0,-10,0)});const c=no(t,-8,18,0);peca(c,'b','#101830',1.6,34,lg+8,0,-17,0);return c}
+ if(i>=42&&i<=47){
+  const sumir=()=>q.traverse(o=>{if(o.isMesh)o.visible=false});
+  if(i==42||i==45){sumir();const a=no(q,0,10,0),casco=i==42?'#dfe6f5':'#3a3f4c',k=i==42?1:1.25;
+   peca(a,'s',casco,20*k,11*k,18*k,0,0,0);peca(a,'s','#1c2030',13*k,7*k,13*k,0,5*k,0);brilho(a,det,3,5*k,8*k,9.6*k,0,0);brilho(a,'#ffffff',3.4,2,2,10*k,1,0);
+   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([x,z])=>{peca(a,'b','#2a3040',11*k,2,3,x*9*k,1,z*9*k,0).rotation.y=-x*z*.785;peca(a,'k',casco,4,5,4,x*13*k,2,z*13*k,0);brilho(a,det,13*k,.8,3,x*13*k,6,z*13*k).rotation.y=x*.7+z;brilho(a,det,3,.8,13*k,x*13*k,6,z*13*k).rotation.y=x*.7+z});
+   if(i==45)[-7,7].forEach(z=>{peca(a,'c','#14161e',4,13,4,7,-7,z,0).rotation.z=-1.57;brilho(a,det,1.4,3,3,14,-7,z)});else peca(a,'n',det,5,12,5,-13,0,0).rotation.z=1.57;
+   brilho(a,det,9,1.2,9,0,-6.4*k,0)}
+  if(i==46){sumir();const a=no(q,0,0,0);[-9,9].forEach(z=>{peca(a,'b','#1c2030',30,9,8,0,-17,z);[-11,0,11].forEach(x=>peca(a,'k','#8a94a8',7,8.6,7,x,-17,z,0).rotation.x=1.57)});
+   peca(a,'c','#56607a',22,9,22,0,-10,0);peca(a,'c','#3a4258',9,14,9,0,-1,0);peca(a,'s','#56607a',24,19,22,0,11,0);brilho(a,det,2,5,13,11.6,13,0);
+   [-6,6].forEach(z=>{peca(a,'c','#2a3040',5.6,20,5.6,17,8,z,0).rotation.z=-1.57;brilho(a,det,1.4,3.6,3.6,27.4,8,z)});peca(a,'c','#8a94a8',1.6,13,1.6,-5,26,0,0);brilho(a,'#ff3040',3,3,3,-5,33,0)}
+  if(i==43){olhos('#ffffff',13);brilho(t,det,2,7,7,lg/2+2.4,11,0).rotation.x=.785;[-5,0,5].forEach((z,k)=>peca(h,'n',det,4,k==1?13:9,4,-2,k==1?17:14,z).rotation.x=z*.09);
+   bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'n','#d9a0ff',7,15,7,-1,9,z*4).rotation.x=z*.55;peca(b,'n',det,6,10,6,0,-19,0).rotation.z=Math.PI});
+   for(let k=0;k<5;k++){const a=k*1.26;brilho(t,k&1?'#ffffff':det,3,6,3,Math.cos(a)*19-4,16+Math.sin(k*2.2)*9,Math.sin(a)*21)}}
+  if(i==44){olhos(det,12);peca(t,'c','#6a707e',lg+9,19,lg+12,0,11,0);brilho(t,det,1,4,12,lg/2+5.4,13,0);brilho(t,'#ffd21a',1,2,14,lg/2+5.6,6,0);
+   bracos.forEach(b=>{const z=Math.sign(b.position.z),forte=z>0;peca(b,'s',forte?'#8a8f9c':'#c8b090',18,13,18,0,1,z*4);peca(b,'c','#565c6a',11,13,11,0,-14,0);peca(b,'s',forte?'#3a3f4c':'#c8b090',16,14,16,0,-23,0);brilho(b,det,11.6,1.4,11.6,0,-9,0)});
+   pernas.forEach(p=>{peca(p,'c','#565c6a',12,13,12,0,-15,0);peca(p,'s','#3a3f4c',16,8,12,2,-20,0)});peca(h,'b','#3a3f4c',18,4,18,0,11,0)}
+  if(i==47){peca(h,'s','#232838',23,19,22,0,2,0);brilho(h,det,2,3.4,17,11.2,3,0);[-11,11].forEach(z=>peca(h,'n','#4a5268',5,16,5,-2,12,z).rotation.x=z*.02);
+   peca(t,'c','#2a3040',lg+8,18,lg+11,0,11,0);brilho(t,'#ff3040',2,8,8,lg/2+5,12,0).rotation.x=.785;[-6,6].forEach(z=>brilho(t,det,1,13,1.4,lg/2+4.8,11,z));
+   bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s','#3a4258',17,13,17,0,2,z*4);peca(b,'c','#14161e',7,19,7,6,10,z*5,0).rotation.z=-1.4;brilho(b,det,2,5,5,16,11.6,z*5);peca(b,'c','#232838',10,13,10,0,-14,0);brilho(b,det,10.6,1.2,10.6,0,-11,0);[-3,3].forEach(k=>peca(b,'n','#8a94a8',3,8,3,3,-24,k).rotation.z=2.8)});
+   pernas.forEach(p=>{peca(p,'c','#2a3040',11,13,11,0,-15,0);brilho(p,det,11.4,1,11.4,0,-11,0);peca(p,'s','#14161e',15,8,11,2,-20,0)})}}
  if(i==38||i==39){brilho(t,det,1,1.4,lg-2,lg/2+1,13,0);bracos.forEach(b=>brilho(b,det,5.4,1,5.4,0,-11,0));pernas.forEach(p=>brilho(p,det,6.4,1,6.4,0,-13,0))}}
 function posar(m,pose,dir,t){
  const u=m.userData,anda=pose=='walk'||pose=='run',v=pose=='run'?.4:.22,s=anda?Math.sin(t*v)*(pose=='run'?1:.6):0;
@@ -1116,6 +1146,7 @@ const GOLPES=[
  [[[.1,.6,-.2,.2,.05,-1],[.2,1.55,-.45,.4,-.2,8]],[[-.6,-.4,-.3,.3,.2,-4],[.1,1.6,-.8,.7,-.35,12]]],
  [[[-.5,-.8,-.2,.2,-.2,-1],[-.7,1.6,-.4,.4,-.45,4]],[[.8,1.2,-.3,-.7,-.2,-3],[2.2,2.4,-.4,1.9,.2,7,0,3]]],
  [[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]],[[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]],[[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]],[[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]],[[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]],[[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]],[[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]],[[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]],[[[1,2.9,-.3,.3,.15],[1,.6,-.5,.5,-.4,7]],[[2.8,3,-.2,.2,.3,-3],[1.2,1.4,-.8,.7,-.6,12,0,6]]]];     // Eder: tapa de desdém e golpe de ostentação     // GNPEDRIN: golpes secos e brutais          // Ronald: palmas de monge   // João: gancho e palmada dupla
+for(let k=42;k<48;k++){POSTURA.push(POSTURA[36]);GOLPES.push(GOLPES[36])}
 const misturar=(a,b,k)=>[0,1,2,3,4,5,6,7].map(n=>(a[n]||0)+((b[n]||0)-(a[n]||0))*k);
 const macio=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,chicote=k=>1+2.4*Math.pow(k-1,3)+1.4*Math.pow(k-1,2);
 function poseDoGolpe(i,forte,dur,golpe,total){
@@ -1219,6 +1250,7 @@ const CLASSES={
  invocador:{nome:'Invocador',icone:'🐾',cor:'#8fe04a',texto:'Habilidades 12% mais fortes e recarregam mais rápido.',hab:1.12,recarga:1.12}};
 // na ordem dos personagens
 const CLASSE_DE=['controlador','assassino','suporte','tanque','invocador','lutador','assassino','tanque','mago','controlador','mago','suporte','trapaceiro','assassino','controlador','mago','trapaceiro','trapaceiro','lutador','assassino','tanque','trapaceiro','atirador','trapaceiro','controlador','assassino','tanque','mago','invocador','controlador','lutador','trapaceiro','mago','lutador','assassino','tanque','atirador','controlador','lutador','atirador','tanque','atirador'];
+CLASSE_DE.push('atirador','controlador','tanque','atirador','atirador','tanque');
 const classe=i=>({vel:1,golpe:1,hab:1,defesa:1,recarga:1,energia:1,regen:0,...CLASSES[CLASSE_DE[i]]});
 const seloClasse=i=>{const c=classe(i);return `<p class="classe" style="--c:${c.cor}"><b>${c.icone} ${c.nome}</b> ${c.texto}</p>`};
 const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n==0||modo==2),i,n,x:n?W-70:70,y:0,vx:0,vy:0,d:n?-1:1,hp:100,en:n==0||modo==2?(coroados.includes(i)?30:nivelDe(i)==3?15:0):0,acao:'',dur:0,trava:0,cd:[0,0,0],v:0,k:{},tap:0,corre:0});
@@ -1226,7 +1258,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 02h50';
+const VERSAO='30/12 · 03h50';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1265,7 +1297,7 @@ function registrar(w){if(!est)return;const venceu=w.n==0,m=lutaHist||luta2||luta
  if(m=='torre'&&venceu){l[3]=Math.max(l[3],torre.andar+1);if(torre.andar+1>=torre.fila.length)l[2]++}
  salvar()}
 const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|l[2345][1-4]|c6[a-ep]|l6[2-5]|s1[a-z]|f3)$/.test(p.e)?{e:p.e,k:Math.max(0,Math.min(999,Math.floor(+p.k||0))),n:['facil','medio','dificil'].includes(p.n)?p.n:'facil',t:String(p.t||'').replace(/[<>&"'`]/g,'').slice(0,60)}:null;
-const daSaga=e=>/^(s1[a-z]|f3)$/.test(e);
+const daSaga=e=>/^(s[12][a-z]|f3)$/.test(e);
 const limpar=d=>({historia2:[d&&d.historia2,d&&d.historia].map(pontoValido).find(x=>x&&daSaga(x.e))||null,extra:limparExtra(d&&d.extra),est:limparEst(d&&d.est),historia:[pontoValido(d&&d.historia)].find(x=>x&&!daSaga(x.e))||null,terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),cap6:!!(d&&d.cap6),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
  chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>i===VAZIO||CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i)||i>=25&&i<29)});
@@ -1653,7 +1685,7 @@ const TRILHAS={t:'cena-tranquila.mp3',d:'cena-drama.mp3',s:'cena-tensao.mp3',a:'
  // temas das histórias: heróis, base, Executor, jornada, Imperador Vazio e as duas músicas de batalha
  h:'hist-herois.mp3',b:'hist-base.mp3',x:'hist-executor.mp3',j:'hist-jornada.mp3',v:'hist-vazio.mp3',H:'hist-batalha-herois.mp3',V:'hist-batalha-vazio.mp3'},VOL_CENA=.3;
 // clima de cada cena da Saga dos Heróis
-const CLIMA_S2={1:'h',2:'H',3:'x',4:'b',5:'b',6:'H',7:'x',8:'x',9:'H',10:'h',11:'x',12:'b',13:'x'};
+const CLIMA_S2={1:'h',2:'H',3:'x',4:'b',5:'b',6:'H',7:'x',8:'x',9:'H',10:'h',11:'x',12:'b',13:'x',14:'h',15:'b',16:'x',17:'b',18:'h',19:'x',20:'v'};
 const cenaA=new Audio();cenaA.loop=true;let cenaQ='',cenaV=0,cenaG=null,climas=null;
 function climaDe(titulo){if(!climas){climas={};for(const[caps,m]of[[CAPITULOS,'tsdst'],[CAPS1,'tdss'],[CAPS2,'tdtddtsttsd'],[CAPS4,'tsssssss'+'t'],[CAPS5,'sstdtsdttdsds'],[CAPS6,'dttssssssstts'],[CAPS7,'ttsdtdddssddss'],[CAPS8,'dstssdsssddattdt'],[CAPS9,'tttss']])Object.values(caps).forEach((t,k)=>climas[t]=m[k])}
  const s2=Object.keys(CAPS_S2).find(n=>CAPS_S2[n]===titulo);if(s2)return CLIMA_S2[s2];
@@ -2170,7 +2202,7 @@ const palco=new V.Group();mundo.add(palco);
 peca(palco,'b','#6b3f22',132,24,50,0,-12,0);peca(palco,'b','#ffc83d',134,3,52,0,0,0);
 [-58,58].forEach(x=>{peca(palco,'b','#22202c',16,36,16,x,18,-12);[10,27].forEach(y=>peca(palco,'s','#888',10,10,4,x,y,-4))});
 let vivos=[];
-const zoo={apolo:[],preta:[],rato:[],mulher:[],homem:[],palhaco:[],miragem:[],f12:[],f16:[],f17:[],f31:[],f32:[],daniel:[],laura:[],lobob:[],lobop:[]},usados={};
+const zoo={apolo:[],preta:[],rato:[],mulher:[],homem:[],palhaco:[],miragem:[],f43:[],f12:[],f16:[],f17:[],f31:[],f32:[],daniel:[],laura:[],lobob:[],lobop:[]},usados={};
 // quem é mulher: o Charme Irresistível do Gabriel chama homens quando o rival é uma delas
 const MULHERES=[8,11,12,13,14,15,19,22,27,28,32];
 function mulher(n){const a=new V.Group(),pele=['#f2c7a5','#a86b43','#d9a070'][n%3],cab=['#2a160e','#e0b040','#8a2f1c'][n%3],roupa=['#ff4f8b','#8a4fd0','#e8323c'][n%3];
@@ -2585,6 +2617,7 @@ const historia2=()=>ponto2?continuarDe('⭐ Saga dos Heróis',ponto2,escolherSag
 function escolherSaga(){
  telaHistoria('<h2>⭐ Saga dos Heróis</h2><p>Escolha o capítulo.</p>');menu.classList.add('caps');
  opcao('Capítulo 1','Uma Nova Realidade','cor-novo',()=>escolherNivel(7));
+ {const ok=cap2Saga(),b=opcao((ok?'':'🔒 ')+'Capítulo 2',ok?'A Instalação Subterrânea':'Conclua o anterior','cor-novo',()=>escolherNivel(8));b.disabled=!ok}
  opcao('Voltar','','volta',ponto2?historia2:historia)}
 function telaHistoria(html){lutaHist=false;torre=null;F=[];tiros=[];fx=[];telaLogin(html);menu.classList.add('dif')}
 function escolherCapitulo(){
@@ -2596,11 +2629,27 @@ function escolherCapitulo(){
 function escolherNivel(c){
  telaHistoria('<h2>📖 '+NOME_CAP[c]+'</h2><p>Escolha a dificuldade das lutas da história.</p>');
  niveis(k=>{treino=false;nivel=k;if(c)ETAPAS[INICIO_CAP[c]][2]();else abertura()});
- opcao('Voltar','','volta',c==7?escolherSaga:capAberto(1)?escolherCapitulo:historia)}
+ opcao('Voltar','','volta',c>=7?escolherSaga:capAberto(1)?escolherCapitulo:historia)}
 function abertura(){
  ligar();tela('<p class="frase-abertura">Essa história realmente aconteceu, acredite se quiser...</p>');menu.classList.add('abertura');
  som([98,147,196],2.2);botao('Começar ▶',prologo)}
 function prologo(){abrirHQ(ROTEIRO,CAPITULOS,()=>fimPrologo(true),()=>fimPrologo(false))}
+// ===== escolhas da campanha: ficam salvas na conta e voltam a pesar nos capítulos seguintes =====
+// e1 aparece no capítulo 2; e2, e3 e e4 entram quando as cenas da instalação subterrânea chegarem
+const ESCOLHAS={
+ e1:{n:1,titulo:'A confiança no Comandante',texto:'O Squad confia totalmente nas informações dele ou investiga antes de seguir?',A:'Confiar no Comandante',B:'Questionar as informações'},
+ e2:{n:2,titulo:'O que fazer com os experimentos?',texto:'O Squad encontrou registros e evidências dos experimentos.',A:'Priorizar os registros',B:'Priorizar os monstros'},
+ e3:{n:3,titulo:'A decisão de Gabriel',texto:'O Executor está em uma situação em que o Squad pode interferir.',A:'Tentar ajudar o Executor',B:'Continuar a missão'},
+ e4:{n:4,titulo:'O destino das informações',texto:'O que fazer com os dados recuperados da instalação?',A:'Compartilhar tudo com o Comandante',B:'Guardar parte das informações'}};
+const escolhaFeita=k=>extra&&extra.escolhas?extra.escolhas[k]:undefined;
+function mostrarEscolha(k){const E=ESCOLHAS[k],d=document.createElement('div');d.id='hq-escolha';HQ.escolhendo=true;
+ d.innerHTML='<div><small></small><h3></h3><p></p><button></button><button></button></div>';
+ d.querySelector('small').textContent='Escolha '+E.n;d.querySelector('h3').textContent=E.titulo;d.querySelector('p').textContent=E.texto;d.onclick=e=>e.stopPropagation();
+ d.querySelectorAll('button').forEach((b,n)=>{const op=n?'B':'A';b.textContent=E[op];b.onclick=e=>{e.stopPropagation();if(!HQ||!HQ.escolhendo)return;clique();extra.escolhas[k]=op;salvar();HQ.escolhendo=false;d.remove();som([392,523],.5);avancarHQ()}});
+ $('#hq').append(d)}
+// "Pular" nunca pula uma decisão: avança até ela
+function pularAteEscolha(){if(!HQ)return false;if(HQ.escolhendo)return true;const j=HQ.rot.findIndex((s,n)=>n>HQ.k&&s.escolha);if(j<0)return false;
+ mudoHQ=true;while(HQ.k<j-1){assentar();HQ.n=HQ.texto.length;HQ.t=999;avancarHQ()}assentar();mudoHQ=false;HQ.n=HQ.texto.length;HQ.t=999;avancarHQ();return true}
 function abrirHQ(rot,caps,fimCap,pular){
  montarHQ();montarCap2();montarCap3();montarCap4();lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=0;lutaS2=0;montarCap5();montarCap6();montarS2();s2limparFx();limparApoio();ligar();continuar();menu.classList.remove('sel','inicio','vitoria','vs','caps');menu.style.display='none';ctl.innerHTML='';estado='historia';mostrarMoedas();
  vivos.forEach(f=>mundo.remove(f.m));vivos=[];atores.children.slice().forEach(m=>atores.remove(m));
@@ -2611,7 +2660,7 @@ function abrirHQ(rot,caps,fimCap,pular){
  document.body.append(d);
  d.onclick=avancarHQ;
  $('#hq-sair').onclick=e=>{e.stopPropagation();clique();fecharHQ();inicio()};
- $('#hq-pular').onclick=e=>{e.stopPropagation();clique();HQ.pular()};
+ $('#hq-pular').onclick=e=>{e.stopPropagation();clique();if(!pularAteEscolha())HQ.pular()};
  HQ.pular=pular;HQ.ev=[];HQ.fxs=[];
  HQ.filme=!Object.values(CAPS_S2).includes(Object.values(caps)[0]);if(HQ.filme){d.classList.add('cine');HQ.antes=new Set();HQ.vistos=new Set()}
  medirHQ();avancarHQ()}
@@ -2664,9 +2713,10 @@ const VOZ_F=[8,11,12,13,14,15,19,22,27,28,32,39];
 function vozDe(q){
  if(q=='vz')return[70,'sawtooth',.05,.09];
  if(q=='T')return[230,'square',.03,.05];
- if(typeof q!='number')return q=='SC'?[520,'square',.022,.04]:q=='VD'||q=='QQ'?[85,'sawtooth',.05,.08]:q=='MSG'?[150,'square',.028,.05]:[260,'square',.028,.05];
+ if(typeof q!='number')return q=='SC'?[520,'square',.022,.04]:q=='VD'||q=='QQ'||q=='FM'?[85,'sawtooth',.05,.08]:q=='MSG'?[150,'square',.028,.05]:[260,'square',.028,.05];
  const i=q%100,H=P[i][2];
- if([33,34,35,40,41].includes(i))return[75,'sawtooth',.05,.09];
+ if([33,34,35,40,41,44,47].includes(i))return[75,'sawtooth',.05,.09];
+ if([42,45,46].includes(i))return[470,'square',.022,.03];
  if(i==36)return[440,'square',.022,.03];
  if([24,29,30].includes(i))return[105-(H-50),'sawtooth',.045,.07];
  if(i==10)return[165,'triangle',.08,.07];
@@ -2678,11 +2728,12 @@ function bipe(q,letra){
  if(!audio||mudoHQ||q==null||!/[a-zà-ú0-9]/i.test(letra)||vozN++%2)return;
  const[f,tipo,vol,dur]=vozDe(q),t=audio.currentTime;nota(f*(1+(Math.random()-.5)*.09),t,dur,vol,tipo)}
 function avancarHQ(){
- if(!HQ)return;
+ if(!HQ||HQ.escolhendo)return;
  if(HQ.n<HQ.texto.length){HQ.n=HQ.texto.length;escreverHQ();return}
  if(HQ.branco&&HQ.t<50)return;
  if(HQ.cine||HQ.filme)assentarS2();
- const s=HQ.rot[++HQ.k];if(!s)return HQ.fimCap();
+ let s=HQ.rot[++HQ.k];while(s&&s.se&&escolhaFeita(s.se[0])!==s.se[1])s=HQ.rot[++HQ.k];
+ if(!s)return HQ.fimCap();
  $('#hq-vs').style.display='none';
  const etapa=etapaDe(HQ.rot);if(etapa&&!mudoHQ)setTimeout(()=>{if(HQ&&etapaDe(HQ.rot)==etapa)guardar(etapa,HQ.k,HQ.caps[HQ.cap])},0);
  const fala=Array.isArray(s);HQ.t=0;HQ.n=0;HQ.quem=null;HQ.menos=fala&&s[0]=='TG'?1:null;HQ.zoom=Array.isArray(s)?!!s[3]:!!s.zoom;HQ.atual=s;
@@ -2703,6 +2754,7 @@ function avancarHQ(){
  $('#hq-cap').textContent=HQ.caps[HQ.cap];
  const tit=HQ.caps[HQ.cap];if(tit!==HQ.tit){HQ.tit=tit;HQ.clima=climaDe(tit)}if(!fala&&GO_CLIMA[s.go])HQ.clima=GO_CLIMA[s.go];
  if(HQ.filme)dirigir(s,fala);
+ if(s.escolha&&!mudoHQ)mostrarEscolha(s.escolha);
  escreverHQ()}
 function escreverHQ(){const p=document.querySelector('#hq-balao p');if(p)p.innerHTML='';if(!p)return;p.textContent=HQ.texto.slice(0,HQ.n);
  const resto=document.createElement('span');resto.textContent=HQ.texto.slice(HQ.n);resto.style.visibility='hidden';p.append(resto)}
@@ -2728,7 +2780,7 @@ function desenharHistoria(){
   pitoco.rabo.rotation.x=Math.sin(T*.3)*.6;tv.material=HQ.tvOff?tvApagada:tvLigada;led.visible=!HQ.tvOff;if(!HQ.tvOff)desenharTV();
   ratosSala.forEach((r,k)=>r.position.x=r.userData.base+Math.sin(T*.03+k*2)*7)}
  const pisca=HQ.luz=='pisca'?(T%22<9?.25:1):HQ.luz=='roxa'?.7:1;
- const LUGAR={s2_praca:['#7fb6f0','#8f97ab'],s2_avenida:['#8a86b8','#5a5e6c'],s2_torre:['#07050c','#14101c'],s2_base:['#141c34','#39435e'],s2_distrito:['#f0b88a','#7a6a5c'],s2_comando:['#0a0810','#17141f'],s2_esconderijo:['#0c050b','#1f141c'],quadra6:['#5a0f14','#3a3440'],camara:['#05030a','#14101c'],base:['#8fc4ee','#8a8a7a'],arena:['#101a34','#24304a'],vilad:['#2a1233','#4a3a38'],templof:['#24120e','#6a4030'],reino:['#170a22','#2a1c30'],arredor:['#170a22','#3a2a30'],ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a'],ponte:['#5a7fb8','#8a8290'],estrada:['#2a2038','#4a4038'],galpao:['#14110f','#3a332c'],obra:['#7aa0c8','#7a6248'],trevas:['#000000','#000000'],vazio:['#05020a','#0d0710'],colecao:['#020104','#08050a'],corredor:['#06040c','#17121f'],floresta:['#0c1a1c','#24352a'],montanha:['#3a1d33','#5a4248'],circo:['#1c1030','#7a5038'],templo:['#8fb8e8','#9a8a72'],passagem:['#1a120e','#4a3a2a'],salao:['#2a1a12','#8a5a36']}[HQ.mapa];
+ const LUGAR={s2_praca:['#7fb6f0','#8f97ab'],s2_avenida:['#8a86b8','#5a5e6c'],s2_torre:['#07050c','#14101c'],s2_base:['#141c34','#39435e'],s2_distrito:['#f0b88a','#7a6a5c'],s2_comando:['#0a0810','#17141f'],s2_esconderijo:['#0c050b','#1f141c'],s2_treino:['#7fb6f0','#667062'],s2_simula:['#050d16','#0e1a26'],s2_corredor:['#141c2e','#333c55'],s2_missao:['#141c34','#39435e'],s2_descanso:['#3a2a48','#6e5240'],s2_oculta:['#030205','#0c0912'],quadra6:['#5a0f14','#3a3440'],camara:['#05030a','#14101c'],base:['#8fc4ee','#8a8a7a'],arena:['#101a34','#24304a'],vilad:['#2a1233','#4a3a38'],templof:['#24120e','#6a4030'],reino:['#170a22','#2a1c30'],arredor:['#170a22','#3a2a30'],ruinas:['#3a2c3c','#5a4a40'],vila:['#3a2c3c','#5a4a40'],terra:['#173a52','#3b2a5e'],rocha:['#6a5a68','#5a4a40'],caverna:['#14101f','#3a3250'],palacio:['#061a3a','#1f4f6a'],ponte:['#5a7fb8','#8a8290'],estrada:['#2a2038','#4a4038'],galpao:['#14110f','#3a332c'],obra:['#7aa0c8','#7a6248'],trevas:['#000000','#000000'],vazio:['#05020a','#0d0710'],colecao:['#020104','#08050a'],corredor:['#06040c','#17121f'],floresta:['#0c1a1c','#24352a'],montanha:['#3a1d33','#5a4248'],circo:['#1c1030','#7a5038'],templo:['#8fb8e8','#9a8a72'],passagem:['#1a120e','#4a3a2a'],salao:['#2a1a12','#8a5a36']}[HQ.mapa];
  mundo.background=new V.Color(sala?(HQ.luz?'#140a2a':'#2c2545'):LUGAR[0]);luz[0].intensity=.78*pisca;luz[1].intensity=.62*pisca;
  chao.material=mat(sala?MAPAS[2].chao:LUGAR[1]);chao.scale.z=420;
  if(HQ.entardecer)mundo.background=new V.Color('#e8854a');
@@ -5725,12 +5777,13 @@ const ETAPAS={pro:[0,ROTEIRO,prologo],c1a:[1,ROTEIRO1,capitulo1],l1:[1,null,()=>
  c4a:[4,R4A,cap4a],l41:[4,null,()=>lutaCap4(1)],c4b:[4,R4B,cap4p(R4B,2)],l42:[4,null,()=>lutaCap4(2)],c4c:[4,R4C,cap4p(R4C,3)],l43:[4,null,()=>lutaCap4(3)],c4d:[4,R4D,cap4d],
  c5a:[5,R5A,cap5a],l51:[5,null,()=>lutaCap5(1)],c5b:[5,R5B,cap5b],l52:[5,null,()=>lutaCap5(2)],c5c:[5,R5C,cap5c],
  c6a:[6,R6A,cap6a],l62:[6,null,()=>lutaCap6(2)],c6b:[6,R6B,cap6b],l63:[6,null,()=>lutaCap6(3)],c6c:[6,R6C,cap6c],l64:[6,null,()=>lutaCap6(4)],c6d:[6,R6D,cap6d],l65:[6,null,()=>lutaCap6(5)],c6e:[6,R6E,cap6e],c6p:[6,R9,cenaPos]};
-const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4','Capítulo 5','Capítulo 6','Saga dos Heróis · Capítulo 1'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a','c5a','c6a','s1a'];
+const NOME_CAP=['Prólogo','Capítulo 1','Capítulo 2','Capítulo 3','Capítulo 4','Capítulo 5','Capítulo 6','Saga dos Heróis · Capítulo 1','Saga dos Heróis · Capítulo 2'],INICIO_CAP=['pro','c1a','c2a','c3a','c4a','c5a','c6a','s1a','s2a'];
 // ======================= SQUAD DOS CRIA 2 · CAPÍTULO 1: Uma Nova Realidade =======================
 // motor cinematográfico (só vale nas cenas com HQ.cine): planos de câmera, atuação, coreografia e efeitos
-const CAPS_S2={1:'CENA 1 · BEM-VINDOS AO MUNDO DOS HERÓIS',2:'CENA 2 · A PRIMEIRA AMEAÇA',3:'CENA 3 · O HOMEM POR TRÁS DOS MONSTROS',4:'CENA 4 · CONHECENDO A EQUIPE',5:'CENA 5 · O HERÓI QUE CHEGOU NA HORA CERTA',6:'CENA 6 · A INVASÃO DO DISTRITO RESIDENCIAL',7:'CENA 7 · A PRIMEIRA APARIÇÃO DO EXECUTOR',8:'CENA 8 · A INVASÃO À TORRE',9:'CENA 9 · EXECUTOR VS. SQUAD DOS CRIA',10:'CENA 10 · O PLANO DO COMANDANTE',11:'CENA 11 · A REUNIÃO DOS ANTAGONISTAS',12:'CENA 12 · O FIM DO PRIMEIRO DIA',13:'CENA PÓS-CRÉDITOS · O OUTRO LADO DA MÁSCARA'};
+const CAPS_S2={1:'CENA 1 · BEM-VINDOS AO MUNDO DOS HERÓIS',2:'CENA 2 · A PRIMEIRA AMEAÇA',3:'CENA 3 · O HOMEM POR TRÁS DOS MONSTROS',4:'CENA 4 · CONHECENDO A EQUIPE',5:'CENA 5 · O HERÓI QUE CHEGOU NA HORA CERTA',6:'CENA 6 · A INVASÃO DO DISTRITO RESIDENCIAL',7:'CENA 7 · A PRIMEIRA APARIÇÃO DO EXECUTOR',8:'CENA 8 · A INVASÃO À TORRE',9:'CENA 9 · EXECUTOR VS. SQUAD DOS CRIA',10:'CENA 10 · O PLANO DO COMANDANTE',11:'CENA 11 · A REUNIÃO DOS ANTAGONISTAS',12:'CENA 12 · O FIM DO PRIMEIRO DIA',13:'CENA PÓS-CRÉDITOS · O OUTRO LADO DA MÁSCARA',14:'CENA 14 · UM PROBLEMA PARA CADA UM',15:'CENA 15 · A TRANSMISSÃO INTERROMPIDA',16:'CENA 15.1 · UMA VISITA INESPERADA',17:'CENA 16 · A MISSÃO NA INSTALAÇÃO',18:'CENA 17 · UMA CONVERSA ENTRE AS MENINAS',19:'CENA 18 · O VERDADEIRO OBJETIVO',20:'CENA PÓS-CRÉDITOS · OS DOIS LOBOS'};
 Object.assign(NOMES_HQ,{DG:25,WB:26,BI:27,LA:28,EX:30,JM:31,VP:32,CM:37,DN:38,LR:39});
 Object.assign(EXTRAS,{SC:{n:'Sistema da cidade',c:'#39d0ff',v:[0,80,-70,330]},VD:{n:'Voz desconhecida',c:'#ff3b4f',v:[0,70,-70,260]},MSG:{n:'Mensagem do Comandante',c:'#ffc83d',v:[0,60,-60,200]}});
+Object.assign(EXTRAS,{FM:{n:'Figura misteriosa',c:'#8a8a96',v:[0,56,-40,230]}});Object.assign(NOMES_HQ,{FM:'FM'});
 const HERO14='heroina';
 let s2mundo=null,s2fx=null,s2sets={};
 const lerp=(a,b,t)=>a+(b-a)*t,suave=t=>t*t*(3-2*t);
@@ -5739,6 +5792,10 @@ function montarS2(){
 // ---- cenários ----
 function predio(g_,x,z,w,h,cor,luz_){peca(g_,'b',cor,w,h,26,x,h/2,z,0);peca(g_,'b','#1c2440',w+4,4,30,x,h+2,z,0);for(let y=14;y<h-8;y+=15)for(let k=-w/2+7;k<w/2-4;k+=12)solto(g_,geo.b,(x+y+k*3|0)%5?luz_:'#1a2038',1,6,7,1,x+k,y,z+13.6)}
 function tela_(g_,x,y,z,w,h,cor){peca(g_,'b','#0c0e18',w+5,h+5,3,x,y,z,0);solto(g_,geo.b,cor,.9,w,h,1,x,y,z+2)}
+// mapa holográfico da instalação subterrânea: salas em níveis, ligadas por dutos
+function mapaHolo_(q,x,y,z,k){const g_=no(q,x,y,z);g_.scale.setScalar(k);solto(g_,geo.b,'#12365a',.55,104,66,1,0,0,0);
+ [[-34,20,26,10],[6,22,18,8],[34,14,22,12],[-22,2,18,9],[14,0,30,10],[-38,-16,20,10],[-4,-18,16,12],[30,-20,26,9]].forEach(([a,b,w,h_],n)=>solto(g_,geo.b,n==7?'#ff3040':'#39d0ff',.8,w,h_,2,a,b,2));
+ [[-14,21,14,1.6],[22,18,10,1.6],[-34,10,1.6,16],[6,11,1.6,14],[-22,-10,1.6,14],[30,-8,1.6,14],[-16,-18,20,1.6],[14,-20,20,1.6]].forEach(([a,b,w,h_])=>solto(g_,geo.b,'#bff3ff',.9,w,h_,2,a,b,2));return g_}
 const CENARIOS_S2={
  praca(q){const u=q.userData;solto(q,geo.s,'#fff3d6',1,46,46,46,170,215,-330);
   [-330,-250,-185,-120,-52,20,95,165,235,310].forEach((x,k)=>predio(q,x,-190-k%3*26,48+k%3*10,100+k*47%95,['#41598f','#56719f','#34477a'][k%3],['#bff3ff','#ffe9a0','#9fffe0'][k%3]));
@@ -5765,13 +5822,33 @@ const CENARIOS_S2={
   for(let i=0;i<4;i++)for(let j=0;j<2;j++)solto(q,geo.b,(i+j)%2?'#39d0ff':'#2a6a8a',.55,36,36,1,-66+i*44,72+j*42,-136);[-150,150].forEach(x=>{peca(q,'c','#22202c',26,220,26,x,100,-130,0);solto(q,geo.b,'#ffc83d',1,3,200,1,x,100,-116)});peca(q,'b','#201d2a',200,18,30,0,9,-122,0)},
  esconderijo(q){solto(q,geo.b,'#10060e',1,900,320,2,0,110,-180);for(let k=0;k<30;k++){const x=-400+k*71%800,y=k*43%160;peca(q,'s',['#2a1c2c','#221624'][k&1],74,50,26,x,y,-168,0)}
   const p=no(q,-64,0,-92);peca(p,'b','#5a1f2a',44,16,32,0,10,0);peca(p,'b','#6a2432',44,48,10,0,36,-14);[-24,24].forEach(x=>peca(p,'b','#6a2432',9,26,32,x,18,0));
-  tela_(q,56,66,-130,70,46,'#3a1020');tela_(q,132,52,-126,44,30,'#123a5a');[-150,160].forEach(x=>{peca(q,'c','#3a3040',8,40,8,x,20,-110,0);solto(q,geo.s,'#ff3040',1,12,14,12,x,48,-110)})}};
+  q.userData.mapa=mapaHolo_(q,-4,52,-108,.9);tela_(q,56,66,-130,70,46,'#3a1020');tela_(q,132,52,-126,44,30,'#123a5a');[-150,160].forEach(x=>{peca(q,'c','#3a3040',8,40,8,x,20,-110,0);solto(q,geo.s,'#ff3040',1,12,14,12,x,48,-110)})},
+ treino(q){const u=q.userData;solto(q,geo.s,'#fff3d6',1,40,40,40,-190,205,-330);for(let k=0;k<11;k++)predio(q,-330+k*66,-215-k%2*24,46,52+k*41%70,['#41598f','#56719f','#34477a'][k%3],'#bff3ff');
+  peca(q,'b','#8a94ac',700,30,8,0,15,-150,0);for(let x=-320;x<=320;x+=40)peca(q,'b','#d5dcee',5,46,10,x,23,-148,0);solto(q,geo.b,'#35e0ff',.9,700,2,1,0,34,-143);
+  for(let k=-6;k<=6;k++)solto(q,geo.b,'#dfe6f5',.5,2,.6,190,k*48,.8,-60);[-128,-14].forEach(z=>solto(q,geo.b,'#dfe6f5',.5,600,.6,2,0,.9,z));
+  [-190,-80,80,190].forEach((x,k)=>{peca(q,'c','#2a3040',6,26,6,x,13,-124,0);peca(q,'s','#e8323c',22,22,8,x,38,-124,0);peca(q,'s','#f4f4f4',13,13,9,x,38,-123,0);peca(q,'s','#e8323c',5,5,10,x,38,-122,0)});
+  u.holos=[[-130,96,'#35e0ff'],[0,112,'#2ee58a'],[130,96,'#ff5ad8']].map(([x,y,c])=>{const h=no(q,x,y,-136);solto(h,geo.b,c,.3,62,34,1,0,0,0);for(let n=0;n<4;n++)solto(h,geo.b,'#ffffff',.75,40-n*7,2,1,-6,10-n*6,1);return h})},
+ simula(q){const u=q.userData;solto(q,geo.b,'#050d16',1,900,320,2,0,110,-180);for(let x=-384;x<=384;x+=48)solto(q,geo.b,'#1c8aa8',.45,1.2,260,1,x,110,-177);for(let y=12;y<240;y+=36)solto(q,geo.b,'#1c8aa8',.45,800,1.2,1,0,y,-176);
+  for(let x=-336;x<=336;x+=48)solto(q,geo.b,'#1c8aa8',.35,1.2,.6,170,x,.8,-70);for(let z=-150;z<=10;z+=32)solto(q,geo.b,'#1c8aa8',.35,700,.6,1.2,0,.9,z);
+  [-200,200].forEach(x=>{peca(q,'c','#1c2a3a',24,190,24,x,90,-132,0);for(let n=0;n<5;n++)solto(q,geo.b,'#2ee58a',1,25,2,25,x,30+n*34,-132)});
+  u.telas=[-110,0,110].map((x,k)=>{tela_(q,x,94,-156,70,44,['#0c2a3a','#10302a','#1c1c3a'][k]);return solto(q,geo.b,'#35e0ff',.8,40,3,1,x,94,-152)})},
+ corredor(q){const u=q.userData;solto(q,geo.b,'#1a2238',1,900,320,2,0,110,-160);for(let x=-360;x<=360;x+=72){peca(q,'b','#d5dcee',10,190,14,x,95,-152,0);peca(q,'b','#39435e',62,44,4,x+36,26,-156,0);solto(q,geo.b,'#35e0ff',1,62,2,1,x+36,52,-153)}
+  peca(q,'b','#8fa0c8',900,8,22,0,150,-146,0);u.lamps=[-240,-120,0,120,240].map(x=>solto(q,geo.b,'#fff6d0',1,46,5,8,x,142,-134));u.alarme=solto(q,geo.b,'#ff2030',0,900,230,1,0,100,-150);
+  peca(q,'b','#10141f',84,112,8,168,56,-150,0);[-46,46].forEach(d=>peca(q,'b','#aab6d6',10,118,16,168+d,59,-146,0));u.porta=no(q,168,0,-143);peca(u.porta,'b','#56607a',80,108,5,0,54,0,0);peca(u.porta,'b','#ffc83d',80,5,6,0,30,0,0);solto(u.porta,geo.b,'#ff3040',1,26,4,6,0,76,0)},
+ missao(q){const u=q.userData;CENARIOS_S2.base(q);u.mapa=mapaHolo_(q,0,104,-150,1.5)},
+ descanso(q){solto(q,geo.b,'#3a2a48',1,900,320,2,0,110,-180);[-170,0,170].forEach(x=>{peca(q,'b','#d5b88a',96,74,3,x,92,-174,0);solto(q,geo.b,'#7fb6f0',1,86,64,1,x,92,-171);solto(q,geo.s,'#fff3d6',1,14,14,1,x+24,108,-170);peca(q,'b','#d5b88a',3,66,2,x,92,-169,0)});
+  [[-108,-78,'#b0306a'],[92,-86,'#2456c8']].forEach(([x,z,c])=>{const s=no(q,x,0,z);peca(s,'b',c,86,15,28,0,8,0);peca(s,'b',c,86,26,9,0,25,-12);[-45,45].forEach(d=>peca(s,'b',c,10,22,28,d,15,0))});
+  peca(q,'k','#8a5a36',46,4,46,-6,20,-104,0);peca(q,'c','#6b3f22',8,20,8,-6,10,-104,0);[[-10,'#f4f4f4'],[6,'#ffc83d']].forEach(([x,c])=>peca(q,'c',c,7,9,7,x-4,27,-104,0));
+  [-210,210].forEach(x=>{peca(q,'c','#a8603a',20,22,20,x,11,-112,0);peca(q,'s','#3f9a4a',38,46,34,x,42,-112,0)});[-90,90].forEach(x=>solto(q,geo.s,'#ffe9a0',1,11,11,11,x,146,-130))},
+ oculta(q){const u=q.userData;solto(q,geo.b,'#030205',1,900,360,2,0,120,-180);[-150,-52,52,150].forEach(x=>[[14,0],[78,1]].forEach(([y])=>{solto(q,geo.b,'#2a2440',1,80,58,1,x*1.02-0,y+38,-168);solto(q,geo.b,'#07060f',1,75,53,1,x*1.02,y+38,-166)}));
+  [-230,230].forEach(x=>{peca(q,'c','#100c18',26,240,26,x,110,-140,0);solto(q,geo.b,'#6a3aa0',1,27,2,27,x,60,-140)});for(let k=1;k<4;k++)solto(q,geo.k,'#6a3aa0',.18,k*92,.5,k*46,0,.7,-40)}};
 // as lutas da Saga dos Heróis acontecem nos cenários do próprio capítulo
 function fundoLutaS2(){
  if(!s2mundo)return;const on=!!lutaS2;s2mundo.visible=on;s2fx.visible=false;if(!on)return;
- const [m,ceu,piso]={1:['avenida','#8a86b8','#5a5e6c'],2:['distrito','#f0b88a','#7a6a5c'],3:['distrito','#c98a7a','#6a5a52'],4:['torre','#07050c','#1c1828'],5:['torre','#0c0410','#241420']}[lutaS2];
+ const [m,ceu,piso]={1:['avenida','#8a86b8','#5a5e6c'],2:['distrito','#f0b88a','#7a6a5c'],3:['distrito','#c98a7a','#6a5a52'],4:['torre','#07050c','#1c1828'],5:['torre','#0c0410','#241420'],6:['treino','#7fb6f0','#667062'],7:['simula','#050d16','#0e1a26'],8:['treino','#f0b88a','#6a6258'],9:['simula','#140610','#241420'],10:['treino','#8a86b8','#5a5e6c'],11:['simula','#061410','#10241e'],12:['corredor','#141c2e','#333c55']}[lutaS2];
  if(!s2sets[m]){const q=no(s2mundo,0,0,0);CENARIOS_S2[m](q);s2sets[m]=q}
  for(const k in s2sets)s2sets[k].visible=k==m;const u=s2sets[m].userData;if(u.restos)u.restos.visible=false;if(u.telas&&m=='distrito')u.telas.forEach(t=>t.visible=false);
+ if(u.porta){u.porta.position.y=106;u.alarme.material.opacity=.08+.07*Math.sin(T*.12)}
  if(u.carros)u.carros.forEach(c=>{const k=c.userData.k,d=k&1?1:-1;c.position.x=d*(((T*(.9+k*.25)+k*170)%760)-380)});
  cenarios.forEach(c=>c.visible=false);mundo.background=new V.Color(ceu);chao.material=mat(piso)}
 function cenarioS2(){
@@ -5784,7 +5861,10 @@ function cenarioS2(){
  if(u.globo)u.globo.scale.setScalar(30+Math.sin(T*.08)*3);
  if(u.restos)u.restos.visible=!!HQ.ataque;
  if(u.fumos&&HQ.ataque)u.fumos.forEach(f=>{const d=f.userData,k=(T*.6+d.n*13)%64;f.position.set(d.x+Math.sin(k*.1+d.n)*6,18+k,d.z);f.scale.setScalar(9+k*.3);f.material.opacity=.5*(1-k/64)});
- if(u.telas&&m=='torre')u.telas.forEach((l,k)=>{l.scale.x=10+Math.abs(Math.sin(T*.03+k*1.7))*36});
+ if(u.porta){const k=HQ.porta?Math.min(1,(T-HQ.porta)/70):0;u.porta.position.y=k*106}
+ if(u.lamps){const pisca=HQ.pisca&&Math.sin(T*.31)+Math.sin(T*.83)<-.3;u.lamps.forEach((l,k)=>l.material.opacity=pisca&&k%2==(T/13&1)?.1:HQ.alarme?.45:1);u.alarme.material.opacity=HQ.alarme?.09+.09*Math.sin(T*.16):0}
+ if(u.mapa){u.mapa.visible=m=='missao'||!!HQ.mapaHolo;u.mapa.position.y=(m=='missao'?104:52)+Math.sin(T*.05)*2}
+ if(u.telas&&(m=='torre'||m=='simula'))u.telas.forEach((l,k)=>{l.scale.x=10+Math.abs(Math.sin(T*.03+k*1.7))*36});
  if(u.telas&&m=='distrito')u.telas.forEach(t=>t.visible=!!HQ.telasPretas)}
 // ---- efeitos ----
 function particula(geom,cor,op,s,x,y,z,vx,vy,vz,vida,extra){const m=solto(s2fx,geom,cor,op,s,s,s,x,y,z);m.material.depthWrite=false;HQ.fxs.push({m,vx,vy,vz,vida,max:vida,op,g:0,cresce:0,...extra})}
@@ -5864,6 +5944,11 @@ function filmarS2(s,falante){
 function linhasDeVelocidade(forca){if(forca<=0)return;g.strokeStyle='#ffffff';g.globalAlpha=Math.min(.55,forca);const m=W/2;for(let k=0;k<34;k++){const a=k*2.4+(T%7)*.9,r=95+(k*29+T*13)%80;g.lineWidth=k%3?1:2;g.beginPath();g.moveTo(m+Math.cos(a)*r*1.5,90+Math.sin(a)*r*.75);g.lineTo(m+Math.cos(a)*(r+90)*1.5,90+Math.sin(a)*(r+90)*.75);g.stroke()}g.globalAlpha=1;g.lineWidth=1}
 // ---- cartões de cinema ----
 function cartaoHQ(nome,sub,cor='#ffc83d',classe='heroi'){const c=$(classe=='local'?'#hq-local':'#hq-cartao');if(!c||mudoHQ)return;c.className='';c.innerHTML='<b></b><span></span>';c.firstChild.textContent=nome;c.lastChild.textContent=sub;c.style.setProperty('--cor',cor);void c.offsetWidth;c.className=classe}
+// as imagens dos oito: oito quadros com o retrato de cada um, em duas fileiras, para caberem todos na tela
+function galeria(){for(let i=0;i<8;i++){const x=-69+(i%4)*46,y=i<4?92:44,quadro_=solto(s2fx,geo.b,'#35e0ff',.95,42,46,1,x,y,-134),fundo_=solto(s2fx,geo.b,'#08182a',1,39,43,1,x,y,-133);
+  const t=new V.CanvasTexture(lutador(i,1,'frente','saga')),m=new V.Mesh(new V.PlaneGeometry(29,43.5),new V.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,-132);s2fx.add(m)}}
+// figura misteriosa: só a silhueta, para não revelar quem é
+function silhueta(i){const a=ator(i);a.m.traverse(o=>{if(o.isMesh)o.material=new V.MeshBasicMaterial({color:'#0b0910'})})}
 // transmissão: quem não está ali aparece dentro de um telão
 function telao(a){
  const grande=a.holo&&a.alto>0;
@@ -5888,9 +5973,10 @@ function lobosDaHistoria(){const a=HQ.a&&HQ.a[29],ver=!!HQ.lobos&&!!a&&!a.some&&
  if(!ver&&!lobosCena.length)return;
  if(!lobosCena.length)lobosCena.push(lobo(true),lobo(false));
  lobosCena.forEach((l,k)=>{const pai=ver&&a.m.parent;l.visible=!!pai;if(!pai)return;if(l.parent!==pai)pai.add(l);
-  const lado_=k?1:-1,e=a.holo&&a.alto?1.5:1;l.position.set(a.x+lado_*30*e,a.alto||0,a.z+8);l.scale.setScalar(1.25*e);l.rotation.y=-Math.PI/2-lado_*.45;fantasma(l,!!a.vulto||!!a.holo)})}
+  const lado_=k?1:-1,e=a.holo&&a.alto?1.5:1,longe=HQ.lobosVem?Math.max(0,1-(T-HQ.lobosVem)/280):0,rosna=k&&HQ.rosna&&T-HQ.rosna<100;l.position.set(a.x+lado_*(30+95*longe)*e+(rosna?Math.sin(T*1.9)*.7:0),a.alto||0,a.z+8);
+  (l.userData.patas||[]).forEach((p,n)=>p.rotation.z=longe>0?Math.sin(T*.17+n*2)*.4:0);l.rotation.z=rosna?-.09:0;l.scale.setScalar(1.25*e);l.rotation.y=-Math.PI/2-lado_*.45;fantasma(l,!!a.vulto||!!a.holo)})}
 function cenaS2(n,mapa,marcas,clima,local,hora){
- s2limparFx();HQ.lobos=false;HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
+ s2limparFx();HQ.lobos=false;HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.alarme=0;HQ.pisca=0;HQ.porta=0;HQ.mapaHolo=0;HQ.lobosVem=0;HQ.rosna=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
  $('#hq').classList.add('cine');
  for(const i in HQ.a){const a=HQ.a[i];a.some=true;a.mv=null;a.pose=null;a.gdur=0;a.morto=false;a.holo=false;a.alto=0;a.rolar=0;a.vulto=false}
  for(const i in marcas){const[x,z,modo]=marcas[i],a=i==114?vestir(114,HERO14):ator(+i);a.x=a.ax=x;a.z=a.az=z;a.modo=modo||'';a.some=false;a.vira=null;a.alto=0}
@@ -5904,16 +5990,25 @@ const LUTAS_S2={
  2:{nome:'Bestas de Combate',objetivo:'Proteja os moradores e derrote as criaturas. Douglas e Walber ajudam.',ondas:[34,34,41,34],apoio:[25,26],arena:12,etapa:'s1w',depois:'f3',falas:[['Douglas','CUIDA, PAPAI!'],['Gabriel','O CARA NÃO TEM OUTRA FRASE?!'],['Arthur','Pelo menos ele trabalha mais que você!'],['Gabriel','EU ESTOU LUTANDO!'],['David','Vocês conseguem discutir até durante uma batalha?'],['João','KKKKKKK! Isso é talento!']]},
  3:{nome:'Colosso Mecânico',objetivo:'Chefe: derrube o Colosso Mecânico. Cuidado com as ondas de choque!',ondas:[35],apoio:[25,26,27,38,39],arena:12,etapa:'s1x',depois:'s1c',falas:[['Walber','Esse aí é grande!'],['Samuel','Grande? Isso aí é um prédio andando!'],['Lucas','Menos conversa! Vamos derrubar esse negócio!'],['Bianca','Precisamos atingir o núcleo!'],['Larissa','Estou tentando encontrar uma maneira de desativar a proteção!'],['Larissa','Daniel, NÃO É AÍ!'],['Larissa','Laura, pelo menos você acertou!']]},
  4:{nome:'Robôs de JM',objetivo:'Destrua os robôs de segurança e desative o sistema da torre.',ondas:[36,36,36,36],apoio:[38,39,6],arena:5,etapa:'s1y',depois:'s1d',falas:[['JM','Iniciando protocolo de contenção.']]},
- 5:{nome:'Executor',objetivo:'Chefe principal: enfrente o Executor.',ondas:[30],apoio:[],arena:5,etapa:'s1z',depois:'s1e',falas:[['Executor','É só isso que vocês conseguem?'],['Lucas','Rapaz, o homem está se achando!'],['Gabriel','Deixa comigo!'],['Executor','Você parece familiar...'],['Gabriel','Eu sou inesquecível, parceiro!'],['Gabriel','Tá bom... talvez eu precise melhorar minha apresentação.'],['Executor','Previsível.'],['Walk','...']]}};
+ 5:{nome:'Executor',objetivo:'Chefe principal: enfrente o Executor.',ondas:[30],apoio:[],arena:5,etapa:'s1z',depois:'s1e',falas:[['Executor','É só isso que vocês conseguem?'],['Lucas','Rapaz, o homem está se achando!'],['Gabriel','Deixa comigo!'],['Executor','Você parece familiar...'],['Gabriel','Eu sou inesquecível, parceiro!'],['Gabriel','Tá bom... talvez eu precise melhorar minha apresentação.'],['Executor','Previsível.'],['Walk','...']]},
+ 6:{num:1,nome:'Drones de Velocidade',objetivo:'Testar velocidade, reflexos e ataques combinados. Lute com Lucas ou Douglas: o outro ajuda.',ondas:[42,42,42],escolha:[0,25],ritmo:240,arena:11,etapa:'s2b',depois:'s2c',vitoria:'Vocês conseguiram trabalhar em conjunto.',falas:[['Douglas','CUIDA, CUIDA!'],['Lucas','RAPAZ, COMO VOCÊ CONSEGUE CORRER TANTO?!'],['Douglas','É O TALENTO, MEU PARCEIRO!'],['Douglas','Você precisa parar de pensar tanto, papai!'],['Lucas','E você precisa parar de correr como se estivesse atrasado para entregar salgado!']]},
+ 7:{num:2,nome:'Construto Mágico',objetivo:'Estratégia, agilidade e cooperação. Lute com Gabriel ou Bianca. Cuidado com as cópias!',ondas:[43,43],escolha:[1,27],ritmo:240,arena:12,etapa:'s2d',depois:'s2e',vitoria:'O verdadeiro alvo foi encontrado.',falas:[['Gabriel','Bianca, você não consegue facilitar um pouquinho?'],['Bianca','Você precisa aprender a prestar atenção!'],['Gabriel','Eu estou prestando atenção! Só não estou entendendo nada!'],['Gabriel','Agora complicou!'],['Bianca','Gabriel, olha para o chão!']]},
+ 8:{num:3,nome:'Robô de Impacto',objetivo:'Defesa, resistência e estratégia. Lute com David ou Walber. Os golpes dele são pesados.',ondas:[44],escolha:[2,26],ritmo:260,arena:11,etapa:'s2f',depois:'s2g',vitoria:'O robô cai.',falas:[['Walber','Vamos ver se vocês aguentam um pouco de pressão!'],['David','Deixa com o velho!'],['David','Ele sempre protege o lado esquerdo depois de atacar!'],['Walber','Então vamos aproveitar isso!']]},
+ 9:{num:4,nome:'Drones de Combate',objetivo:'Força física, trabalho em equipe e improvisação. Lute com Samuel ou Arthur.',ondas:[45,45,45],escolha:[3,5],ritmo:240,arena:12,etapa:'s2h',depois:'s2i',vitoria:'Os equipamentos foram destruídos. A arena sobreviveu.',falas:[['Samuel','Finalmente uma luta que parece coisa séria!'],['Arthur','Só precisamos destruir os equipamentos sem destruir a arena.'],['Samuel','Você se preocupa demais!'],['Arthur','Samuel, preciso de mais alguns segundos!'],['Samuel','MAIS ALGUNS SEGUNDOS?! TEM UM MONTE DE COISA TENTANDO ME ACERTAR!']]},
+ 10:{num:5,nome:'Múltiplos Adversários',objetivo:'Combate contra vários inimigos e leitura de movimentos. Eles atacam em grupos de três.',ondas:[33,34,36],escolha:[4,6],ritmo:240,arena:11,etapa:'s2j',depois:'s2k',vitoria:'Todos os inimigos foram derrotados.',falas:[['Isaac','Agora sim! Estava esperando por isso!'],['Walk','Calma. Tem mais deles do que parece.'],['Walk','Isaac! À sua direita!'],['Walk','Eles sempre atacam em grupos de três. Quando dois avançam, o terceiro fica vulnerável!'],['Isaac','Então vamos aproveitar!']]},
+ 11:{num:6,nome:'Sistema de Defesa',objetivo:'Investigação, tecnologia e combate estratégico. Lute com João ou Larissa, com a ajuda de Daniel e Laura.',ondas:[46,36,46],escolha:[7,28],extra:[38,39],ritmo:210,arena:12,etapa:'s2l',depois:'s2m',vitoria:'Sistema de defesa pronto para ser desligado.',falas:[['João','Acho que isso vai ser mais complicado do que parecia.'],['Larissa','Relaxa. Eu cuido da parte difícil.'],['João','Qual seria a parte fácil?'],['Larissa','Você fica aí me dando apoio moral.'],['João','Excelente divisão de trabalho!'],['Larissa','Daniel, vai naquela torre! Laura, me ajuda com o painel!'],['João','Larissa, preciso que você mantenha os robôs ocupados!'],['Larissa','Você está falando com a pessoa certa!']]},
+ 12:{num:7,nome:'Sentinela de JM',objetivo:'Uma ameaça real. Segure a Sentinela até o sinal ser interrompido. Pule as ondas de choque!',ondas:[47],escolha:[0,1,2,3,4,5,6,7],extra:[26,38,39],ritmo:230,arena:5,etapa:'s2n',depois:'s2o',vitoria:'A Sentinela perdeu o controle. É agora!',falas:[['Lucas','Todo mundo, cuidado!'],['Gabriel','Ela está tentando nos separar!'],['David','Não deixem ela controlar o espaço da luta!'],['Samuel','EI, LATARIA! VEM PRA CÁ!'],['Arthur','Samuel, você não precisa provocar tudo que aparece na sua frente!'],['Samuel','FUNCIONOU, NÃO FUNCIONOU?!'],['Walk','Isaac, espera! Ela está preparando outro ataque!'],['Gabriel','Ela não está agindo sozinha! Alguém está controlando os movimentos!'],['Lucas','Então precisamos interromper o sinal!'],['David','O núcleo fica exposto quando ela prepara o ataque principal!'],['Arthur','Eu consigo abrir espaço, mas preciso que vocês segurem ela por alguns segundos!'],['Walber','Deixa comigo!']]}};
 function lutaS2_(n){
- const L=LUTAS_S2[n];fecharHQ();guardar(L.etapa,0,'Luta '+n+': '+L.nome);lutaHist=false;torre=null;F=[];tiros=[];fx=[];
- tela('<h2>⚔ Luta '+n+' · '+L.nome+'</h2><p>'+L.objetivo+'</p><div id="esc6"></div>');menu.classList.add('esc');
- const d=$('#esc6');OITO.forEach(i=>{const b=document.createElement('button'),t=document.createElement('span');t.textContent=P[i][0];b.append(lutador(i,1,'frente','saga'),t);b.onclick=()=>{clique();comecarS2(n,i)};d.append(b)});
+ const L=LUTAS_S2[n],num=L.num||n;fecharHQ();guardar(L.etapa,0,'Luta '+num+': '+L.nome);lutaHist=false;torre=null;F=[];tiros=[];fx=[];
+ tela('<h2>⚔ Luta '+num+' · '+L.nome+'</h2><p>'+L.objetivo+'</p><div id="esc6"></div>');menu.classList.add('esc');
+ const d=$('#esc6');(L.escolha||OITO).forEach(i=>{const b=document.createElement('button'),t=document.createElement('span');t.textContent=P[i][0];b.append(lutador(i,1,'frente',trajeSaga(i)||''),t);b.onclick=()=>{clique();comecarS2(n,i)};d.append(b)});
  botao('Menu principal',inicio)}
 function comecarS2(n,eu){
- const L=LUTAS_S2[n];fecharHQ();torre=null;modo=1;euS2=eu;sel=[eu,L.ondas[0]];arena=L.arena;lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=0;lutaS2=0;lutaS2=n;ondaS2=L.ondas.slice(1);lutar();
- F[0].v=F[1].v=1;F[0].sk=trajeSaga(eu);tempo=99;ajustarInimigoS2()}
-function ajustarInimigoS2(){const e=F[1];if(e.i>=NPC)e.en=0;if(e.i==35){e.forte=true}}
+ const L=LUTAS_S2[n];fecharHQ();montarS2();torre=null;modo=1;euS2=eu;
+ // nas lutas em dupla, quem não foi escolhido entra como ajuda
+ if(L.escolha)L.apoio=[...L.escolha.filter(i=>i!=eu),...(L.extra||[])];sel=[eu,L.ondas[0]];arena=L.arena;lutaHist=false;lutaKet=false;luta2=0;luta3=0;luta4=0;luta5=0;luta6=0;lutaS2=0;lutaS2=n;ondaS2=L.ondas.slice(1);lutar();
+ F[0].v=F[1].v=1;F[0].sk=trajeSaga(eu)||'';tempo=99;ajustarInimigoS2()}
+function ajustarInimigoS2(){const e=F[1];if(e.i>=NPC)e.en=0;if(e.i==35||e.i==47){e.forte=true}}
 function limparApoio(){if(apoioS2){mundo.remove(apoioS2.m);apoioS2=null}}
 // chamado a cada quadro da luta: ondas de inimigos, falas e ajuda dos aliados
 function regrasS2(){
@@ -5924,10 +6019,10 @@ function regrasS2(){
   F[1]=Object.assign(novo(i,1),{x:a.x<W/2?W-44:44,v:1});a.hp=Math.min(100,a.hp+22);ajustarInimigoS2();return}
  // derrota do time = fim da luta
  // o Colosso solta uma onda de choque no chão de tempos em tempos: é preciso pular
- if(e.i==35&&!fim&&!intro&&T%300==150){treme=26;som([70,50],.6);tiros.push({f:e,x:e.x+e.d*30,y:6,vx:e.d*3.2,t:'sopro'})}
- if(!intro&&!fim&&T%330==60){const f=L.falas[(T/330|0)%L.falas.length],de=f[0]==P[a.i][0]?a:f[0]==P[e.i][0]?e:null;fx.push({x:W/2,y:46,vx:0,vy:-.06,t:240,txt:f[0]+': '+f[1],c:'#fff3b0'});
+ if((e.i==35||e.i==47)&&!fim&&!intro&&T%300==150){treme=26;som([70,50],.6);tiros.push({f:e,x:e.x+e.d*30,y:6,vx:e.d*3.2,t:'sopro'})}
+ if(!intro&&!fim&&T%330==60){const f=L.falas[(T/330|0)%L.falas.length],de=f[0]==P[a.i][0]?a:f[0]==P[e.i][0]?e:null;{const t=f[0]+': '+f[1],c=t.length>52?t.lastIndexOf(' ',Math.ceil(t.length/2)+6):-1;(c>0?[t.slice(0,c),t.slice(c+1)]:[t]).forEach((l,n)=>fx.push({x:W/2,y:46+n*11,vx:0,vy:-.06,t:240,txt:l,c:'#fff3b0'}))}
   const q=P.findIndex(x=>x[0]==f[0]);if(q>=0)[...f[1]].slice(0,24).forEach((l,k)=>setTimeout(()=>{if(estado=='luta'&&!pausado)bipe(q,l)},k*45))}
- if(L.apoio.length&&!apoioS2&&!intro&&!fim&&T%420==200){const id=L.apoio[(T/420|0)%L.apoio.length],base=id%100,m=modelo(base,id==114?HERO14:trajeSaga(base)||'');mundo.add(m);apoioS2={m,id,t:0,x:a.x<e.x?-20:W+20};som([520,780],.3);
+ if(L.apoio.length&&!apoioS2&&!intro&&!fim&&T%(L.ritmo||420)==(L.ritmo?120:200)){const id=L.apoio[(T/(L.ritmo||420)|0)%L.apoio.length],base=id%100,m=modelo(base,id==114?HERO14:trajeSaga(base)||'');mundo.add(m);apoioS2={m,id,t:0,x:a.x<e.x?-20:W+20};som([520,780],.3);
   fx.push({x:a.x<e.x?60:W-60,y:58,vx:0,vy:-.2,t:80,txt:(base==14?'Emily Heroína':P[base][0])+' ajuda!',c:'#7fe8ff'})}
  if(apoioS2){const s=apoioS2;s.t++;const dir=s.x<e.x?1:-1;
   if(s.t<32){s.x+=(e.x-dir*26-s.x)*.14}else if(s.t==32){if(!fim){e.hp=Math.max(1,e.hp-7);treme=14;golpeSom(true);for(let k=0;k<16;k++)fx.push({x:e.x,y:100,vx:Math.cos(k*.39)*4,vy:Math.sin(k*.39)*3,t:22,c:k%2?'#7fe8ff':'#fff'})}}else if(s.t>52)s.x-=dir*7;
@@ -5937,13 +6032,13 @@ function fimLutaS2(w){
  if(!perdeu)guardar(L.depois);
  const seguir=()=>ETAPAS[L.depois][2]();
  const quem=perdeu?w.i:F[0].i;
- cena(quem,'festa',(perdeu?'<h1>Você perdeu</h1><p>Vença para continuar a história.</p>':'<h1>Vitória!</h1><p>'+(n==5?'O Executor foi encurralado...':'O Squad venceu: '+L.nome+'.')+'</p>')+ganho,
+ cena(quem,'festa',(perdeu?'<h1>Você perdeu</h1><p>Vença para continuar a história.</p>':'<h1>Vitória!</h1><p>'+(L.vitoria||(n==5?'O Executor foi encurralado...':'O Squad venceu: '+L.nome+'.'))+'</p>')+ganho,
   [[perdeu?'Tentar de novo':'Continuar a história ▶',perdeu?()=>lutaS2_(n):seguir],['Menu principal',inicio]],trajeSaga(quem));
  som([262,330,392],.3);som([392,523,659],.8,.3)}
 function fimCapituloS2(){
  fecharHQ();ponto2=null;const novos=[26,27].filter(i=>libertar(i)),trajes=ganharTrajes();salvar();mostrarMoedas();
  tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 1 · Uma Nova Realidade</p><h2>CONTINUA...</h2>'+(trajes?'<p class="premio">🦸 UNIFORMES DE HERÓI LIBERADOS COMO SKINS!</p>':'')+(novos.length?'<p class="premio">🔓 WALBER E BIANCA DESBLOQUEADOS!</p><p class="premio">🛒 Douglas e Larissa já podem ser comprados na Loja.</p>':''));menu.classList.add('epilogo');
- som([196,262,330,392],2);botao('Ver o capítulo de novo',ETAPAS.s1a[2]);botao('Menu principal',inicio)}
+ som([196,262,330,392],2);botao('Capítulo 2 ▶',ETAPAS.s2a[2]);botao('Ver o capítulo de novo',ETAPAS.s1a[2]);botao('Menu principal',inicio)}
 Object.assign(GATILHOS,{
  s2_1(){cenaS2(1,'praca',{},'t','PRAÇA CENTRAL','Universo dos Super-Heróis');HQ.breu=1},
  s2_2(){HQ.breu=0;particula(geo.s,'#b060ff',.8,30,0,190,-60,0,0,0,70,{cresce:1.6});ondaChoque(0,185,-60,'#e4ccff',60,3,false);som([130,196,262,392],1.6)},
@@ -6402,6 +6497,335 @@ const R_s1e=[
 const s2p=(rot,n)=>()=>abrirHQ(rot,CAPS_S2,()=>lutaS2_(n),()=>lutaS2_(n));
 const s1a=s2p(R_s1a,1),s1b=s2p(R_s1b,2),s1f=s2p(R_f3,3),s1c=s2p(R_s1c,4),s1d=s2p(R_s1d,5),s1e=()=>abrirHQ(R_s1e,CAPS_S2,fimCapituloS2,fimCapituloS2);
 Object.assign(ETAPAS,{s1a:[7,R_s1a,s1a],s1v:[7,null,()=>lutaS2_(1)],s1b:[7,R_s1b,s1b],s1w:[7,null,()=>lutaS2_(2)],f3:[7,R_f3,s1f],s1x:[7,null,()=>lutaS2_(3)],s1c:[7,R_s1c,s1c],s1y:[7,null,()=>lutaS2_(4)],s1d:[7,R_s1d,s1d],s1z:[7,null,()=>lutaS2_(5)],s1e:[7,R_s1e,s1e]});
+Object.assign(GATILHOS,{
+ h2_1(){cenaS2(14,'treino',{114:[14,-32],25:[52,-28],26:[86,-42],27:[118,-56],28:[150,-34],0:[-36,-24],1:[-66,-40],2:[-96,-28],3:[-128,-46],4:[-52,-64],5:[-86,-70],6:[-120,-76],7:[-154,-60]},'h','CAMPO DE TREINAMENTO','Base dos Heróis')},
+ h2_2(){gesto(114,'digitar',110);[[-150,-90],[0,-104],[150,-90]].forEach(([x,z],k)=>depois(k*16,()=>{ondaChoque(x,2,z,'#35e0ff',30,2.6);particula(geo.b,'#35e0ff',.5,6,x,40,z,0,.6,0,60,{cresce:1.2});som([300+k*120,600+k*120],.3)}))},
+ h2_3(){cenaS2(14,'treino',{0:[-60,-30],25:[-20,-44],114:[-150,-70]},'a');[42,142,242,342].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=170;a.z=a.az=-30-k*14;a.alto=40;mover(i,[40,100,60,120][k],[-30,-60,-80,-34][k],22+k*6,{arco:30});a.mv.y1=34+k*6;for(let n=1;n<5;n++)depois(n*24+k*5,()=>{const b=vivo(i);faiscas(b.x,b.alto+16,b.z,'#35e0ff',5);mover(i,[30,120,70,100][(n+k)%4],[-24,-50,-84,-38][(n*2+k)%4],18,{arco:14});b.mv.y0=b.alto;b.mv.y1=26+(n+k)%4*9})});cartaoHQ('DRONES DE VELOCIDADE','Simulador 1','#35e0ff','vilao')},
+ h2_4(){mover(25,150,-70,20,{pose:'run'});depois(10,()=>mover(0,30,-30,18,{pose:'run'}));depois(30,()=>{pose_(0,'atk',20);gesto(0,'punho',30);mover(42,90,-90,10,{arco:20});som([200,120],.3)});depois(56,()=>{pose_(0,'atk',20);mover(142,140,-20,10,{arco:20});som([200,120],.3)});depois(80,()=>mover(25,10,-60,20,{pose:'run'}))},
+ h2_5(){cartazVS('SQUAD DOS CRIA','LUTA 1','DRONES DE','VELOCIDADE')},
+ h2_6(){cenaS2(14,'treino',{25:[-40,-24],0:[-110,-50],114:[-160,-70]},'a');[42,142,242].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=60+k*30;a.z=a.az=-34-k*18;a.alto=30});mover(25,150,-30,40,{pose:'run'});[42,142,242].forEach((i,k)=>depois(10+k*6,()=>{mover(i,110+k*14,-32-k*12,26,{arco:12});vivo(i).mv.y1=30}));depois(40,()=>golpe(0,242,{salto:50,fica:1,cor:'#35e0ff'}));depois(62,()=>{derrubar(242,'#35e0ff');golpe(0,142,{salto:30,fica:1,cor:'#35e0ff'})});depois(84,()=>derrubar(142,'#35e0ff'));depois(92,()=>golpe(0,42,{salto:50,forte:1,giro:6.28,fica:1}));depois(114,()=>derrubar(42,'#35e0ff'))},
+ h2_7(){mover(0,-20,-28,30,{pose:'walk'});mover(25,30,-26,30,{pose:'walk'});mover(114,-90,-46,30,{pose:'walk'})},
+ h2_8(){cenaS2(14,'simula',{1:[-70,-28],27:[-30,-52]},'x');depois(10,()=>{const c=vivo(43);c.x=c.ax=60;c.z=c.az=-44;ondaChoque(60,2,-44,'#d9a0ff',34,4);fumaca(60,6,-44,'#6a3aa0',10,16);s2flash('#d9a0ff');som([180,360,540],1)});depois(60,()=>{pose_(27,'cast',60);[0,1,2].forEach(k=>depois(k*9,()=>{const x=0+k*22,z=-20-k*22;particula(geo.b,'#d9a0ff',.6,16,x,14,z,0,0,0,110,{cresce:.04});ondaChoque(x,2,z,'#d9a0ff',16,2)}))});depois(96,()=>mover(1,-34,-24,20,{pose:'run'}));depois(30,()=>cartaoHQ('CONSTRUTO MÁGICO','Simulador 2','#d9a0ff','vilao'))},
+ h2_9(){[143,243].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=60;a.z=a.az=-44;mover(i,k?126:2,k?-66:-78,26,{arco:16});depois(26,()=>fumaca(a.x,4,a.z,'#6a3aa0',6,12))});s2flash('#d9a0ff');som([540,360,180],.8)},
+ h2_10(){solto(s2fx,geo.k,'#000000',.6,44,1,26,60,1.6,-40);HQ.sombraX=60;pose_(27,'cast',200);depois(50,()=>{raio(-24,40,-52,54,40,-44,'#d9a0ff',60);ondaChoque(60,30,-44,'#d9a0ff',40,1.4,false);derrubar(143,'#d9a0ff');derrubar(243,'#d9a0ff')});depois(70,()=>{gesto(43,'maos',200)})},
+ h2_11(){cartazVS('SQUAD DOS CRIA','LUTA 2','CONSTRUTO','MÁGICO')},
+ h2_12(){cenaS2(14,'simula',{1:[-50,-24],27:[-90,-50],43:[50,-40]},'a');pose_(27,'cast',120);raio(-80,40,-50,44,40,-40,'#d9a0ff',50);depois(20,()=>golpe(1,43,{salto:60,forte:1,giro:6.28,fica:1}));depois(46,()=>{derrubar(43,'#d9a0ff');s2flash()})},
+ h2_13(){cenaS2(14,'treino',{2:[-70,-28],26:[-30,-44]},'x');const r=vivo(44);r.x=r.ax=240;r.z=r.az=-40;r.vira=Math.PI;mover(44,80,-40,90,{pose:'walk'});for(let k=1;k<6;k++)depois(k*16,()=>{HQ.treme=14;som([55],.14);fumaca(vivo(44).x,0,-36,'#8a7a6a',3,10)});depois(96,()=>{cartaoHQ('ROBÔ DE IMPACTO','Simulador 3','#ff8a2a','vilao');pose_(44,'atk',30);HQ.treme=30;golpeSom(true);ondaChoque(60,2,-36,'#ff8a2a',26,6)})},
+ h2_14(){mover(26,44,-34,22,{pose:'run'});depois(24,()=>{golpe(44,26,{dist:26,fica:1,cor:'#ff8a2a'});gesto(26,'cruzar',60)});depois(20,()=>mover(2,-90,-60,30,{pose:'walk'}));depois(60,()=>gesto(2,'pensar',80))},
+ h2_15(){mover(2,20,-20,20,{pose:'run'});depois(22,()=>{pose_(2,'atk',20);mover(44,50,-26,20,{pose:'run'});golpeSom(false)});depois(46,()=>{golpe(44,26,{dist:24,fica:1,cor:'#ff8a2a'});gesto(26,'cruzar',60)});depois(72,()=>mover(2,100,-64,20,{arco:20,pose:'run'}))},
+ h2_16(){cartazVS('SQUAD DOS CRIA','LUTA 3','ROBÔ','DE IMPACTO')},
+ h2_17(){cenaS2(14,'treino',{2:[-10,-30],26:[-50,-40],5:[-130,-60],44:[60,-36]},'h');golpe(2,44,{salto:50,forte:1,fica:1});depois(24,()=>{derrubar(44);HQ.treme=40;golpeSom(true)});depois(50,()=>mover(2,10,-28,20,{pose:'walk'}))},
+ h2_18(){cenaS2(14,'simula',{3:[-60,-28],5:[-100,-56]},'x');[45,145,245,345,445].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=220+k*20;a.z=a.az=-24-k*16;a.alto=50;mover(i,[10,60,100,44,130][k],[-30,-44,-70,-88,-28][k],40+k*6,{arco:20});a.mv.y1=30+k%3*16;depois(70+k*14,()=>{const b=vivo(i);raio(b.x-6,b.alto+18,b.z,-60,24,-28,'#ff3040',8);faiscas(-56,24,-22,'#ff8a2a',8);golpeSom(false)})});cartaoHQ('DRONES DE COMBATE','Simulador 4','#ff3040','vilao')},
+ h2_19(){mover(5,-130,-70,26,{pose:'walk'});depois(28,()=>gesto(5,'pensar',100));mover(3,-30,-28,20,{pose:'run'});[0,1,2,3].forEach(k=>depois(30+k*18,()=>{const i=[45,145,245,345][k],b=vivo(i);raio(b.x-6,b.alto+18,b.z,-26,28,-28,'#ff3040',8);faiscas(-24,28,-22,'#ffd84a',10);gesto(3,'cruzar',30);golpeSom(false)}))},
+ h2_20(){mover(5,-150,-92,24,{pose:'run'});depois(28,()=>{gesto(5,'digitar',90);particula(geo.b,'#9fff4a',.8,10,-160,40,-100,0,0,0,80)});depois(70,()=>{s2flash('#9fff4a');som([900,600,300],.8);[245,345,445].forEach((i,k)=>depois(k*8,()=>{const b=vivo(i);mover(i,b.x,b.z,20,{pose:'hit'});b.mv.y1=0;faiscas(b.x,b.alto+16,b.z,'#9fff4a',8)}));depois(36,()=>[245,345,445].forEach(i=>derrubar(i,'#9fff4a')))})},
+ h2_21(){cartazVS('SQUAD DOS CRIA','LUTA 4','DRONES DE','COMBATE')},
+ h2_22(){cenaS2(14,'simula',{3:[-60,-28],5:[-130,-66]},'a');[45,145].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=40+k*60;a.z=a.az=-34-k*24;a.alto=24});depois(10,()=>golpe(3,45,{salto:40,fica:1,cor:'#ffd84a'}));depois(32,()=>{derrubar(45);golpe(3,145,{salto:60,forte:1,giro:6.28,fica:1})});depois(56,()=>derrubar(145));depois(80,()=>mover(3,-40,-30,24,{pose:'walk'}))},
+ h2_23(){cenaS2(14,'treino',{4:[-70,-28],6:[-110,-52]},'x');[33,34,36,133,134,136].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=[20,70,120,50,140,100][k];a.z=a.az=[-30,-56,-30,-90,-78,-104][k];a.vira=Math.PI;depois(k*9,()=>{ondaChoque(a.x,2,a.z,'#35e0ff',20,3);faiscas(a.x,30,a.z+8,'#35e0ff',8);som([200+k*60],.2)});a.some=true;depois(k*9+4,()=>a.some=false)});depois(60,()=>cartaoHQ('MÚLTIPLOS ADVERSÁRIOS','Simulador 5','#ff3040','vilao'))},
+ h2_24(){mover(4,50,-52,20,{pose:'run'});depois(14,()=>[33,34,36,133].forEach((i,k)=>mover(i,[10,86,60,34][k],[-44,-60,-24,-84][k],24,{pose:'walk'})))},
+ h2_25(){mover(4,-20,-30,22,{arco:56,pose:'jump',giro:6.28});depois(6,()=>[33,34,36,133].forEach(i=>pose_(i,'atk',20)));depois(14,()=>{golpeSom(true);faiscas(50,30,-52,'#ff8a2a',16)})},
+ h2_26(){gesto(6,'pensar',160);[33,34,36].forEach((i,k)=>depois(20+k*26,()=>{pose_(i,'atk',20);ondaChoque(vivo(i).x,2,vivo(i).z,'#ffd84a',16,2.4);som([300+k*150],.15)}))},
+ h2_27(){mover(6,110,-20,34,{pose:'run'});depois(10,()=>[33,34,36,133].forEach((i,k)=>mover(i,80+k*18,-30-k*16,30,{pose:'run'})));depois(46,()=>golpe(4,133,{salto:34,fica:1}))},
+ h2_28(){cartazVS('SQUAD DOS CRIA','LUTA 5','MÚLTIPLOS','ADVERSÁRIOS')},
+ h2_29(){cenaS2(14,'treino',{4:[-40,-28],6:[-80,-50]},'a');[33,34,36].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=30+k*44;a.z=a.az=-30-k%2*30;a.vira=Math.PI;depois(10+k*24,()=>golpe(k==1?6:4,i,{salto:34,forte:k==2,fica:1}));depois(32+k*24,()=>derrubar(i))});depois(96,()=>{mover(4,-10,-28,24,{pose:'walk'});mover(6,30,-30,24,{pose:'walk'})})},
+ h2_30(){cenaS2(14,'simula',{7:[-200,-30],28:[-230,-46]},'b','SALA DE SIMULAÇÃO','Tecnologia');mover(7,-60,-28,60,{pose:'walk'});mover(28,-96,-46,64,{pose:'walk'});[46,146].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=k?150:60;a.z=a.az=k?-60:-90;a.alto=-50;a.vira=Math.PI;depois(60+k*14,()=>{mover(i,a.x,a.z,30);a.mv.y0=-50;som([140+k*40],.4)})});[36,136].forEach((i,k)=>{const a=vivo(i);a.x=a.ax=240+k*30;a.z=a.az=-30-k*30;a.vira=Math.PI;depois(80,()=>mover(i,80+k*40,-32-k*26,60,{pose:'walk'}))});depois(110,()=>cartaoHQ('SISTEMA DE DEFESA','Simulador 6','#35e0ff','vilao'))},
+ h2_31(){[[38,-60,-64,'#35e0ff'],[39,-124,-24,'#ff5ad8']].forEach(([i,x,z,c],k)=>depois(k*16,()=>{const a=vivo(i);a.x=a.ax=x;a.z=a.az=z;ondaChoque(x,2,z,c,26,2.4);faiscas(x,24,z+6,c,16);som([520+k*200,780+k*200],.3)}));depois(40,()=>cartaoHQ('DANIEL E LAURA','poderes da Larissa','#ff5ad8'))},
+ h2_32(){mover(38,40,-76,30,{pose:'run'});mover(39,-130,-70,26,{pose:'run'});mover(7,-140,-92,30,{pose:'run'});depois(34,()=>{gesto(7,'digitar',120);particula(geo.b,'#2ee58a',.8,10,-150,38,-100,0,0,0,90)})},
+ h2_33(){cartazVS('SQUAD DOS CRIA','LUTA 6','SISTEMA','DE DEFESA')},
+ h2_34(){cenaS2(14,'simula',{7:[-120,-80],28:[-40,-34],38:[10,-56],39:[-76,-24],46:[90,-80],146:[160,-50],36:[60,-28],136:[110,-44]},'h');for(const i of[46,146,36,136])vivo(i).vira=Math.PI;gesto(7,'digitar',80);particula(geo.b,'#2ee58a',.8,10,-130,38,-90,0,0,0,70);depois(56,()=>{s2flash('#2ee58a');som([800,500,200],1.2);[46,146,36,136].forEach((i,k)=>depois(k*8,()=>{faiscas(vivo(i).x,30,vivo(i).z,'#2ee58a',10);gesto(i,'',0);pose_(i,'hit',30)}));depois(40,()=>[46,146,36,136].forEach(i=>derrubar(i,'#2ee58a')))});depois(120,()=>{mover(7,-70,-30,24,{pose:'walk'})})},
+ h2_35(){cenaS2(14,'treino',{114:[30,-32],25:[66,-28],26:[100,-42],27:[132,-56],28:[164,-36],0:[-20,-24],1:[-52,-36],3:[-84,-28],2:[-116,-46],4:[-40,-64],5:[-74,-72],6:[-108,-78],7:[-146,-60]},'h');vivo(3).modo='';HQ.a[38]&&(HQ.a[38].some=true)},
+ h2_36(){cenaS2(15,'comando',{28:[-12,-40],7:[30,-42],6:[-70,-30],0:[-104,-50],3:[70,-26],1:[108,-52],2:[-140,-34],4:[146,-36],5:[-60,-74],114:[60,-80]},'b','SALA DE COMUNICAÇÃO','Base dos Heróis');gesto(28,'digitar',200);gesto(7,'digitar',200)},
+ h2_37(){HQ.breu=1;som([50],1.2)},
+ h2_38(){HQ.breu=1;som([140,110,140,110],1.6)},
+ h2_39(){HQ.breu=0;holo(31,0,44,-118);cartaoHQ('JM','Sistemas de segurança','#2fa8ff','vilao')},
+ h2_40(){gesto(28,'digitar',120);depois(20,()=>{particula(geo.b,'#2ee58a',.8,6,-12,40,-60,0,.6,-1,70,{cresce:.2});som([600,900,1200],.5)});depois(60,()=>{ondaChoque(0,80,-112,'#2ee58a',30,4,false);s2flash('#2ee58a')})},
+ h2_41(){HQ.a[31].some=true;s2flash('#2fa8ff');som([600,200,60],.8)},
+ h2_42(){cenaS2(16,'corredor',{114:[-30,-26],28:[-62,-40],5:[-96,-28],7:[-128,-48],25:[-20,-62],26:[-60,-72],0:[-160,-30],1:[-100,-78],2:[-190,-52],3:[-150,-80],4:[-192,-26],6:[-224,-60]},'x','CORREDOR PRINCIPAL','minutos depois');HQ.pisca=1},
+ h2_43(){som([45,40],1.6);HQ.porta=T;const s=vivo(47);s.x=s.ax=200;s.z=s.az=-66;s.vira=Math.PI;depois(70,()=>mover(47,76,-46,110,{pose:'walk'}));for(let k=1;k<7;k++)depois(70+k*16,()=>{HQ.treme=12;som([50],.12)});depois(150,()=>{cartaoHQ('SENTINELA DE JM','Máquina de combate','#ff3040','vilao');s2flash('#ff3040')})},
+ h2_44(){HQ.pisca=0;HQ.alarme=1;pose_(47,'cast',90);[[-30,-26],[-128,-48],[-160,-30],[-62,-40]].forEach(([x,z],k)=>depois(16+k*16,()=>{const s=vivo(47);raio(s.x-16,52,s.z+6,x,10,z,'#ff3040',10);explosao(x+14,6,z-10,'#ff3040')}));depois(14,()=>[114,28,5,0].forEach((i,k)=>depois(k*16,()=>mover(i,HQ.a[i].x-26,HQ.a[i].z-6,14,{arco:18,pose:'jump'}))))},
+ h2_45(){mover(3,-6,-22,26,{pose:'run'});depois(28,()=>gesto(3,'maos',90))},
+ h2_46(){HQ.a[47].vira=null;mover(3,-190,-24,60,{pose:'run'});depois(10,()=>mover(47,-90,-30,70,{pose:'walk'}));for(let k=1;k<6;k++)depois(k*13,()=>{HQ.treme=14;som([55],.12)})},
+ h2_47(){mover(4,-140,-30,20,{pose:'run'});mover(6,-40,-34,20,{pose:'run'});depois(24,()=>{golpe(4,47,{salto:40,fica:1});golpe(6,47,{salto:56,fica:1,cor:'#d9a0ff'})})},
+ h2_48(){mover(4,-190,-60,18,{arco:30,pose:'jump'});mover(6,-10,-64,18,{arco:30,pose:'jump'});depois(14,()=>{pose_(47,'atk',24);explosao(-124,6,-26,'#ff3040')})},
+ h2_49(){[[38,-60,-20,'#35e0ff'],[39,-128,-18,'#ff5ad8']].forEach(([i,x,z,c],k)=>depois(k*14,()=>{const a=vivo(i);a.x=a.ax=x;a.z=a.az=z;ondaChoque(x,2,z,c,26,2.4);faiscas(x,24,z+6,c,14);som([520+k*200],.3)}));depois(40,()=>{golpe(38,47,{salto:40,fica:1,cor:'#35e0ff'});golpe(39,47,{salto:30,fica:1,cor:'#ff5ad8'})})},
+ h2_50(){gesto(1,'pensar',120);const s=vivo(47);[0,1,2,3].forEach(k=>depois(k*18,()=>{ondaChoque(s.x,86,s.z,'#2fa8ff',20,1.6,false);som([900,1100],.12)}))},
+ h2_51(){gesto(2,'pensar',120);pose_(47,'cast',80)},
+ h2_52(){cartazVS('SQUAD DOS CRIA','LUTA 7','SENTINELA','DE JM')},
+ h2_53(){cenaS2(16,'corredor',{26:[-10,-24],3:[-70,-52],4:[-96,-22],6:[-134,-56],0:[-168,-28],1:[-196,-50],2:[-110,-82],7:[-60,-90],28:[-150,-92],38:[30,-70],39:[20,-16],47:[70,-42],114:[-230,-70],25:[-236,-30],5:[-200,-84]},'x');HQ.alarme=1;vivo(47).vira=Math.PI;golpe(47,26,{dist:30,fica:1,cor:'#ff3040'});gesto(26,'cruzar',90);depois(36,()=>{golpe(3,47,{salto:40,fica:1});golpe(4,47,{salto:30,fica:1,dist:40})});depois(80,()=>gesto(6,'apontar',90))},
+ h2_54(){s2flash('#2ee58a');som([1200,600,200],1);const s=vivo(47);ondaChoque(s.x,60,s.z,'#2ee58a',30,4,false);for(let k=0;k<6;k++)depois(k*10,()=>{faiscas(s.x,40+k%3*12,s.z+8,'#2ee58a',8);pose_(47,'hit',9)});depois(40,()=>gesto(2,'apontar',120))},
+ h2_55(){cartaoHQ('TODO MUNDO JUNTO!','golpe final','#ffc83d','equipe');[[0,0],[1,8],[3,18],[4,28],[6,38],[2,48]].forEach(([i,t],k)=>depois(t,()=>golpe(i,47,{salto:26+k*9,fica:1,dist:22+k%3*9,cor:['#ffd84a','#35e0ff','#d9a0ff'][k%3]})));depois(72,()=>golpe(0,47,{salto:80,forte:1,giro:6.28,fica:1}));depois(96,()=>{explosao(70,56,-36);depois(8,()=>explosao(48,26,-30,'#35e0ff'));depois(16,()=>explosao(96,40,-40));depois(24,()=>{const s=vivo(47);s.modo='ko';s2flash();HQ.treme=44;golpeSom(true);fumaca(70,4,-42,'#3a3440',16,24)})})},
+ h2_56(){HQ.alarme=0;[0,1,2,3,4,6,26,7,28,5,25,114].forEach(i=>gesto(i,'',0));HQ.a[38].some=true;HQ.a[39].some=true;[[25,-36,-24],[26,4,-22],[3,-72,-26],[0,-104,-40],[1,-132,-24],[7,-160,-46],[28,-188,-28],[114,-52,-66],[2,-96,-76],[4,-140,-72],[6,132,-30],[5,156,-58]].forEach(([i,x,z])=>mover(i,x,z,40,{pose:'walk'}))},
+ h2_57(){mover(0,28,-28,50,{pose:'walk'});depois(54,()=>gesto(0,'pensar',100))},
+ h2_58(){cenaS2(17,'missao',{37:[6,-56],2:[-46,-36],5:[-78,-52],7:[-110,-30],28:[-142,-56],4:[62,-34],6:[96,-54],3:[130,-30],1:[-46,-20],0:[52,-18],27:[-176,-36],26:[166,-60],25:[190,-34],114:[-60,-76]},'b','SALA PRINCIPAL','Base dos Heróis');cartaoHQ('COMANDANTE','o mapa da instalação','#39d0ff')},
+ h2_59(){[0,1,2,3,4,5,6,7,28,27].forEach(i=>gesto(i,'rir',90));som([392,523,659],.6)},
+ h2_60(){vivo(37).vira=Math.atan2(-36,-50);depois(70,()=>{HQ.a[37].vira=Math.atan2(-38,46);som([60,55],1.2)})},
+ h2_61(){gesto(1,'',0)},
+ h2_62(){cenaS2(18,'descanso',{19:[-108,-40],8:[-68,-62],14:[-30,-38],13:[10,-60],15:[50,-36],27:[94,-52],114:[132,-30]},'h','ÁREA DE DESCANSO','Base dos Heróis')},
+ h2_63(){[19,8,14,13,15,27,114].forEach(i=>gesto(i,'rir',90));som([523,659,784],.6)},
+ h2_64(){[19,8,14,13,15,27,114].forEach((i,k)=>{mover(i,-114+k*38,-30-k%2*16,30+k*3,{pose:'walk'});depois(70+k*16,()=>gesto(i,'punho',220))})},
+ h2_65(){cenaS2(19,'esconderijo',{30:[-10,-52],31:[58,-70],32:[-64,-86,'sofa']},'x','ESCONDERIJO SECRETO');HQ.a[30].vira=Math.PI/2;HQ.mapaHolo=1},
+ h2_66(){HQ.mapaHolo=0;galeria();HQ.a[32].vira=Math.PI/2-.5;HQ.a[30].some=true;HQ.a[31].some=true;vivo(32).modo='';mover(32,0,-40,60,{pose:'walk'});som([110,165],1.4)},
+ h2_67(){HQ.a[32].vira=null;vivo(32).cara='d';gesto(32,'',0);som([110,98,82],1.6)},
+ h2_68(){HQ.breu=1;som([45,42],2)},
+ h2_69(){cenaS2(20,'oculta',{29:[0,-34]},'v','CENA PÓS-CRÉDITOS','Os dois lobos');galeria();silhueta(29);HQ.a[29].vira=Math.PI/2;cartaoHQ('???','Sala desconhecida','#8a8a96','local')},
+ h2_70(){HQ.lobos=true;HQ.lobosVem=T;som([120,90],1.6)},
+ h2_71(){HQ.rosna=T;som([62,55,66,50],1.4);HQ.treme=8},
+ h2_72(){mover(29,-60,-104,70,{pose:'walk'});depois(76,()=>{HQ.a[29].vira=Math.PI/2;pose_(29,'cast',90);faiscas(-69,92,-130,'#ffc83d',10);som([80,160],1)});[1,2,3,4,5,6,7].forEach((i,k)=>depois(190+k*28,()=>{ondaChoque(-69+(i%4)*46,(i<4?92:44),-130,'#ffffff',18,1.6,false);som([220-k*14],.2)}))},
+ h2_73(){mover(29,0,-34,50,{pose:'walk'});depois(54,()=>{HQ.a[29].vira=Math.PI/2;som([98,147],1.4)})},
+ h2_74(){gesto(29,'',0)},
+ h2_75(){HQ.breu=1;cartaoHQ('CONTINUA...','Saga dos Heróis','#ffc83d','equipe');som([55,41],2.4)},
+ h2_e1a(){[0,1,2,3,4,5,6,7].forEach(i=>gesto(i,'sim',110))},
+ h2_e1b(){[5,2,7,28,1].forEach((i,k)=>gesto(i,['pensar','cruzar','abre'][k%3],130))}});
+const R_s2a=[
+{"go": "h2_1", "n": "Emily super-heroína decide testar as habilidades do Squad junto dos novos heróis.", "dur": 150, "v": [40, 70, -60, 420], "para": [0, 46, -44, 300], "yaw": -0.3, "yaw2": 0.12, "tempo": 150},
+["EV", "Se vamos trabalhar juntos, precisamos conhecer as capacidades uns dos outros.", "n", 0, "lider"],
+["DG", "CUIDA, PAPAI! Pode deixar comigo!", "r", 0, "punho"],
+["WB", "Quero ver se esses imorais sabem mesmo lutar.", "n", 0, "cruzar"],
+["L", "Pode começar!", "n", 0, "punho"],
+{"go": "h2_2", "n": "O treinamento é dividido em equipes. Emily ativa diferentes simuladores de combate para testar cada dupla.", "dur": 130, "v": [20, 56, -60, 340], "som": "VSSSH..."},
+{"go": "h2_3", "n": "Os drones começam a circular a arena em alta velocidade.", "dur": 190, "v": [0, 60, -50, 320], "som": "FIUUU!"},
+["DG", "CUIDA, CUIDA!", "s", 0, "maos"],
+["L", "RAPAZ, COMO VOCÊ CONSEGUE CORRER TANTO?!", "s", 0, "abre"],
+["DG", "É O TALENTO, MEU PARCEIRO!", "r", 0, "rir"],
+{"go": "h2_4", "n": "Lucas tenta acompanhar Douglas, mas acaba errando alguns ataques.", "dur": 130, "v": [20, 40, -44, 250], "som": "VUP!"},
+["DG", "Você precisa parar de pensar tanto, papai!", "n", 0, "abre"],
+["L", "E você precisa parar de correr como se estivesse atrasado para entregar salgado!", "s", 0, "apontar"],
+{"go": "h2_5", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s2c=[
+{"go": "h2_6", "n": "Os dois percebem que podem combinar seus movimentos. Douglas atrai os drones enquanto Lucas ataca os equipamentos por trás.", "dur": 170, "v": [30, 50, -50, 300], "som": "BOOOOM!"},
+{"go": "h2_7", "n": "Os drones são desativados.", "dur": 70, "v": [20, 46, -40, 260]},
+["EV", "Boa! Vocês conseguiram trabalhar em conjunto.", "r", 0, "sim"],
+["L", "Eu diria que fiz a maior parte.", "t", 0, "cruzar"],
+["DG", "Aí você já está mentindo!", "r", 0, "apontar"],
+{"go": "h2_8", "n": "Um construto mágico aparece no centro da arena. Bianca começa a criar obstáculos e barreiras, enquanto Gabriel tenta encontrar uma abertura.", "dur": 200, "v": [30, 56, -56, 320], "som": "FWOOOM!"},
+["G", "Bianca, você não consegue facilitar um pouquinho?", "s", 0, "abre"],
+["BI", "Você precisa aprender a prestar atenção!", "b", 0, "apontar"],
+["G", "Eu estou prestando atenção! Só não estou entendendo nada!", "s", 0, "maos"],
+{"go": "h2_9", "n": "O construto cria cópias de si mesmo.", "dur": 110, "v": [60, 50, -50, 280], "som": "VUMMM!"},
+["G", "Agora complicou!", "s", 0, "maos"],
+["BI", "Gabriel, olha para o chão!", "s", 0, "apontar"],
+{"go": "h2_10", "n": "Ele percebe que apenas uma das cópias produz uma sombra diferente. Bianca concentra sua magia para imobilizar o verdadeiro alvo.", "dur": 160, "v": [60, 30, -50, 280]},
+{"go": "h2_11", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s2e=[
+{"go": "h2_12", "n": "Gabriel aproveita a abertura e acerta o golpe final.", "dur": 130, "v": [40, 44, -44, 250], "som": "POW!"},
+["BI", "Viu? Você consegue quando presta atenção.", "r", 0, "cruzar"],
+["G", "Eu sempre consegui. Só estava testando sua paciência.", "t", 0, "maos"],
+["BI", "Sei...", "b", 0, "nao"],
+{"go": "h2_13", "n": "Um robô pesado entra na arena. Seus ataques são fortes e difíceis de bloquear.", "dur": 170, "v": [50, 60, -50, 320], "som": "TUM! TUM!"},
+["WB", "Vamos ver se vocês aguentam um pouco de pressão!", "b", 0, "punho"],
+["D", "Deixa com o velho!", "r", 0, "acenar"],
+{"go": "h2_14", "n": "Walber assume a defesa enquanto David observa os movimentos do adversário.", "dur": 130, "v": [20, 44, -44, 260], "som": "KLANG!"},
+["D", "Ele sempre protege o lado esquerdo depois de atacar!", "n", 0, "apontar"],
+["WB", "Então vamos aproveitar isso!", "n", 0, "punho"],
+{"go": "h2_15", "n": "David atrai o robô para uma sequência de ataques. Walber segura o impacto e abre espaço para David atingir o ponto vulnerável do equipamento.", "dur": 130, "v": [30, 44, -44, 280]},
+{"go": "h2_16", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s2g=[
+{"go": "h2_17", "n": "O robô cai.", "dur": 130, "v": [60, 44, -40, 260], "som": "KABUM!"},
+["WB", "Ahh imoral! Esse aí tem potencial!", "r", 0, "punho"],
+["D", "Obrigado!", "r", 0, "acenar"],
+["A", "Ele está elogiando todo mundo, menos eu!", "b", 0, "abre"],
+["WB", "Aí dentro!", "r", 0, "apontar"],
+["A", "EU NÃO AGUENTO MAIS ISSO!", "b", 0, "maos"],
+{"go": "h2_18", "n": "Os dois entram na arena. Vários drones começam a atacar simultaneamente.", "dur": 180, "v": [20, 60, -50, 340], "som": "BZZT! BZZT!"},
+["S", "Finalmente uma luta que parece coisa séria!", "r", 0, "punho"],
+["A", "Só precisamos destruir os equipamentos sem destruir a arena.", "n", 0, "pensar"],
+["S", "Você se preocupa demais!", "n", 0, "nao"],
+{"go": "h2_19", "n": "Arthur tenta analisar o padrão de movimentação dos drones, enquanto Samuel segura os ataques.", "dur": 130, "v": [-20, 44, -44, 280]},
+["A", "Samuel, preciso de mais alguns segundos!", "n", 0, "digitar"],
+["S", "MAIS ALGUNS SEGUNDOS?! TEM UM MONTE DE COISA TENTANDO ME ACERTAR!", "s", 0, "maos"],
+{"go": "h2_20", "n": "Arthur identifica um painel de controle na lateral da arena e consegue desativar parte dos drones.", "dur": 160, "v": [-80, 44, -56, 260]},
+{"go": "h2_21", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s2i=[
+{"go": "h2_22", "n": "Samuel aproveita a abertura e finaliza os restantes.", "dur": 140, "v": [20, 44, -44, 270], "som": "BOOOOM!"},
+["S", "Pronto! Agora podemos almoçar?", "r", 0, "abre"],
+["A", "Você acabou de lutar e já está pensando em comida?", "s", 0, "maos"],
+["S", "Estou pensando no meu futuro.", "n", 0, "lider"],
+{"go": "h2_23", "n": "Diferentes adversários aparecem ao mesmo tempo.", "dur": 150, "v": [30, 60, -50, 360], "som": "VUM! VUM!"},
+["I", "Agora sim! Estava esperando por isso!", "r", 0, "punho"],
+["W", "Calma. Tem mais deles do que parece.", "n", 0, "nao"],
+{"go": "h2_24", "n": "Isaac avança, mas acaba cercado.", "dur": 100, "v": [40, 50, -50, 270]},
+["W", "Isaac! À sua direita!", "s", 0, "apontar"],
+{"go": "h2_25", "n": "Isaac consegue escapar por pouco.", "dur": 90, "v": [20, 56, -50, 290], "som": "VUP!"},
+{"go": "h2_26", "n": "Walk observa que os adversários estão seguindo uma sequência de movimentos.", "dur": 130, "v": [20, 44, -52, 290]},
+["W", "Eles sempre atacam em grupos de três. Quando dois avançam, o terceiro fica vulnerável!", "n", 0, "apontar"],
+["I", "Então vamos aproveitar!", "n", 0, "punho"],
+{"go": "h2_27", "n": "Walk distrai os adversários enquanto Isaac ataca os pontos descobertos.", "dur": 110, "v": [20, 50, -50, 320]},
+{"go": "h2_28", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s2k=[
+{"go": "h2_29", "n": "Os dois conseguem derrotar todos os inimigos.", "dur": 150, "v": [30, 48, -50, 300], "som": "BOOOOM!"},
+["I", "Gostei dessa parceria!", "r", 0, "punho"],
+["W", "Eu também. Só tenta não sair correndo sem avisar da próxima vez.", "t", 0, "cruzar"],
+{"go": "h2_30", "n": "João e Larissa entram em uma sala de simulação tecnológica. O sistema ativa torres automáticas e robôs de defesa.", "dur": 210, "v": [30, 60, -60, 340], "som": "PIIIM!"},
+["J", "Acho que isso vai ser mais complicado do que parecia.", "n", 0, "pensar"],
+["LA", "Relaxa. Eu cuido da parte difícil.", "r", 0, "cruzar"],
+["J", "Qual seria a parte fácil?", "s", 0, "abre"],
+["LA", "Você fica aí me dando apoio moral.", "r", 0, "acenar"],
+["J", "Excelente divisão de trabalho!", "t", 0, "maos"],
+{"go": "h2_31", "n": "Daniel e Laura aparecem como manifestações dos poderes de Larissa e começam a ajudar na simulação.", "dur": 130, "v": [-60, 36, -40, 200], "som": "BZZZT!"},
+["LA", "Daniel, vai naquela torre! Laura, me ajuda com o painel!", "s", 0, "apontar"],
+{"go": "h2_32", "n": "João encontra uma conexão central e começa a invadir o sistema.", "dur": 130, "v": [-80, 40, -60, 230]},
+["J", "Larissa, preciso que você mantenha os robôs ocupados!", "n", 0, "digitar"],
+["LA", "Você está falando com a pessoa certa!", "b", 0, "punho"],
+{"go": "h2_33", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s2m=[
+{"go": "h2_34", "n": "Depois de alguns instantes, João consegue desligar o sistema de defesa.", "dur": 170, "v": [0, 50, -56, 310]},
+["J", "Conseguimos!", "r", 0, "maos"],
+["LA", "Claro que conseguimos!", "r", 0, "cruzar"],
+["J", "Acho que mereço um lanche.", "n", 0, "abre"],
+["LA", "Você só pensa em comida agora?", "b", 0, "apontar"],
+["J", "Estou convivendo com Samuel demais.", "t", 0, "pensar"],
+{"go": "h2_35", "n": "Fim do treinamento.", "dur": 90, "v": [0, 56, -50, 340]},
+["EV", "Muito bem. Vocês têm potencial, mas ainda precisam aprender a lutar como uma única equipe.", "n", 0, "lider"],
+["L", "Acho que estamos começando a chegar lá.", "n", 0, "sim"],
+["G", "Pelo menos ninguém saiu daqui completamente destruído.", "t", 0, "abre"],
+["S", "Eu saí com fome. É pior.", "n", 0, "cruzar"],
+{"go": "h2_36", "n": "Larissa começa a rastrear a tentativa de invasão.", "dur": 130, "v": [0, 50, -60, 260], "para": [0, 42, -44, 180], "tempo": 130},
+["LA", "Estou chegando à origem do sinal.", "n", 0, "digitar"],
+["J", "Consegui bloquear uma das conexões!", "r", 0, "punho"],
+["LA", "Boa! Agora falta descobrir quem está do outro lado.", "n", 0, "digitar"],
+{"go": "h2_37", "n": "A tela fica preta.", "dur": 70, "v": [0, 60, -80, 240]},
+{"go": "h2_38", "n": "Uma risada é ouvida.", "dur": 90, "v": [0, 70, -110, 260], "som": "HA... HA... HA..."},
+["JM", "Vocês estão ficando mais interessantes.", "n", 0, "lider", "h2_39"],
+["W", "Ah, não! O homem do computador!", "s", 0, "maos"],
+["JM", "João. Larissa. Uma combinação interessante.", "n", 0, "apontar"],
+["J", "Você está tentando invadir nossa base?", "b", 0, "apontar"],
+["JM", "Estou apenas observando.", "n", 0, "lider"],
+["LA", "Então observa isso!", "b", 0, "punho"],
+{"go": "h2_40", "n": "Ela envia um comando e consegue localizar parte do sinal.", "dur": 120, "v": [0, 56, -80, 260], "som": "PIP PIP PIP!"},
+["JM", "Hm. Não esperava que conseguissem fazer isso.", "n", 0, "pensar"],
+["J", "Pois é. Surpresa!", "r", 0, "abre"],
+{"go": "h2_41", "n": "A transmissão cai.", "dur": 80, "v": [0, 70, -100, 280], "som": "BZZT!"},
+["LA", "Consegui uma localização parcial!", "n", 0, "apontar"],
+["L", "Excelente trabalho!", "r", 0, "sim"],
+["J", "Acho que mereço um aumento.", "r", 0, "cruzar"],
+["S", "A gente nem recebe salário!", "s", 0, "maos"],
+["J", "Então mereço um lanche.", "n", 0, "abre"],
+["S", "AGORA ESTAMOS FALANDO A MESMA LÍNGUA!", "r", 0, "grito"],
+{"go": "h2_42", "n": "Alguns minutos depois da transmissão, as luzes da base começam a piscar.", "dur": 130, "v": [0, 70, -70, 340], "som": "TSSK... TSSK..."},
+["EV", "Isso não deveria estar acontecendo.", "n", 0, "pensar"],
+["LA", "Espera... tem alguma coisa tentando acessar o sistema novamente!", "s", 0, "digitar"],
+["A", "Mas você não tinha bloqueado a conexão?", "s", 0, "abre"],
+["J", "Tinha. Alguém encontrou outra entrada.", "n", 0, "nao"],
+{"go": "h2_43", "n": "Um ruído metálico vem do corredor. Uma porta se abre lentamente e uma máquina de combate entra na base.", "dur": 230, "v": [110, 56, -60, 300], "para": [80, 52, -50, 240], "tempo": 200, "som": "KRRRRNK...", "roll": 0.04},
+["DG", "Ih, papai! Parece que a visita chegou!", "r", 0, "punho"],
+["WB", "Imoral! Vamos resolver isso!", "b", 0, "punho"],
+{"go": "h2_44", "n": "A Sentinela começa a disparar ataques contra os integrantes do grupo.", "dur": 130, "v": [0, 56, -50, 340], "som": "ZAP! ZAP!"},
+["L", "Todo mundo, cuidado!", "s", 0, "maos"],
+["G", "Ela está tentando nos separar!", "n", 0, "apontar"],
+["D", "Não deixem ela controlar o espaço da luta!", "n", 0, "lider"],
+{"go": "h2_45", "n": "Samuel avança para chamar a atenção da máquina.", "dur": 80, "v": [-20, 48, -44, 270]},
+["S", "EI, LATARIA! VEM PRA CÁ!", "s", 0, "grito"],
+{"go": "h2_46", "n": "A Sentinela muda de direção e começa a persegui-lo.", "dur": 110, "v": [0, 52, -44, 320], "som": "TUM! TUM!"},
+["A", "Samuel, você não precisa provocar tudo que aparece na sua frente!", "b", 0, "maos"],
+["S", "FUNCIONOU, NÃO FUNCIONOU?!", "r", 0, "abre"],
+{"go": "h2_47", "n": "Enquanto isso, Isaac e Walk atacam a máquina por lados opostos.", "dur": 110, "v": [-60, 52, -44, 300], "som": "POW!"},
+["W", "Isaac, espera! Ela está preparando outro ataque!", "s", 0, "apontar"],
+{"go": "h2_48", "n": "Isaac recua no momento certo.", "dur": 80, "v": [-90, 48, -44, 270], "som": "BOOOM!"},
+["J", "Larissa, estou tentando acessar o sistema dela!", "n", 0, "digitar"],
+["LA", "Estou com você!", "n", 0, "punho"],
+{"go": "h2_49", "n": "Daniel e Laura aparecem para ajudar Larissa a distrair a Sentinela.", "dur": 120, "v": [-70, 40, -40, 240], "som": "BZZZT!"},
+{"go": "h2_50", "n": "Gabriel percebe que a máquina está recebendo instruções externas.", "dur": 110, "v": [-100, 60, -50, 260], "som": "BIP... BIP..."},
+["G", "Ela não está agindo sozinha! Alguém está controlando os movimentos!", "s", 0, "apontar"],
+["L", "Então precisamos interromper o sinal!", "n", 0, "punho"],
+{"go": "h2_51", "n": "David observa os movimentos da Sentinela.", "dur": 80, "v": [-90, 48, -50, 250]},
+["D", "O núcleo fica exposto quando ela prepara o ataque principal!", "n", 0, "apontar"],
+["A", "Eu consigo abrir espaço, mas preciso que vocês segurem ela por alguns segundos!", "n", 0, "lider"],
+["WB", "Deixa comigo!", "r", 0, "punho"],
+{"go": "h2_52", "n": "", "dur": 150, "v": [10, 46, -44, 320]}
+];
+const R_s2o=[
+{"go": "h2_53", "n": "Walber segura a atenção da máquina enquanto Samuel e Isaac atacam. Walk identifica o momento certo para o avanço de Lucas e Gabriel.", "dur": 170, "v": [-10, 52, -46, 320], "som": "KLANG!"},
+["J", "Larissa, agora!", "b", 0, "apontar"],
+["LA", "Sistema localizado!", "n", 0, "digitar"],
+{"go": "h2_54", "n": "Os dois conseguem interromper temporariamente a conexão. A Sentinela perde o controle e David aponta a abertura.", "dur": 130, "v": [20, 60, -46, 280], "som": "BZZZZT!"},
+["D", "É AGORA! RAPAZIADA!", "s", 0, "grito"],
+{"go": "h2_55", "n": "O grupo ataca em conjunto. A Sentinela cai e para de funcionar.", "dur": 210, "v": [0, 58, -46, 340], "som": "BOOOOOOM!"},
+{"go": "h2_56", "n": "A base volta ao normal.", "dur": 80, "v": [10, 50, -46, 300]},
+["DG", "CUIDA, PAPAI! Essa foi boa!", "r", 0, "punho"],
+["WB", "AÍ DENTRO!", "r", 0, "maos"],
+["S", "Agora sim. Alguém pode me explicar onde fica a cozinha?", "s", 0, "abre"],
+["G", "Você acabou de salvar a base e está pensando em comida?", "s", 0, "apontar"],
+["S", "Uma coisa não anula a outra priminho!", "r", 0, "acenar"],
+["EV", "Vocês lutaram muito bem. Mas essa máquina não apareceu aqui por acaso.", "n", 0, "lider"],
+["LA", "Ela estava recebendo comandos de fora. JM ainda está conectado à rede.", "n", 0, "digitar"],
+["J", "E agora sabemos que ele consegue chegar até nós.", "n", 0, "cruzar"],
+{"go": "h2_57", "n": "Lucas observa os restos da máquina.", "dur": 130, "v": [40, 34, -40, 200]},
+["L", "Então a instalação subterrânea é ainda mais importante do que imaginávamos.", "n", 0, "pensar"],
+{"go": "h2_58", "n": "O Comandante aparece com o mapa da instalação subterrânea.", "dur": 150, "v": [0, 70, -80, 340], "para": [6, 60, -80, 240], "tempo": 150},
+["CM", "Recebi informações de que o Executor está procurando uma fonte de energia escondida neste local.", "n", 0, "lider"],
+["BI", "Essa energia tem alguma relação com os monstros?", "s", 0, "pensar"],
+["CM", "Acreditamos que sim.", "n", 0, "sim"],
+{"go": "h2_e1", "n": "", "escolha": "e1"},
+{"go": "h2_e1a", "n": "O Squad decide confiar: o grupo aceita as orientações e segue o plano.", "se": ["e1", "A"], "dur": 120, "v": [0, 56, -44, 320]},
+{"go": "h2_e1b", "n": "Alguns integrantes demonstram desconfiança e pedem mais explicações.", "se": ["e1", "B"], "dur": 120, "v": [-60, 50, -44, 260]},
+["D", "Então precisamos descobrir o que existe lá embaixo.", "n", 0, "punho"],
+["A", "E se a estrutura estiver comprometida, precisamos encontrar uma entrada segura.", "n", 0, "pensar"],
+["J", "Já comecei a trabalhar nisso.", "n", 0, "digitar"],
+["LA", "Também posso tentar bloquear os sistemas de segurança.", "n", 0, "punho"],
+["I", "E se aparecerem monstros?", "s", 0, "maos"],
+["W", "A gente resolve.", "n", 0, "cruzar"],
+["S", "Eu gostaria de registrar que não fui consultado sobre essa missão.", "t", 0, "abre"],
+["G", "Você está sempre reclamando, mas é o primeiro a entrar na luta!", "r", 0, "apontar"],
+["S", "Porque alguém precisa salvar vocês!", "b", 0, "punho"],
+{"go": "h2_59", "n": "O grupo ri.", "dur": 90, "v": [0, 52, -40, 320], "som": "KKKKKK!"},
+["CM", "Gosto de ver essa união. Mas preciso que entendam que a missão será perigosa.", "n", 0, "lider"],
+["L", "Já enfrentamos coisas piores.", "b", 0, "cruzar"],
+["CM", "Espero que estejam certos.", "n", 0, "sim"],
+["G", "Pode deixar. O Squad não abandona ninguém.", "n", 0, "punho"],
+{"go": "h2_60", "n": "O Comandante olha por um instante para Gabriel e depois para Lucas.", "dur": 160, "v": [4, 44, -50, 170], "para": [14, 44, -50, 150], "tempo": 120, "roll": -0.05},
+["CM", "Vamos descobrir até onde essa união consegue chegar...", "n", 0, "pensar", "h2_61"],
+{"go": "h2_62", "n": "Enquanto os meninos se preparam para a missão, Sarah, Joyce, Emily original, Jheny e Ana Francisca conversam com Bianca e Emily super-heroína.", "dur": 160, "v": [0, 56, -60, 330], "para": [10, 48, -48, 280], "yaw": -0.25, "yaw2": 0.1, "tempo": 160},
+["X", "Vocês sempre vivem nesse tipo de situação?", "s", 0, "abre"],
+["BI", "Infelizmente, quase todos os dias.", "n", 0, "cruzar"],
+["EO", "Pelo menos agora temos companhia.", "r", 0, "sim"],
+["F", "Eu só quero saber se vai ter alguma coisa interessante para fazer.", "n", 0, "maos"],
+["Z", "Eu quero saber se essa base tem cozinha.", "n", 0, "pensar"],
+["M", "Você acabou de chegar e já está procurando comida?", "r", 0, "apontar"],
+["Z", "E você está procurando problemas. Cada uma com seus interesses.", "b", 0, "cruzar"],
+{"go": "h2_63", "n": "Todas riem.", "dur": 90, "v": [0, 48, -46, 300]},
+["EV", "Vocês também podem ajudar na missão. Não precisam ficar esperando os meninos resolverem tudo.", "n", 0, "lider"],
+["X", "Pode deixar. Eu já participei de algumas aventuras com eles.", "r", 0, "acenar"],
+["M", "E eu certamente não vou ficar parada.", "n", 0, "punho"],
+["BI", "Então estamos combinadas.", "n", 0, "sim"],
+{"go": "h2_64", "n": "A câmera mostra as sete se preparando para acompanhar a equipe.", "dur": 240, "v": [-120, 40, -40, 200], "para": [120, 40, -40, 200], "tempo": 220},
+{"go": "h2_65", "n": "O Executor observa o mapa da instalação.", "dur": 140, "v": [20, 60, -90, 300], "para": [-10, 52, -60, 180], "tempo": 140},
+["EX", "Eles vão entrar na instalação.", "n", 0, "lider"],
+["JM", "Sim. O Comandante conseguiu direcioná-los exatamente para onde precisamos.", "n", 0, "sim"],
+["VP", "E os visitantes estão trabalhando cada vez melhor juntos.", "n", 0, "pensar"],
+["EX", "Isso deveria ser uma preocupação?", "n", 0, "abre"],
+["VP", "Talvez. Um grupo unido pode ser muito difícil de controlar.", "n", 0, "cruzar"],
+["JM", "Então deveríamos separá-los?", "n", 0, "pensar"],
+["VP", "Não ainda.", "n", 0, "nao"],
+{"go": "h2_66", "n": "Ela olha para uma imagem dos oito protagonistas.", "dur": 180, "v": [0, 70, -130, 340], "para": [0, 62, -100, 270], "tempo": 180},
+["VP", "Quero descobrir o que cada um deles é capaz de fazer.", "n", 0, "apontar"],
+["EX", "E depois?", "n", 0, "abre"],
+["VP", "Depois veremos quem realmente merece continuar nesta história.", "b", 0, "cruzar"],
+{"go": "h2_67", "n": "Ela sorri discretamente.", "dur": 150, "v": [0, 40, -40, 120], "para": [0, 44, -40, 70], "tempo": 150, "roll": 0.05},
+{"go": "h2_68", "n": "A tela escurece.", "dur": 80, "v": [0, 60, -60, 200]},
+{"go": "h2_69", "n": "A figura misteriosa observa imagens dos oito integrantes do Squad.", "dur": 190, "v": [0, 80, -130, 330], "para": [0, 66, -80, 260], "tempo": 190},
+{"go": "h2_70", "n": "Ao seu lado, o lobo branco e o lobo preto caminham lentamente.", "dur": 300, "v": [0, 30, -34, 220], "para": [0, 34, -34, 170], "tempo": 300},
+["FM", "Eles estão ficando mais fortes.", "n", 0, "lider"],
+{"go": "h2_71", "n": "O lobo preto rosna discretamente.", "dur": 130, "v": [44, 22, -26, 90], "som": "GRRRRR...", "roll": -0.05},
+["FM", "Calma. Ainda não chegou a hora.", "n", 0, "apontar"],
+{"go": "h2_72", "n": "A figura toca a imagem de Lucas, depois observa as imagens de Gabriel, David, Samuel, Isaac, Arthur, Walk e João.", "dur": 430, "v": [-80, 100, -134, 190], "para": [20, 60, -134, 300], "tempo": 330},
+["FM", "Todos terão seu fim nessa história.", "n", 0, "apontar"],
+{"go": "h2_73", "n": "Os dois lobos se posicionam ao lado da figura.", "dur": 150, "v": [0, 34, -34, 200]},
+["FM", "Mas alguns ainda tem um papel a cumprir.", "n", 0, "lider"],
+{"go": "h2_74", "n": "A câmera se afasta, sem revelar seu rosto.", "dur": 300, "v": [0, 44, -44, 170], "para": [0, 90, -70, 520], "tempo": 300},
+{"go": "h2_75", "n": "", "dur": 180, "v": [0, 60, -60, 200]}
+];
+const s1ff=(rot,n)=>s2p(rot,n),c2a=s1ff(R_s2a,6),c2c=s1ff(R_s2c,7),c2e=s1ff(R_s2e,8),c2g=s1ff(R_s2g,9),c2i=s1ff(R_s2i,10),c2k=s1ff(R_s2k,11),c2m=s1ff(R_s2m,12),c2o=()=>abrirHQ(R_s2o,CAPS_S2,fimCapitulo2,fimCapitulo2);
+Object.assign(ETAPAS,{s2a:[8,R_s2a,c2a],s2b:[8,null,()=>lutaS2_(6)],s2c:[8,R_s2c,c2c],s2d:[8,null,()=>lutaS2_(7)],s2e:[8,R_s2e,c2e],s2f:[8,null,()=>lutaS2_(8)],s2g:[8,R_s2g,c2g],s2h:[8,null,()=>lutaS2_(9)],s2i:[8,R_s2i,c2i],s2j:[8,null,()=>lutaS2_(10)],s2k:[8,R_s2k,c2k],s2l:[8,null,()=>lutaS2_(11)],s2m:[8,R_s2m,c2m],s2n:[8,null,()=>lutaS2_(12)],s2o:[8,R_s2o,c2o]});
+const cap2Saga=()=>TESTE||livres_.includes(26)||!!(extra&&extra.saga2)||!!(ponto2&&ponto2.e.startsWith('s2'));
+function fimCapitulo2(){
+ fecharHQ();ponto2=null;extra.saga2=true;salvar();mostrarMoedas();
+ tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 2 · A Instalação Subterrânea</p><h2>CONTINUA...</h2>'+(escolhaFeita('e1')?'<p class="premio">📝 Sua decisão foi registrada.</p>':''));menu.classList.add('epilogo');
+ som([196,262,330,392],2);botao('Ver o capítulo de novo',c2a);botao('Menu principal',inicio);conferirConquistas();if(avisos.length){salvar();mostrarAvisos()}}
 // zerar a história no Difícil = concluir os capítulos 1 a 6 nessa dificuldade
 function zerouNoDificil(c){if(nivel!='dificil'||!extra)return;if(!extra.dif.includes(c))extra.dif.push(c);salvar();
  if([1,2,3,4,5,6].every(n=>extra.dif.includes(n))&&libertar(VAZIO)){avisos.push('🌑 O Vazio se abriu: Eder desbloqueado!');mostrarAvisos()}}
@@ -6424,7 +6848,7 @@ function assentar(){
 function limparExtra(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),o=e&&typeof e=='object'?e:{},d=o.dia&&typeof o.dia=='object'?o.dia:{};
  return{cont:Object.fromEntries(['vitoria','ult','combo','bloq','invicto','perfeito','torre','torneio','missao'].map(k=>[k,n(o.cont&&o.cont[k])])),
   feitas:Array.isArray(o.feitas)?[...new Set(o.feitas.filter(x=>typeof x=='string'&&/^[a-z0-9]{1,12}$/.test(x)))]:[],
-  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5,6].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>[0,1,11,12].includes(k)))]:[],
+  dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,saga2:!!o.saga2,escolhas:Object.fromEntries(['e1','e2','e3','e4'].map(k=>[k,o.escolhas&&o.escolhas[k]]).filter(x=>x[1]=='A'||x[1]=='B')),dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5,6].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>[0,1,11,12].includes(k)))]:[],
   rec:Object.fromEntries(['sob','pen','cor','pon'].map(k=>[k,n(o.rec&&o.rec[k])])),
   album:o.album?{ids:Array.isArray(o.album.ids)?[...new Set(o.album.ids.filter(x=>typeof x=='string'&&/^(p([0-9]|1[0-9]|2[0-4])|f[1-6])$/.test(x)))]:[],pac:n(o.album.pac),premio:!!o.album.premio}:{ids:[],pac:2,premio:false}}}
 const soma_=(m,k)=>Object.values(est[m]).reduce((a,l)=>a+l[k],0);
@@ -6464,6 +6888,7 @@ CONQUISTAS.push(['al10','📒','Colecionador','Junte 10 figurinhas no Álbum',10
  ['alf','📸','Foto de família','Junte todas as fotos do squad',6,()=>extra.album.ids.filter(x=>x[0]=='f').length,300],
  ['alt','🌟','Álbum completo','Complete o Álbum do Squad',31,()=>extra.album.ids.length,500]);
 CONQUISTAS.push(['loja','🛍️','Zerou a loja','Compre todos os itens da Loja',SKINS.filter(k=>!k.historia).length+Object.keys(PRECO).length+Object.keys(PRECO_MAPA).length,()=>itensDaLoja().filter(Boolean).length,500]);
+CONQUISTAS.push(['h7','🦸','De volta ao treino','Conclua o Capítulo 2 da Saga dos Heróis',1,()=>extra.saga2?1:0,200]);
 // a última: todas as outras. Fica no fim da lista para ser conferida depois delas
 CONQUISTAS.push(['tudo','🐐','Lenda do Squad','Complete todas as outras conquistas',CONQUISTAS.length,()=>CONQUISTAS.filter(c=>c[0]!='tudo'&&extra.feitas.includes(c[0])).length,1000]);
 // aviso rápido do que foi conquistado fora de uma luta
@@ -6563,6 +6988,7 @@ const FINAIS=[
 ['Fim','...',['💥','⚙️','👾'],'#39d0ff'],
 ['Fim','...',['💥','⚙️','👾'],'#39d0ff'],
 ['Fim','...',['💥','⚙️','👾'],'#39d0ff']];
+for(let k=0;k<6;k++)FINAIS.push(['Fim','...',['💥','⚙️','👾'],'#39d0ff']);
 function finalizacao(v,p,depois){
  const[nome,frase,coisas,cor]=FINAIS[v];
  tela('<canvas id="final" style="position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer"></canvas>');menu.classList.add('vitoria');
@@ -7060,6 +7486,7 @@ const FICHA=[
 ['Criatura','Inimigo','Só aparece na história.','...',['Ataca.','Ataca.','Ataca.'],'Ataque final.'],
 ['Criatura','Inimigo','Só aparece na história.','...',['Ataca.','Ataca.','Ataca.'],'Ataque final.'],
 ['Criatura','Inimigo','Só aparece na história.','...',['Ataca.','Ataca.','Ataca.'],'Ataque final.']];
+for(let k=0;k<6;k++)FICHA.push(['Criatura','Inimigo','Só aparece na história.','...',['Ataca.','Ataca.','Ataca.'],'Ataque final.']);
 const RESUMO=[['empurra','ataque à distância','deixa lento'],['ataca por trás','confunde','bola perseguidora'],['onda lenta','envelhece','volta e cura'],['barreira','empurra','recarrega'],['investida','defende um golpe','atrapalham'],['soco carregado','explosão','avanço sem lentidão'],['fica invisível','teleporte','desequilibra'],['escudo','distrai','resiste mais'],['onda','puxa e atrasa','cura e protege'],['atrapalha a visão','ataca por trás','deixa lento'],['persegue o rival','atropela','confunde'],['empurra','cura e atrasa','prende o rival'],['baixa a defesa','atordoa','acelera e atrasa'],['avança e acerta','vários golpes','esquiva por trás'],['trava habilidades','contra-ataque','some e reaparece'],['cai do céu','arremesso','deixa lento'],['confunde','arremesso','avança e acerta'],['trava o rival','persegue o rival','empurra perto'],['empurra','cura e protege','contra-ataque'],['avança cortando','pão de queijo que gruda','some e ataca por trás'],['onda sonora','golpe pesado','aumenta a força'],['confunde com ilusões','efeito sorteado','ataques malucos'],['flecha certeira','deixa lento','escudo'],['ataque imprevisível','orbes e energia','onda sombria'],['distrai e confunde','dinheiro e armadilha','some e reaparece'],['avança e acerta','esquiva por trás','vários golpes'],['escudo','golpe pesado','resiste mais'],['persegue o rival','escudo','prende o rival'],['investida de Daniel','Laura dispara','ataque em dupla'],['empurra','projéteis','deixa lento'],['avança e acerta','vários golpes','contra-ataque'],['contra-ataque','projéteis','confunde'],['persegue o rival','empurra','confunde'],['ataca','ataca','ataca'],['ataca','ataca','ataca'],['ataca','ataca','ataca'],['ataca','ataca','ataca'],['ataca','ataca','ataca'],['ataca','ataca','ataca'],['ataca','ataca','ataca'],['ataca','ataca','ataca'],['ataca','ataca','ataca']];
 // reduz a letra de cada ficha até o conteúdo caber na tela
 function ajustar(){const r=$('#rolo');if(!r)return;const alt=r.clientHeight;r.querySelectorAll('section').forEach(p=>{const d=p.lastChild;if(alt)p.style.height=alt+'px';p.style.fontSize='';p.classList.remove('apertado');let n=parseFloat(getComputedStyle(p).fontSize);
