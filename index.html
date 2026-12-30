@@ -508,8 +508,8 @@ const P=[
 ['Larissa','Pixel',49,'#b57e58','#1c1010',6,0,0,'#222a44','#161c2e','#35e0ff','#ff5ad8',['Daniel, Vai!:γ:Daniel','Laura, Resolve!:λ:Laura','Reunião de Família:π:Família'],'EU ODEIO MEUS IRMÃOS!'],
 ['Arquiteto','O Arquiteto',45,'#a86b43','#24140d',6,2,0,'#141319','#0e0d12','#08070b','#ffc83d',['Ordem Absoluta:o:Ordem','Arsenal do Arquiteto:Δ:Arsenal','Controle Estratégico:z:Controle'],'Projeto Final'],
 ['Executor','O Executor',56,'#a81422','#a81422',6,0,0,'#b3121f','#17131a','#0b0a0e','#ff3040',['Investida Vermelha:f:Investida','Combo do Executor:s:Combo','Provocação Mortal:D:Provocação'],'Sentença Final'],
-['Nexus','João Miguel',49,'#b57a4e','#170f0c',0,0,0,'#161c2e','#10131f','#0a0c14','#2fa8ff',['Cálculo Nexus:D:Cálculo','Sistema de Combate:Δ:Sistema','Projeção Digital:7:Projeção'],'Charme Incalculável'],
-['Morgana','A Avó do Gabriel',40,'#eec3a0','#f4f4f4',4,0,1,'#5a2a6a','#46204f','#2a1a2a','#c89aff',['Feitiço Ancestral:β:Feitiço','Bronca de Vó:o:Bronca','Ilusão da Vovó:7:Ilusão'],'Vem Cá, Meu Filho!']];
+['JM','João Miguel',49,'#b57a4e','#170f0c',0,0,0,'#161c2e','#10131f','#0a0c14','#2fa8ff',['Cálculo JM:D:Cálculo','Sistema de Combate:Δ:Sistema','Projeção Digital:7:Projeção'],'Charme Incalculável'],
+['Vó dos Priminhos','A Feiticeira Ancestral',40,'#eec3a0','#f4f4f4',4,0,1,'#5a2a6a','#46204f','#2a1a2a','#c89aff',['Feitiço Ancestral:β:Feitiço','Bronca de Vó:o:Bronca','Ilusão da Vovó:7:Ilusão'],'Vem Cá, Meu Filho!']];
 // chefes: aparecem bloqueados e só são liberados ao serem vencidos na Torre. Para um novo boss, acrescente o índice aqui.
 const CHEFES=[8,17,23];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
@@ -566,7 +566,9 @@ function envelhecer(m,sim,i){m.velho=sim;
 function modelo(i,sk=vestida[i]){
  if(sk=='armadura'+i)sk='armadura';
  const craque=sk=='craque'&&i==0,rock=sk=='roqueiro'&&i==4,churras=sk=='churrasqueiro'&&i==10,maromba=sk=='academia'&&i==3,heroi={heroi_ana:15,heroi_joyce:8,heroi_jheny:13}[sk]===i,pao=sk=='paodequeijo'&&i==19,gesso=sk=='gesso'&&i==7,vis=i==0&&(sk=='visao1'||sk=='visao2'),casa=vis||heroi||pao||gesso||sk=='casa'&&(i<8||[8,13,14,15,19].includes(i)),heroina=sk=='heroina'&&i==14,supremo=sk=='supremo'&&i==0,galatico=sk=='galatico'&&i==1,imperador=sk=='vazio'&&i==24;let [,,H,pele,cab,est,barba,ocu,top,calca,pe,det]=P[i];
- if(i==0){est=7;cab='#17100c'}
+ const cr=i==29?0:i==30?1:i; // de quem é a cabeça: os dois mascarados usam a do Lucas e a do Gabriel
+ if(cr!=i){[pele,cab,est,barba]=P[cr].slice(3,7);ocu=0} // sem óculos: a máscara vai no lugar
+ if(cr==0){est=7;cab='#17100c'}
  // roupas do dia a dia: [camiseta, calça ou bermuda, tênis, é bermuda?]
  const dia=casa?[['#23242b','#3b5b8c','#f4f4f4'],['#f2c42c','#2c3f66','#e8e8ee'],['#d9ccb0','#8a7350','#4a3526'],['#8d929c','#4a4e5a','#2f78c4',1],['#3f8f5a','#33486b','#2a2a32'],['#9cc4e8','#2f3138','#2b1c14'],['#7a3fb0','#1f2430','#e8323c'],['#e8762c','#41608f','#f4f4f4',1]][i]||{8:['#f08aa8','#3b5b8c','#f4f4f4'],13:['#f4f4f4','#33486b','#ff2f6d',1],14:['#8d929c','#2c3f66','#e8e8ee'],15:['#f2c42c','#4a6a9a','#ffffff'],19:['#8a3fd0','#2f3138','#f4f4f4']}[i]:0;
  if(casa){top=dia[0];calca=dia[1];pe=dia[2]}
@@ -626,7 +628,7 @@ function modelo(i,sk=vestida[i]){
   for(let l=0;l<4;l++)[-11,-6,0,6,11].forEach(z=>{const lado=Math.abs(z)>8;peca(h,'s',cab,7,7,7,(lado?-1:-9)+(l&1?1.2:-1.2),1-l*6,z+(l&1?.8:-.8))})}
  if(barba==2&&i!=0)peca(h,'s',cab,13,7,17,3.5,-8,0);
  // Lucas: barba cheia curta, com costeletas e bigode
- if(i==0&&!craque&&sk!='visao2'){
+ if(cr==0&&!craque&&sk!='visao2'){
   peca(h,'s',cab,18.8,7.4,19.4,.3,-7,0,0);
   [-9,9].forEach(z=>peca(h,'s',cab,4,10,2,.4,-1.5,z,0));
   peca(h,'s',cab,1.8,1.6,7,10,-3.9,0,0);peca(h,'b','#8a3434',1,1.3,5,10.2,-6,0,0)}if(barba==1){peca(h,'s',cab,4,5,5,8,-9,0,0);peca(h,'b',cab,1,1,7,9.8,-4,0,0)}
@@ -667,7 +669,7 @@ function modelo(i,sk=vestida[i]){
   pernas.forEach(p=>{peca(p,'c',aco,9,11,9,0,-14.5,0);peca(p,'s',borda,7,7,7,2,-9.5,0,0);peca(p,'s',aco,12.4,6.4,8.4,2,-20,0)});
   capa=no(t,-8,18,0);peca(capa,'b','#08070c',1.6,35,lg+8,0,-17,0);[-7,0,7].forEach(z=>peca(capa,'n','#08070c',2,7,6,0,-37,z,0).rotation.x=Math.PI)}}
  // Lucas: o mesmo corte nos dois visuais
- if(i==0){
+ if(cr==0){
   // cabelo curto, laterais baixas e trancinhas no alto
   peca(h,'s','#33241d',18.6,12,19.9,-2.8,3.6,0,0);
   for(let z=-6;z<=6;z+=3)for(let k=0;k<6;k++){const x=6-k*3;peca(h,'s',cab,3.6,3.6,2.9,x,11.6-Math.abs(x+1)*.22-Math.abs(z)*.16+(k&1)*.5,z)}}
@@ -949,20 +951,25 @@ function visualSaga(i,{t,q,h,bracos,pernas,lg,extra,pele,cab,top,calca,det}){
   [5,10,15].forEach((y,k)=>brilho(t,k&1?'#ff5ad8':'#35e0ff',.8,1.2,9-k,frente,y,k&1?2:-2));pernas.forEach(p=>brilho(p,'#35e0ff',6.4,1,6.4,0,-12,0));
   bracos.forEach((b,n)=>{peca(b,'k','#35e0ff',6.6,4,6.6,0,-12,0,0);const tela_=brilho(b,n?'#35e0ff':'#ff5ad8',.5,7,9,6,-15,0);tela_.material.transparent=true;tela_.material.opacity=.55})}
  if(i==29){ // o Arquiteto: traje elegante preto e dourado com armadura no peito, ombros e braços
+  // máscara preta de borda dourada, com a cabeça do Lucas à mostra
+  peca(h,'b','#0d0c12',3.2,7.6,16.6,9.6,1.5,0);peca(h,'b',det,3.4,1,17,9.6,5.5,0,0);peca(h,'b',det,3.4,.9,17,9.6,-2.5,0,0);peca(h,'n',det,2,4,3,11,6.6,0,0);
+  [-4.2,4.2].forEach(z=>brilho(h,'#ffe58a',.6,1.6,3.8,11.4,1.5,z));[-9.4,9.4].forEach(z=>peca(h,'b','#0d0c12',11,3,1.2,3,1.8,z,0));
   peca(t,'c','#1d1c25',lg+3,11,lg+6,0,12,0);[-3.8,3.8].forEach(z=>extra(det,1,19,.9,frente+1,9,z));peca(t,'k',det,lg+2,1.8,lg+5,0,2,0,0);
   brilho(t,det,1,4.6,4.6,frente+1.4,12,0).rotation.x=.785;peca(t,'k',det,9,1.6,11,0,19,0,0);
   bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s','#22212b',12,8,12,0,1.4,z);peca(b,'k',det,11.6,1.3,11.6,0,-.6,z,0);peca(b,'c','#22212b',7.4,9,7.4,0,-12.6,0);peca(b,'k',det,7.8,1.2,7.8,0,-9,0,0);peca(b,'k',det,7.8,1.2,7.8,0,-16,0,0)});
   pernas.forEach(p=>{peca(p,'b',det,9,1,7.4,2,-21.6,0,0);peca(p,'b',det,.8,14,1.2,3.2,-9,0,0)});capaDe('#0b0a10',36,lg+9)}
  if(i==30){ // o Executor: máscara fechada com um visor único, armadura vermelha e preta
-  peca(h,'s',pele,21.8,22.4,20.8,0,0,0);peca(h,'b','#0b0a0e',4,4.6,17,9.4,1.6,0);brilho(h,'#ffffff',.8,1.2,12,11.6,1.6,0);peca(h,'b','#17131a',12,3,4,-1,11,0,0);[-10.6,10.6].forEach(z=>peca(h,'k','#17131a',6,2,6,0,0,z,0).rotation.x=Math.PI/2);
+  // máscara vermelha sobre os olhos, com a cabeça do Gabriel à mostra
+  peca(h,'b','#b3121f',3.2,7.4,16.4,9.6,1.5,0);peca(h,'b','#0b0a0e',3.4,1.2,16.8,9.6,5.4,0,0);peca(h,'b','#0b0a0e',3.4,1,16.8,9.6,-2.4,0,0);
+  [-4.2,4.2].forEach(z=>{const l=brilho(h,'#ffffff',.6,2.4,4.6,11.4,1.6,z);l.rotation.x=z>0?-.28:.28});[-9.4,9.4].forEach(z=>peca(h,'b','#b3121f',11,3,1.2,3,1.8,z,0));
   peca(t,'c','#17131a',lg+2.6,8,lg+5.6,0,7,0);extra('#17131a',1,19,3,frente+1.2,9,0).rotation.x=.6;peca(t,'k','#3a3440',lg+2,4,lg+5,0,1.6,0,0);[-7,0,7].forEach(z=>peca(t,'b','#5a5560',3,5,4,frente,1.4,z,0));
   bracos.forEach(b=>{const z=Math.sign(b.position.z);peca(b,'s','#17131a',11,8,11,0,1.4,z);peca(b,'c','#17131a',7,9,7,0,-13,0);brilho(b,det,7.2,1,7.2,0,-10,0)});
-  pernas.forEach(p=>{peca(p,'s',pele,7.6,7,7.6,1,-10,0,0);peca(p,'c','#2a0a10',8,9,8,0,-16,0)})}
- if(i==31){ // Nexus: armadura escura com circuitos azuis e um monóculo digital
+  pernas.forEach(p=>{peca(p,'s','#b3121f',7.6,7,7.6,1,-10,0,0);peca(p,'c','#2a0a10',8,9,8,0,-16,0)})}
+ if(i==31){ // JM: armadura escura com circuitos azuis e um monóculo digital
   peca(t,'c','#20283f',lg+2.6,11,lg+5.6,0,11.6,0);brilho(t,det,1,11,1.2,frente+1.2,10,-3.6);brilho(t,det,1,11,1.2,frente+1.2,10,3.6);brilho(t,det,1,3.4,3.4,frente+1.6,13,0);
   brilho(h,det,.8,4,6,11.4,1.2,4.4);peca(h,'b','#20283f',9,1.4,1.4,5,1.6,9.8,0);
   bracos.forEach((b,n)=>{brilho(b,det,5.4,1,5.4,0,-9,0);if(n){peca(b,'b','#20283f',8,8,8,0,-13,0);brilho(b,det,1,4,4,4.4,-13,0)}});pernas.forEach(p=>brilho(p,det,6.4,1,6.4,0,-13,0))}
- if(i==32){ // Morgana: vovó de cabelão branco, vestido, xale e cajado
+ if(i==32){ // Vó dos Priminhos: de cabelão branco, vestido, xale e cajado
   const saia=peca(q,'c',top,23,23,24,0,-10,0);saia.rotation.z=Math.PI;peca(q,'k',det,25,1.6,26,0,-20,0,0);peca(t,'s','#8a5a9a',lg+3,9,lg+8,-1,15,0);peca(t,'s',det,2.8,3.4,3.4,frente+.6,14,0,0);
   [-7,0,7].forEach(z=>peca(h,'s',cab,9,22,10,-9,-9,z));peca(h,'s',cab,10,9,11,-7,11,0,0);
   const m=no(bracos[1],3,-17,0),haste=no(m,2,0,0);haste.rotation.z=-.15;peca(haste,'c','#6b4a2a',2.4,46,2.4,0,4,0);peca(haste,'s','#b060ff',8,8,8,0,30,0);brilho(haste,'#fff',2.4,2.4,2.4,0,30,0)}
@@ -1010,7 +1017,7 @@ const GOLPES=[
  [[[1.2,1.5,-.2,.3,-.1,0],[.3,1.7,-.3,.2,-.3,9]],[[2.9,2.6,-.4,.4,.3,-4],[.5,1.4,-.7,.6,-.5,10]]],     // Kamilly: estocada com o arco
  [[[1.6,1.6,-.3,.3,-.1,-2],[-.4,1.65,-.2,.3,-.3,10]],[[2.8,.6,-.5,.4,.3,-4],[.4,2.1,-.9,.8,-.4,12]]],
  [[[.6,-.6,-.2,.2,.25,-3],[.4,1.6,-.4,.3,-.2,8]],[[2.7,2.9,-.3,.3,.3,-4,-.6],[1.5,1.1,-.6,.6,-.4,11,.5]]],
- // história 2: Douglas, Walber, Bianca, Larissa, Arquiteto, Executor, Nexus e Morgana
+ // história 2: Douglas, Walber, Bianca, Larissa, Arquiteto, Executor, JM e Vó dos Priminhos
  [[[1,-.8,-.4,.5,-.3,-3],[-1,1.7,-.8,.8,-.5,10]],[[1.8,-1.2,.2,-.9,-.2,-4,0,4],[-1.4,-.8,-.5,2.1,.3,11,0,10]]],
  [[[1.6,1.6,-.3,.3,-.1,-2],[-.4,1.65,-.2,.3,-.3,10]],[[2.8,.6,-.5,.4,.3,-4],[.4,2.1,-.9,.8,-.4,12]]],
  [[[.3,2.6,-.2,.2,.15,-2],[.2,1.5,-.4,.4,-.3,8]],[[2.6,2.9,-.3,.3,.35,-4],[1,1.3,-.6,.6,-.5,11,0,3]]],
@@ -1129,7 +1136,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='29/12 · 22h';
+const VERSAO='29/12 · 22h20';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
