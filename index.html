@@ -1226,7 +1226,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 02h40';
+const VERSAO='30/12 · 02h45';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2709,7 +2709,8 @@ function escreverHQ(){const p=document.querySelector('#hq-balao p');if(p)p.inner
 function passoHistoria(){
  if(!HQ)return;T++;HQ.t++;
  if(HQ.filme)passoS2();
- if(HQ.cine){if(passoS2())return;const c=HQ.atual;if(c&&c.dur&&!mudoHQ&&HQ.t>=c.dur){HQ.n=HQ.texto.length;return avancarHQ()}}
+ if(HQ.cine){if(passoS2())return;const c=HQ.atual;// as cenas que passam sozinhas esperam o texto ser escrito e sobra tempo para ler
+  if(c&&c.dur&&!mudoHQ&&HQ.t>=(HQ.texto?Math.max(c.dur*1.7,HQ.texto.length*5+120):c.dur)){HQ.n=HQ.texto.length;return avancarHQ()}}
  if(HQ.n<HQ.texto.length){HQ.n++;escreverHQ();if(Array.isArray(HQ.rot[HQ.k]))bipe(HQ.quem,HQ.texto[HQ.n-1])}
  if(HQ.treme)HQ.treme--;
  if(HQ.onda)HQ.onda++;
@@ -5923,7 +5924,7 @@ function regrasS2(){
  // derrota do time = fim da luta
  // o Colosso solta uma onda de choque no chão de tempos em tempos: é preciso pular
  if(e.i==35&&!fim&&!intro&&T%300==150){treme=26;som([70,50],.6);tiros.push({f:e,x:e.x+e.d*30,y:6,vx:e.d*3.2,t:'sopro'})}
- if(!intro&&!fim&&T%330==60){const f=L.falas[(T/330|0)%L.falas.length],de=f[0]==P[a.i][0]?a:f[0]==P[e.i][0]?e:null;fx.push({x:W/2,y:46,vx:0,vy:-.12,t:110,txt:f[0]+': '+f[1],c:'#fff3b0'});
+ if(!intro&&!fim&&T%330==60){const f=L.falas[(T/330|0)%L.falas.length],de=f[0]==P[a.i][0]?a:f[0]==P[e.i][0]?e:null;fx.push({x:W/2,y:46,vx:0,vy:-.06,t:240,txt:f[0]+': '+f[1],c:'#fff3b0'});
   const q=P.findIndex(x=>x[0]==f[0]);if(q>=0)[...f[1]].slice(0,24).forEach((l,k)=>setTimeout(()=>{if(estado=='luta'&&!pausado)bipe(q,l)},k*45))}
  if(L.apoio.length&&!apoioS2&&!intro&&!fim&&T%420==200){const id=L.apoio[(T/420|0)%L.apoio.length],base=id%100,m=modelo(base,id==114?HERO14:trajeSaga(base)||'');mundo.add(m);apoioS2={m,id,t:0,x:a.x<e.x?-20:W+20};som([520,780],.3);
   fx.push({x:a.x<e.x?60:W-60,y:58,vx:0,vy:-.2,t:80,txt:(base==14?'Emily Heroína':P[base][0])+' ajuda!',c:'#7fe8ff'})}
