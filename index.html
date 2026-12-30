@@ -385,8 +385,6 @@ textarea#cod{width:min(320px,80vw);box-sizing:border-box;border-radius:10px;bord
 /* entrada suave das telas */
 #portaria #contas,#opcoes,#resultado,#vitrines .secao,#estat section{animation:entra .32s ease-out backwards}
 #opcoes{animation-name:surge}
-/* nos menus da história e de dificuldade o quadro não some a cada toque */
-#menu.dif #contas{animation:none}
 @keyframes entra{from{opacity:0;transform:translateY(18px) scale(.97)}}
 @keyframes surge{from{opacity:0}}
 /* loja, placas e barras */
@@ -487,11 +485,11 @@ kbd{display:inline-block;font:700 12px system-ui,sans-serif;background:#fff;colo
 @keyframes clarao{0%{opacity:.8}100%{opacity:0}}
 #hq-cartao,#hq-local{display:none;position:absolute;left:0;top:30%;z-index:3;pointer-events:none;padding:8px 34px 9px 18px;font-family:'Russo One',sans-serif;color:#fff;background:linear-gradient(90deg,#0b0814f5 60%,#0b081400);border-left:6px solid var(--cor)}
 #hq-cartao b,#hq-local b{display:block;font-size:clamp(17px,4.6vmin,34px);letter-spacing:1px;text-shadow:0 3px 0 #000}#hq-cartao span,#hq-local span{display:block;font-size:clamp(11px,2.4vmin,17px);color:var(--cor);letter-spacing:2px;text-transform:uppercase}
-#hq-cartao.heroi,#hq-local.local{display:block;animation:entra 6s cubic-bezier(.2,.9,.3,1) both}
+#hq-cartao.heroi,#hq-local.local{display:block;animation:entraE 6s cubic-bezier(.2,.9,.3,1) both}
 #hq-local{top:11%}
 #hq-cartao.vilao{display:block;left:auto;right:0;text-align:right;padding:8px 18px 9px 34px;border-left:0;border-right:6px solid var(--cor);background:linear-gradient(270deg,#190308f5 60%,#19030800);animation:entraD 6s cubic-bezier(.2,.9,.3,1) both}
 #hq-cartao.equipe{display:block;left:0;right:0;top:30%;text-align:center;border:0;background:linear-gradient(90deg,#0b081400,#0b0814ee 30% 70%,#0b081400);animation:estoura 4.5s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes entra{0%{transform:translateX(-105%)}8%,92%{transform:none;opacity:1}100%{transform:translateX(-105%);opacity:0}}
+@keyframes entraE{0%{transform:translateX(-105%)}8%,92%{transform:none;opacity:1}100%{transform:translateX(-105%);opacity:0}}
 @keyframes entraD{0%{transform:translateX(105%)}8%,92%{transform:none;opacity:1}100%{transform:translateX(105%);opacity:0}}
 @keyframes estoura{0%{transform:scale(2.2);opacity:0}8%,90%{transform:none;opacity:1}100%{transform:scale(.96);opacity:0}}
 </style></head><body>
@@ -1260,7 +1258,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 11h55';
+const VERSAO='30/12 · 12h25';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2238,9 +2236,8 @@ function miragem(n){const a=new V.Group(),vestido=['#8a3ae0','#e0a820','#d63ab0'
 // três miragens girando em volta da vítima
 function cercar(v,raio,vel){for(let k=0;k<3;k++){const a=T*vel+k*2.094,x=Math.max(14,Math.min(W-14,v.x+Math.cos(a)*raio));usar('miragem',x,7+Math.sin(T*.11+k*2)*5,Math.sin(a)*30,v.x>x?1:-1)}}
 // Daniel e Laura: manifestações dos poderes da Larissa
-function irmao(nome){const d=nome=='daniel',a=d?homem(0):mulher(0),troca=d?{'#e0a878':'#a8764e','#2456c8':'#1fb6d8','#1c100a':'#170f0c'}:{'#f2c7a5':'#f8d8c2','#ff4f8b':'#d84ac0','#2a160e':'#5a341c'},novo_={};
- for(const k in troca)novo_[mat(k).uuid]=mat(troca[k]);a.traverse(n=>{if(n.isMesh&&novo_[n.material.uuid])n.material=novo_[n.material.uuid]});
- const aro=new V.Mesh(new V.TorusGeometry(12,.9,6,24),new V.MeshBasicMaterial({color:d?'#35e0ff':'#ff5ad8'}));aro.rotation.x=Math.PI/2;aro.position.y=1;a.add(aro);a.scale.setScalar(d?.7:.66);return a}
+function irmao(nome){const d=nome=='daniel',a=new V.Group(),m=modelo(d?38:39,'');a.add(m);posar(m,d?'run':'cast',1,0);a.userData.patas=[];a.userData.irmao=m;a.userData.pose=d?'run':'cast';
+ const aro=new V.Mesh(new V.TorusGeometry(12,.9,6,24),new V.MeshBasicMaterial({color:d?'#35e0ff':'#ff5ad8'}));aro.rotation.x=Math.PI/2;aro.position.y=1;a.add(aro);mundo.add(a);return a}
 // peças dos bichos: olho com brilho e perna articulada (coxa, canela e patinha com dedos)
 function olho(pai,x,y,z,iris,t=1,brilha){peca(pai,'s','#ffffff',1.6*t,2.6*t,2.6*t,x,y,z,0);const p=peca(pai,'s',iris,1*t,1.9*t,1.8*t,x+.6*t,y,z,0);if(brilha)p.material=new V.MeshBasicMaterial({color:iris});
  peca(pai,'s','#0b0a0e',.8*t,1.1*t,1*t,x+1*t,y,z,0);peca(pai,'s','#ffffff',.5*t,.6*t,.6*t,x+1.3*t,y+.5*t,z+.4*t,0)}
@@ -2281,7 +2278,7 @@ function animal(t){if(t=='lobob'||t=='lobop')return lobo(t=='lobob');if(t=='rato
  const r=no(a,-11,15,0);r.rotation.z=.2;for(let k=0;k<4;k++)peca(r,'s',k==3?claro:cor,4.6-k*.5,4.6-k*.5,4.6-k*.5,-1.5-k*1.6-k*k*.1,k*2.8,0,k?0:1);a.userData.rabo=r;
  const coleira=p?'#e8323c':'#2456c8';peca(a,'k',coleira,10.4,2,10.4,11,17,0,0).rotation.z=-.6;peca(a,'s','#ffc83d',1.6,3,3,15.6,13.8,0,0);
  a.scale.setScalar(1.2);mundo.add(a);return a}
-function usar(t,x,y,z,dir){const n=usados[t]=(usados[t]||0)+1,a=zoo[t][n-1]||(zoo[t][n-1]=t=='mulher'?mulher(n-1):t=='homem'?homem(n-1):t=='palhaco'?ilusao():t=='miragem'?miragem(n-1):t=='daniel'||t=='laura'?irmao(t):t[0]=='f'?ilusao(+t.slice(1)):animal(t));a.visible=true;a.position.set(x-W/2,y,z);a.rotation.y=dir>0?0:Math.PI;a.userData.patas.forEach((p,k)=>p.rotation.z=Math.sin(T*.4+k*2)*.6);if(a.userData.rabo)a.userData.rabo.rotation.y=Math.sin(T*.35+x*.02)*.45}
+function usar(t,x,y,z,dir){const n=usados[t]=(usados[t]||0)+1,a=zoo[t][n-1]||(zoo[t][n-1]=t=='mulher'?mulher(n-1):t=='homem'?homem(n-1):t=='palhaco'?ilusao():t=='miragem'?miragem(n-1):t=='daniel'||t=='laura'?irmao(t):t[0]=='f'?ilusao(+t.slice(1)):animal(t));a.visible=true;a.position.set(x-W/2,y,z);a.rotation.y=dir>0?0:Math.PI;a.userData.patas.forEach((p,k)=>p.rotation.z=Math.sin(T*.4+k*2)*.6);if(a.userData.irmao)posar(a.userData.irmao,a.userData.pose,1,T);if(a.userData.rabo)a.userData.rabo.rotation.y=Math.sin(T*.35+x*.02)*.45}
 function bichos(){for(const t in zoo){zoo[t].forEach(a=>a.visible=false);usados[t]=0}
  tiros.forEach(s=>{const d=Math.sign(s.vx);if(s.t=='daniel')usar('daniel',s.x,0,6,d);if(s.t=='apolo')usar('apolo',s.x,0,6,d);if(s.t=='lobob'||s.t=='lobop')usar(s.t,s.x,Math.abs(Math.sin(T*.3+s.x*.05))*7,s.t=='lobob'?10:-8,d);if(s.t=='rato')for(let k=0;k<6;k++)usar('rato',s.x-d*k*9,0,(k%3-1)*9,d)});
  F.forEach(f=>{if(f.iludido&&!F[1-f.n].ult)cercar(f,44,.055);
