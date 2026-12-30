@@ -1226,7 +1226,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='30/12 · 02h45';
+const VERSAO='30/12 · 02h50';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -2760,7 +2760,8 @@ function desenharHistoria(){
   // quem está na frente de quem fala fica transparente
   const f_=typeof HQ.quem=='number'&&+i!=HQ.quem?HQ.a[HQ.quem]:null,cz=HQ.cam?HQ.cam.z+HQ.cam.d:0;
   const tapa=!!f_&&!f_.some&&a.z>f_.z+8&&cz>a.z&&Math.abs(a.x-f_.x)*(cz-f_.z)/(cz-a.z)<20;
-  fantasma(m,!!a.vulto||tapa);
+  // Daniel e Laura são baixinhos: nunca ficam como vulto, mesmo na frente de quem fala
+  fantasma(m,!!a.vulto||tapa&&i!=38&&i!=39);
   if(HQ.cine)telao(a);
   if(HQ.cine){const e0=m.userData.s0||(m.userData.s0=m.scale.x);m.scale.setScalar(e0*(a.holo&&a.alto?1.5:1))}
   const h=m.userData.h;h.rotation.z=cara=='d'?-.18:cara=='s'?.12:quem&&falando?Math.sin(T*.18)*.05:0;
@@ -5981,7 +5982,7 @@ const a0=vivo(0);a0.x=a0.ax=8;a0.z=a0.az=-29;mover(0,4,-29,38);a0.mv.y0=240;depo
  s2_32(){cartaoHQ('WALBER','O Guardião','#6fc4ff');const w=vivo(26);w.x=250;w.ax=250;w.z=w.az=-36;mover(26,76,-32,70,{pose:'walk'});for(let k=1;k<5;k++)depois(k*16,()=>{HQ.treme=8;som([70],.12)});mover(25,112,-24,30,{pose:'walk'})},
  s2_33(){cartaoHQ('BIANCA','A Feiticeira','#d9a0ff');const b=vivo(27);b.x=b.ax=132;b.z=b.az=-62;b.alto=70;mover(27,62,-44,60);b.mv.y0=70;for(let k=0;k<20;k++)depois(k*3,()=>{const a=vivo(27);particula(geo.s,k%2?'#d9a0ff':'#ffffff',.9,3,a.x+Math.sin(k)*14,(a.alto||0)+20+k%5*7,a.z+8,0,.4,0,30)})},
  s2_34(){cartaoHQ('LARISSA','Pixel','#35e0ff');const l=vivo(28);l.x=240;l.ax=240;l.z=l.az=-40;mover(28,108,-44,60,{pose:'walk'});depois(50,()=>gesto(28,'digitar',90))},
- s2_35(){[[38,82,-58,'#35e0ff'],[39,138,-54,'#ff5ad8']].forEach(([i,x,z,c],k)=>{depois(k*14,()=>{const a=vivo(i);a.x=a.ax=x;a.z=a.az=z;a.holo=true;ondaChoque(x,2,z,c,26,2.4);faiscas(x,28,z+6,c,16);som([520+k*200,780+k*200],.3)})});depois(40,()=>cartaoHQ('DANIEL E LAURA','poderes da Larissa','#ff5ad8'))},
+ s2_35(){[[38,82,-58,'#35e0ff'],[39,138,-54,'#ff5ad8']].forEach(([i,x,z,c],k)=>{depois(k*14,()=>{const a=vivo(i);a.x=a.ax=x;a.z=a.az=z;ondaChoque(x,2,z,c,26,2.4);faiscas(x,28,z+6,c,16);som([520+k*200,780+k*200],.3)})});depois(40,()=>cartaoHQ('DANIEL E LAURA','poderes da Larissa','#ff5ad8'))},
  s2_36(){gesto(38,'abre',90);gesto(28,'',0)},
  s2_37(){gesto(39,'cruzar',90)},
  s2_38(){mover(5,30,-28,30,{pose:'walk'})},
@@ -6001,7 +6002,7 @@ const a0=vivo(0);a0.x=a0.ax=8;a0.z=a0.az=-29;mover(0,4,-29,38);a0.mv.y0=240;depo
  s2_50(){[0,1,4,6].forEach((i,k)=>mover(i,10+k*22,-24-k*16,30,{arco:24,pose:'jump'}));[[34,150,-30],[134,180,-64],[41,212,-44]].forEach(([i,x,z])=>{const a=vivo(i);a.x=a.ax=x+140;a.z=a.az=z;a.vira=Math.PI;mover(i,x-40,z,40,{pose:'run'})});depois(40,()=>{HQ.treme=30;golpeSom(true);cartazVS('SQUAD DOS CRIA','LUTA 2','BESTAS','DE COMBATE')})},
  s2_51(){cenaS2(6,'distrito',{0:[-90,-26],1:[-58,-38],2:[-124,-50],26:[-24,-24],25:[10,-34],27:[-150,-34],28:[-112,-74],3:[-60,-70],7:[-30,-64]},'d');const c=vivo(35);c.x=c.ax=150;c.z=c.az=-50;c.alto=260;c.vira=Math.PI;mover(35,104,-50,46);c.mv.y0=260;depois(46,()=>{HQ.treme=60;golpeSom(true);s2flash();fumaca(104,4,-50,'#8a7a6a',18,26);ondaChoque(104,2,-50,'#ff3040',34,9);[0,1,2,3,7,25,26,27,28].forEach(i=>gesto(i,'maos',60))});depois(70,()=>cartaoHQ('COLOSSO MECÂNICO','Chefe do capítulo','#ff3040','vilao'))},
  s2_52(){cartazVS('SQUAD DOS CRIA','LUTA 3','COLOSSO','MECÂNICO')},
- s2_53(){cenaS2(6,'distrito',{0:[-80,-22],25:[-30,-30],26:[-56,-50],27:[-120,-46],28:[-148,-70],38:[60,-30],39:[140,-70],1:[-112,-24],3:[-150,-36],4:[-60,-76],5:[-28,-74],6:[-100,-80],2:[-170,-60],7:[-10,-52]},'t');HQ.a[38].holo=HQ.a[39].holo=true;const c=vivo(35);c.x=c.ax=108;c.z=c.az=-48;c.vira=Math.PI;c.pose='hit';c.pdur=200;
+ s2_53(){cenaS2(6,'distrito',{0:[-80,-22],25:[-30,-30],26:[-56,-50],27:[-120,-46],28:[-148,-70],38:[60,-30],39:[140,-70],1:[-112,-24],3:[-150,-36],4:[-60,-76],5:[-28,-74],6:[-100,-80],2:[-170,-60],7:[-10,-52]},'t');const c=vivo(35);c.x=c.ax=108;c.z=c.az=-48;c.vira=Math.PI;c.pose='hit';c.pdur=200;
 mover(25,108,-6,20,{pose:'run'});depois(20,()=>mover(25,160,-50,16,{pose:'run'}));depois(36,()=>mover(25,108,-90,16,{pose:'run'}));depois(52,()=>mover(25,-30,-30,20,{pose:'run'}));[20,36,52].forEach(t=>depois(t,()=>{faiscas(108,34,-30,'#35e0ff',12);golpeSom(false)}));depois(30,()=>golpe(38,35,{salto:20,cor:'#35e0ff',fica:1}));depois(56,()=>{pose_(27,'cast',60);raio(-112,40,-40,104,52,-44,'#d9a0ff',30)});depois(68,()=>{pose_(39,'cast',40);raio(140,30,-66,110,48,-48,'#ff5ad8',20)});depois(78,()=>{gesto(0,'punho',60);cartaoHQ('TODO MUNDO JUNTO!','golpe final','#ffc83d','equipe')});
 depois(96,()=>{golpe(0,35,{salto:70,forte:1,giro:6.28,fica:1});golpe(1,35,{salto:40,fica:1,dist:40});pose_(26,'atk',40);mover(26,70,-44,22,{arco:20})});depois(122,()=>{explosao(108,54,-40);depois(8,()=>explosao(84,26,-36,'#39d0ff'));depois(16,()=>explosao(132,40,-44));depois(22,()=>{derrubar(35);s2flash()})})},
  s2_54(){[25,26,27,28,0,1,3,4,5,6,2,7].forEach(i=>gesto(i,'maos',90));som([392,523,659],1.2)},
@@ -6039,7 +6040,7 @@ depois(96,()=>{golpe(0,35,{salto:70,forte:1,giro:6.28,fica:1});golpe(1,35,{salto
  s2_85(){const v=vivo(32);v.modo='';mover(32,-44,-70,80,{pose:'walk'});som([110,98,82],1.8)},
  s2_86(){holo(0,56,44,-112)},
  s2_87(){HQ.breu=1;som([50],1.4)},
- s2_88(){cenaS2(12,'base',{3:[-124,-98,'sofa'],25:[-200,-24],26:[-60,-46],5:[-24,-62],27:[12,-28],0:[44,-36],7:[-92,-28],28:[86,-56],38:[62,-70],39:[116,-72],1:[124,-28],4:[154,-50],19:[-150,-40],114:[-182,-58],8:[-20,-90],2:[-148,-76],6:[176,-70],14:[60,-92],13:[100,-90],15:[140,-92]},'a','BASE DOS HERÓIS','fim do primeiro dia');HQ.a[38].holo=HQ.a[39].holo=true;
+ s2_88(){cenaS2(12,'base',{3:[-124,-98,'sofa'],25:[-200,-24],26:[-60,-46],5:[-24,-62],27:[12,-28],0:[44,-36],7:[-92,-28],28:[86,-56],38:[62,-70],39:[116,-72],1:[124,-28],4:[154,-50],19:[-150,-40],114:[-182,-58],8:[-20,-90],2:[-148,-76],6:[176,-70],14:[60,-92],13:[100,-90],15:[140,-92]},'a','BASE DOS HERÓIS','fim do primeiro dia');
 [[180,0],[-180,70],[150,140],[-200,210]].forEach(([x,t])=>depois(t,()=>mover(25,x,-20,64,{pose:'run'})));for(let k=0;k<26;k++)depois(k*9,()=>{const d=vivo(25);particula(geo.b,'#35e0ff',.7,4,d.x,20,d.z-4,0,0,0,16)})},
  s2_89(){gesto(28,'grito',90);gesto(38,'abre',90);gesto(39,'cruzar',90)},
  s2_90(){mover(19,-156,-30,20,{pose:'walk'});mover(114,-128,-32,20,{pose:'walk'})},
