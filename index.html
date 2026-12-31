@@ -1403,7 +1403,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='31/12 · 00h50';
+const VERSAO='31/12 · 13h50';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -8062,7 +8062,7 @@ Object.assign(GATILHOS,{
  h5_77(){s2flash('#7a3fd0');som([120,60],1.6)},
  h5_78(){nevoaEscura(true);[0,1,2,3,4,5,6,7].forEach(i=>gesto(i,'pensar',180));HQ.treme=20;som([300,150,75],2)},
  h5_79(){cenaS2(71,'base',{0:[-90,-30],1:[60,-60],2:[96,-44],3:[132,-64],4:[168,-42],48:[210,-30],49:[-160,-40]},'x','ILUSÃO','Lucas');[1,2,3,4].forEach(i=>HQ.a[i].vira=.35);HQ.a[0].vira=0;HQ.a[49].vira=0;HQ.a[48].vira=Math.PI;HQ.pisca=1;nevoaEscura(true);som([60,55],1.6)},
- h5_80(){cenaS2(72,'plataforma',{1:[-40,-36]},'x','ILUSÃO','Gabriel');const x=vivo(30);x.x=x.ax=170;x.z=x.az=-36;x.vira=Math.PI;mover(30,36,-36,80,{pose:'walk'});depois(90,()=>{const n=vestir(30,'rosto');n.x=n.ax=36;n.z=n.az=-36;n.some=false;n.vira=Math.PI;s2flash('#ff3040');som([180,90],1)});nevoaEscura(true)},
+ h5_80(){cenaS2(72,'plataforma',{1:[-40,-36]},'x','ILUSÃO','Gabriel');const x=vivo(30);x.x=x.ax=170;x.z=x.az=-36;x.vira=Math.PI;mover(30,36,-36,80,{pose:'walk'});depois(90,()=>{const n=vestir(30,'rosto');n.x=n.ax=36;n.z=n.az=-36;n.some=false;n.vira=Math.PI;s2flash('#ff3040');som([180,90],1)});depois(165,()=>{vestir(30,'');s2flash('#ff3040')});nevoaEscura(true)},
  h5_81(){cenaS2(73,'corredor',{2:[-90,-30],0:[20,-48],1:[56,-32],3:[92,-60]},'x','ILUSÃO','David');[0,1,3].forEach((i,k)=>{const a=vivo(i);mover(i,a.x+240,a.z,190,{pose:'walk'})});HQ.a[2].vira=0;nevoaEscura(true);gesto(2,'abre',120);som([60,52],1.6)},
  h5_82(){cenaS2(74,'avenida',{3:[-90,-30],0:[20,-48],4:[56,-32],5:[92,-60],6:[128,-40]},'x','ILUSÃO','Samuel');[0,4,5,6].forEach(i=>{const a=vivo(i);mover(i,a.x+240,a.z,190,{pose:'walk'})});HQ.a[3].vira=0;nevoaEscura(true);gesto(3,'pensar',150);som([60,52],1.6)},
  h5_83(){cenaS2(75,'corredor',{4:[0,-36]},'x','ILUSÃO','Isaac');nevoaEscura(true);HQ.pisca=1;const a=HQ.a[4];for(let k=0;k<5;k++)depois(k*30,()=>{a.vira=k%2?Math.PI:0;ondaChoque(k%2?-150:150,50,-90,'#8fb8ff',20,2.4,false);som([500-k*80],.5)})},
@@ -8090,7 +8090,7 @@ Object.assign(GATILHOS,{
  h5_105(){HQ.a[0].vira=0;mover(48,100,-34,34,{pose:'run'});depois(38,()=>{HQ.a[48].vira=0;ondaChoque(100,26,-34,'#ffffff',44,3,false);s2flash('#fff');som([520,700,900],1.2)})},
  h5_106(){encarar(29,48);gesto(29,'punho',80)},
  h5_107(){gesto(0,'punho',100);for(let k=0;k<6;k++)depois(k*9,()=>ondaChoque(30,34,-36,['#ffc83d','#35e0ff'][k%2],50,3,false));HQ.treme=26;depois(60,()=>{HQ.branco=1});depois(130,()=>{HQ.branco=0});som([262,330,392,523],1.6)},
- h5_108(){cenaS2(85,'base',{0:[-30,-34],1:[14,-50],19:[60,-40],2:[-70,-52],3:[100,-58],4:[-108,-30],5:[136,-34],6:[-146,-56],7:[172,-52]},'b','BASE DOS HERÓIS');holo(30,-34,44,-118);vestir(29,'rosto');holo(29,40,44,-118);vivo(30).vira=-Math.PI/2;HQ.a[29].vira=-Math.PI/2;s2flash('#ff3040')},
+ h5_108(){cenaS2(85,'base',{0:[-30,-34],1:[14,-50],19:[60,-40],2:[-70,-52],3:[100,-58],4:[-108,-30],5:[136,-34],6:[-146,-56],7:[172,-52]},'b','BASE DOS HERÓIS');vestir(30,'');holo(30,-34,44,-118);vestir(29,'rosto');holo(29,40,44,-118);vivo(30).vira=-Math.PI/2;HQ.a[29].vira=-Math.PI/2;s2flash('#ff3040')},
  h5_109(){gesto(30,'maos',50);depois(40,()=>{const n=vestir(30,'rosto');n.x=n.ax=-34;n.z=n.az=-118;n.alto=44;n.holo=true;n.some=false;n.vira=-Math.PI/2;s2flash('#ff3040');som([60,45],2)})},
  h5_110(){gesto(1,'pensar',90);som([55],1.4)},
  h5_111(){vivo(29).some=true;vivo(30).some=true},
@@ -8487,11 +8487,11 @@ const R_s5g=[
 {"go": "h5_106", "n": "O Arquiteto olha para o animal, irritado.", "dur": 100, "v": [150, 52, -46, 180]},
 ["AR", "Interessante.", "n", 0, "cruzar"],
 {"go": "h5_107", "n": "Lucas finalmente consegue se libertar da ilusão.", "dur": 150, "v": [30, 56, -44, 330]},
-{"go": "h5_108", "n": "De volta à realidade, o Executor aparece em uma transmissão, acompanhado do Arquiteto.", "dur": 150, "v": [0, 90, -116, 320], "som": "BZZT!"},
+{"go": "h5_108", "n": "De volta à realidade, o Executor aparece em uma transmissão, acompanhado do Arquiteto.", "dur": 150, "v": [0, 100, -116, 330], "som": "BZZT!"},
 ["EX", "Que cena emocionante. Todo mundo se abraçando, falando de amizade...", "n", 0, "pensar"],
 ["G", "Você vai parar de se esconder atrás dessa máscara!", "n", 0, "apontar"],
 ["EX", "Já que estamos revelando segredos, acho justo contar o meu.", "n", 0, ""],
-{"go": "h5_109", "n": "Ele retira a máscara. É o rosto do Gabriel daquela realidade, com cicatrizes.", "dur": 210, "v": [-34, 96, -112, 150], "para": [-34, 104, -112, 90], "tempo": 190},
+{"go": "h5_109", "n": "Ele retira a máscara. É o rosto do Gabriel daquela realidade, com cicatrizes.", "dur": 210, "v": [-34, 110, -112, 160], "para": [-34, 117, -112, 100], "tempo": 190},
 ["G", "Então é verdade...", "n", 0, "lider"],
 ["EX", "Sim. Eu sou você. Uma versão que entendeu que o mundo não merece ser salvo.", "n", 0, ""],
 ["G", "Você era um pesquisador. Queria ser um herói!", "n", 0, "punho"],
