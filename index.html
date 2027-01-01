@@ -1445,7 +1445,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='01/01 · 19h10';
+const VERSAO='01/01 · 19h45';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1868,19 +1868,23 @@ function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=VOL_TEMA
 // só o iPhone ignora o volume do elemento; só nele o som passa pelo áudio do jogo
 const SEM_VOLUME=(()=>{const a=new Audio();a.volume=.5;return a.volume!=.5})();
 // Modo História: cada cena tem o seu clima (t tranquila, d drama, s suspense, a ação); a de ação também toca nos créditos
-const TRILHAS={t:'cena-tranquila.mp3',d:'cena-drama.mp3',s:'cena-tensao.mp3',a:'cena-acao.mp3',
+const TRILHAS={t:'cena-tranquila.mp3',d:'trilha-drama.mp3',s:'trilha-tensao.mp3',l:'trilha-luto.mp3',e:'trilha-despedida.mp3',a:'cena-acao.mp3',
  // temas das histórias: heróis, base, Executor, jornada, Imperador Vazio e as duas músicas de batalha
- h:'hist-herois.mp3',b:'hist-base.mp3',x:'hist-executor.mp3',j:'hist-jornada.mp3',v:'hist-vazio.mp3',H:'hist-batalha-herois.mp3',V:'hist-batalha-vazio.mp3'},VOL_CENA=.3;
+ h:'hist-herois.mp3',b:'hist-base.mp3',x:'trilha-vilao.mp3',j:'hist-jornada.mp3',v:'hist-vazio.mp3',H:'hist-batalha-herois.mp3',V:'hist-batalha-vazio.mp3'},VOL_CENA=.3;
 // clima de cada cena da Saga dos Heróis
-const CLIMA_S2={1:'h',2:'H',3:'x',4:'b',5:'b',6:'H',7:'x',8:'x',9:'H',10:'h',11:'x',12:'b',13:'x',14:'h',15:'b',16:'x',17:'b',18:'h',19:'x',20:'v',21:'h',22:'h',23:'x',24:'x',25:'b',26:'x',27:'x',28:'b',29:'b',30:'v',31:'H',32:'b',33:'b',34:'x',35:'b',40:'v',41:'v',42:'h',43:'h',44:'x',45:'x',46:'b',47:'x',48:'x',49:'x',50:'x',51:'v',52:'x',53:'H',54:'x',55:'b',56:'b',57:'v',60:'h',61:'x',62:'x',63:'v',64:'x',65:'x',66:'v',67:'v',68:'v',69:'b',70:'x',71:'x',72:'x',73:'x',74:'x',75:'x',76:'x',77:'x',78:'x',79:'x',80:'x',81:'x',82:'x',83:'x',84:'x',85:'b',86:'x',87:'x',88:'x',89:'x',90:'x',91:'x',92:'b',93:'b',94:'v',100:'b',101:'h',102:'x',103:'H',104:'v',105:'x',106:'x',107:'x',108:'x',109:'x',110:'x',111:'x',112:'x',113:'x',114:'x',115:'x',116:'v',117:'b',118:'x',119:'b',120:'b',121:'b',122:'v',123:'j',124:'v',125:'v',126:'v',127:'x',128:'v',129:'V',130:'v'};
+const CLIMA_S2={1:'h',2:'H',3:'x',4:'b',5:'b',6:'H',7:'x',8:'x',9:'H',10:'h',11:'x',12:'b',13:'x',14:'h',15:'b',16:'x',17:'b',18:'h',19:'s',20:'v',21:'h',22:'h',23:'s',24:'s',25:'b',26:'x',27:'s',28:'d',29:'b',30:'v',31:'H',32:'d',33:'b',34:'x',35:'b',40:'s',41:'s',42:'h',43:'h',44:'s',45:'s',46:'d',47:'s',48:'d',49:'d',50:'b',51:'v',52:'s',53:'H',54:'s',55:'d',56:'b',57:'v',60:'h',61:'s',62:'s',63:'v',64:'s',65:'s',66:'s',67:'v',68:'l',69:'b',70:'s',71:'s',72:'x',73:'x',74:'x',75:'x',76:'x',77:'x',78:'x',79:'x',80:'x',81:'x',82:'x',83:'s',84:'s',85:'d',86:'x',87:'x',88:'x',89:'x',90:'l',91:'l',92:'l',93:'l',94:'v',100:'b',101:'h',102:'d',103:'H',104:'v',105:'s',106:'s',107:'s',108:'x',109:'d',110:'x',111:'x',112:'x',113:'s',114:'s',115:'s',116:'x',117:'d',118:'s',119:'e',120:'l',121:'e',122:'l',123:'j',124:'x',125:'v',126:'l',127:'l',128:'v',129:'V',130:'v'};
 const cenaA=new Audio();cenaA.loop=true;let cenaQ='',cenaV=0,cenaG=null,climas=null;
 function climaDe(titulo){if(!climas){climas={};for(const[caps,m]of[[CAPITULOS,'tsdst'],[CAPS1,'tdss'],[CAPS2,'tdtddtsttsd'],[CAPS4,'tsssssss'+'t'],[CAPS5,'sstdtsdttdsds'],[CAPS6,'dttssssssstts'],[CAPS7,'ttsdtdddssddss'],[CAPS8,'dstssdsssddattdt'],[CAPS9,'tttss']])Object.values(caps).forEach((t,k)=>climas[t]=m[k])}
  const s2=Object.keys(CAPS_S2).find(n=>CAPS_S2[n]===titulo);if(s2)return CLIMA_S2[s2];
+ // cenas de perda e de adeus da Saga do Vazio
+ if(/SACRIFÍCIO DE RONALD|QUEDA DO TEMPLO|DESTRUIÇÃO DO VILAREJO/.test(titulo))return 'l';
+ if(/DESPEDIDA DO MESTRE|DESPEDIDA DA TERRA/.test(titulo))return 'e';
  const c=climas[titulo]||'t';if(c=='a')return c;
  if(/VAZIO|IMPERADOR/.test(titulo))return 'v';
  return /VIAGEM|BEM-VINDOS À TERRA|MUNDO DIFERENTE|TREINAMENTO|O TEMPLO DOS MONGES/.test(titulo)?'j':c}
 // momentos que mudam o clima no meio de uma cena
 const GO_CLIMA={piscar:'s',k_eder:'d',k_armadura:'s',k_abraco1:'d',k_solta:'t',k_p8:'a',
+ h6_56:'l',h6_72:'e',h6_89:'l',
  // o tema do Squad (estilo Vingadores) nos momentos de virada
  s2_48:'a',s2_53:'a',s2_72:'a',z_depe:'a',k_ataca:'a',k_gab:'a'};
 // lutas da história também têm música própria; contra o próprio Eder toca o tema dele
