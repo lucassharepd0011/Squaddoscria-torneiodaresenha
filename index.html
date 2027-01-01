@@ -710,7 +710,7 @@ for(let k=0;k<6;k++)ULT.push({90:5,128:12});
 let W=320,F=[],tiros=[],fx=[],estado='menu',modo=1,sel=[],tempo=99,fim=0,aviso='',arena=0,T=0;
 const R=(c,x,y,w,h,k)=>{c.fillStyle='#0d0814';c.fillRect(x-1,y-1,w+2,h+2);c.fillStyle=k;c.fillRect(x,y,w,h)};
 const B=(c,x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x|0,y|0,w,h)};
-const V=THREE,geo={b:new V.BoxGeometry(1,1,1),s:new V.SphereGeometry(.5,18,14),c:new V.CylinderGeometry(.5,.42,1,14),k:new V.CylinderGeometry(.5,.5,1,18),n:new V.ConeGeometry(.5,1,8)},mats={};
+const V=THREE,geo={b:new V.BoxGeometry(1,1,1),s:new V.SphereGeometry(.5,22,16),c:new V.CylinderGeometry(.5,.42,1,18),k:new V.CylinderGeometry(.5,.5,1,18),n:new V.ConeGeometry(.5,1,8)},mats={};
 const mat=c=>mats[c]||(mats[c]=new V.MeshToonMaterial({color:c})),preto=new V.MeshBasicMaterial({color:'#140b1c',side:V.BackSide});
 function peca(pai,t,c,w,h,d,x,y,z,linha){const m=new V.Mesh(geo[t],mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);
  if(linha!==0){const o=new V.Mesh(geo[t],preto);o.scale.set(1+1.5/w,1+1.5/h,1+1.5/d);m.add(o)}pai.add(m);return m}
@@ -744,7 +744,7 @@ let skins=[],vestida={},ponto=null,ponto2=null,mudoHQ=false;
 // cabelo branco: guarda as peças que trocaram para devolver a cor certa depois
 function envelhecer(m,sim,i){m.velho=sim;
  if(!sim){(m.userData.brancas||[]).forEach(([n,c])=>n.material=c);m.userData.brancas=null;return}
- const cores=[mat(m.userData.cab||P[i][4]),mat(P[i][4])],cz=mat('#ececf2'),lista=[];
+ const cores=[mat(m.userData.cab||P[i][4]),mat(P[i][4]),mat(brilhoCabelo(m.userData.cab||P[i][4]))],cz=mat('#ececf2'),lista=[];
  m.traverse(n=>{if(cores.includes(n.material)){lista.push([n,n.material]);n.material=cz}});m.userData.brancas=lista}
 // uniformes da Saga dos Heróis: [roupa, calça, botas, detalhe, símbolo, capa]
 const TRAJES={0:['#c4142c','#1c1226','#ffc83d','#ffc83d','coroa','#8f0d20'],1:['#1d5fd6','#101a3a','#f2f4fa','#ffffff','coracao','#f2f4fa'],
@@ -755,6 +755,40 @@ const TRAJES={0:['#c4142c','#1c1226','#ffc83d','#ffc83d','coroa','#8f0d20'],1:['
 const TRAJES_ALT={2:['#e9ecf4','#2a2f45','#19c6c0','#19c6c0','estrela','#0f6f72'],3:['#17181f','#3a1210','#ff7a1a','#ffb01a','raio','#a8340c']};
 const HEROINAS={8:'heroi_joyce',13:'heroi_jheny',15:'heroi_ana'};
 const trajeSaga=i=>TRAJES[i]?'saga':HEROINAS[i];
+// ---- acabamento de todos os personagens: olhos, orelhas, mãos, juntas, golas e calçados ----
+const tom=(cor,f)=>'#'+new V.Color(cor).multiplyScalar(f).getHexString();
+const brilhoCabelo=cor=>'#'+new V.Color(cor).lerp(new V.Color('#c9955f'),.22).getHexString();
+const CILIOS=[8,11,12,13,14,15,19,22,27,28,32];
+function detalhar(i,{t,h,pernas,bracos},{pele,cab,barba,casa,mascara}){
+ const p=(pai,tp,c,w,a,d,x,y,z)=>peca(pai,tp,c,w,a,d,x,y,z,0),corDe=m=>'#'+m.material.color.getHexString();
+ // mechas: um reflexo preso em cada volume do cabelo
+ h.children.filter(m=>m.material===mat(cab)&&m.geometry===geo.s&&m.scale.y>=6).slice(0,14).forEach(m=>{const r=new V.Mesh(geo.s,mat(brilhoCabelo(cab)));r.scale.set(.5,.34,.42);r.position.set(.17,.24,.12);m.add(r)});
+ if(!mascara){
+  [-4,4].forEach(z=>{const d=Math.sign(z);
+   p(h,'s','#7a4a24',1.5,3.5,3.1,10,1,z);                       // íris
+   p(h,'s','#ffffff',.7,1,1,11,1.9,z-.5);                        // brilho do olhar
+   p(h,'b',tom(pele,.55),.8,.7,4.4,9.7,3.4,z);                   // pálpebra
+   if(CILIOS.includes(i))p(h,'b','#1a0d10',.8,.7,2,9.4,3.5,z+d*2.4).rotation.x=-d*.6});
+  [-1,1].forEach(z=>{p(h,'s',pele,4.4,6,2.6,-.5,-.5,z*9.6);p(h,'s',tom(pele,.74),2.4,3.6,1,0,-.6,z*10.8)}); // orelhas
+  p(h,'s',tom(pele,.86),1,1.2,3.4,10.6,-3.4,0);                  // base do nariz
+  if(!barba){[-1,1].forEach(z=>p(h,'b','#7a2a2a',.9,.9,1.2,9,-5.15,z*2.75).rotation.x=-z*.55);   // cantos da boca
+   if(CILIOS.includes(i)){[-1,1].forEach(z=>p(h,'s','#'+new V.Color(pele).lerp(new V.Color('#ff5a6a'),.24).getHexString(),1.4,2.2,3.4,6.4,-3,z*6.4));p(h,'s','#b4545a',1,1.1,3.6,9,-6.3,0)}}}
+ bracos.forEach(b=>{const m=b.children.filter(n=>n.isMesh),lado=Math.sign(b.position.z),
+   mao=m.find(n=>n.geometry===geo.s&&n.position.y<=-16),cima=m.find(n=>n.geometry===geo.c&&n.position.y==-4),baixo=m.find(n=>n.geometry===geo.c&&n.position.y==-12);
+  if(cima&&baixo){const a=corDe(baixo),c=corDe(cima);p(b,'s',a,5.3,5.3,5.3,0,-8.4,0);     // cotovelo
+   if(a!=c)p(b,'k',tom(c,.72),6.1,1.5,6.1,0,-7.6,0);else p(b,'k',tom(a,.72),5.3,1.3,5.3,0,-14.6,0)} // barra da manga ou punho
+  if(mao){const c=corDe(mao),y=mao.position.y;p(mao.parent,'s',c,2.6,3.8,2.6,2.2,y+.4,-lado*2.4);      // polegar
+   [-1.1,.7].forEach(z=>p(mao.parent,'b',tom(c,.66),.5,2.2,.4,2.9,y-1.6,z))}});                      // dedos
+ pernas.forEach(q=>{const pe_=q.children.find(n=>n.isMesh&&n.geometry===geo.s&&n.position.y<=-19&&n.scale.x>=10);if(!pe_)return;
+  const c=pe_.material.color,claro=c.r+c.g+c.b>1.9,y=pe_.position.y,sola=claro?'#5a6072':'#e4e6ee';
+  p(q,'k',sola,11.4,1.4,7.4,2,y-2.5,0);p(q,'s',tom(corDe(pe_),claro?.86:1.35),4.6,3.2,6.4,5.6,y-.6,0); // sola e biqueira
+  if(casa)[3.2,5].forEach(x=>p(q,'b',sola,.8,.6,4.2,x,y+3.1-(x-3.2)*.45,0))});                           // cadarço
+ const torso=t.children.find(n=>n.isMesh&&n.geometry===geo.c&&n.position.y==9);
+ if(torso){const c=corDe(torso),w=torso.scale.x,d=torso.scale.z;
+  p(t,'k',tom(c,.7),w*.62,1.7,d*.66,0,18.6,0);                   // gola
+  p(t,'k',tom(c,.78),w*.88,1.2,d*.88,0,1.9,0);                   // barra da camisa
+  if(casa){p(t,'b',tom(c,.8),.7,3.6,4.2,w*.47,11.6,-d*.2);p(t,'b',tom(c,.62),.9,.6,4.4,w*.47,13.5,-d*.2)}} // bolso
+}
 function modelo(i,sk=vestida[i]){
  if(sk=='uni'+i)sk='saga';
  if(sk=='saga'&&HEROINAS[i])sk=HEROINAS[i];
@@ -1153,6 +1187,7 @@ function modelo(i,sk=vestida[i]){
  if(sk=='padre'){
   const preta='#121117';peca(q,'n',preta,23,25,25,0,-10,0);peca(t,'c',preta,lg+1.4,19,lg+4.4,0,9,0);peca(t,'k','#ffffff',8,2,9,0,18.6,0,0);
   peca(t,'b','#e8c870',1.2,8,1.6,lg/2+2.6,10,0,0);peca(t,'b','#e8c870',1.2,1.6,5.4,lg/2+2.7,11.6,0,0);bracos.forEach(b=>peca(b,'c',preta,6,13,6,0,-7,0))}
+ if(i!=48&&i!=49)detalhar(i,{t,h,pernas,bracos},{pele,cab,barba,casa:casa&&!saga&&!heroi&&!pao,mascara:(i==29||i==30)&&sk!='rosto'});
  raiz.userData={c,q,t,h,pernas,bracos,capa,boch};raiz.userData.cab=cab;raiz.scale.setScalar(H/54);return raiz}
 // visual dos personagens da história 2: peças por cima do corpo base
 function visualSaga(i,{t,q,h,bracos,pernas,lg,extra,pele,cab,top,calca,det,sk}){
@@ -1410,7 +1445,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='01/01 · 18h25';
+const VERSAO='01/01 · 19h10';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
