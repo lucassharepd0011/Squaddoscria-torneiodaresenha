@@ -1410,7 +1410,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='01/01 · 04h40';
+const VERSAO='01/01 · 18h25';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -6310,7 +6310,7 @@ function lobosDaHistoria(){const a=HQ.a&&HQ.a[29],ver=!!HQ.lobos&&!!a&&!a.some&&
   const lado_=k?1:-1,e=a.holo&&a.alto?1.5:1,longe=HQ.lobosVem?Math.max(0,1-(T-HQ.lobosVem)/280):0,rosna=k&&HQ.rosna&&T-HQ.rosna<100;const vai=!k&&HQ.anda?Math.min(1,(T-HQ.anda)/90):0;l.position.set(a.x+lado_*(30+95*longe)*e+(rosna?Math.sin(T*1.9)*.7:0)+vai*18,a.alto||0,a.z+8-vai*64);
   (l.userData.patas||[]).forEach((p,n)=>p.rotation.z=longe>0?Math.sin(T*.17+n*2)*.4:0);l.rotation.z=rosna?-.09:0;l.scale.setScalar(1.25*e);l.rotation.y=-Math.PI/2-lado_*.45;fantasma(l,!!a.vulto||!!a.holo)})}
 function cenaS2(n,mapa,marcas,clima,local,hora){
- s2limparFx();HQ.lobos=false;HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.ataque=0;HQ.alarme=0;HQ.pisca=0;HQ.porta=0;HQ.mapaHolo=0;HQ.lobosVem=0;HQ.rosna=0;HQ.radio=0;HQ.solta=0;HQ.brilha=0;HQ.pegou=0;HQ.abre=0;HQ.objVo=0;HQ.anda=0;HQ.fecha=0;HQ.umLobo=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
+ s2limparFx();HQ.lobos=false;HQ.ev=[];HQ.cine=true;HQ.cap=n;HQ.mapa='s2_'+mapa;HQ.corte=true;HQ.breu=0;HQ.branco=0;HQ.nevoa=0;HQ.olhar=null;HQ.treme=0;HQ.telasPretas=0;HQ.escurece=0;HQ.escuro=0;HQ.ataque=0;HQ.alarme=0;HQ.pisca=0;HQ.porta=0;HQ.mapaHolo=0;HQ.lobosVem=0;HQ.rosna=0;HQ.radio=0;HQ.solta=0;HQ.brilha=0;HQ.pegou=0;HQ.abre=0;HQ.objVo=0;HQ.anda=0;HQ.fecha=0;HQ.umLobo=0;HQ.clima=CLIMA_S2[n]||clima;HQ.parado=0;
  $('#hq').classList.add('cine');
  for(const i in HQ.a){const a=HQ.a[i];a.some=true;a.mv=null;a.pose=null;a.gdur=0;a.morto=false;a.holo=false;a.alto=0;a.rolar=0;a.vulto=false}
  for(const i in marcas){const[x,z,modo]=marcas[i],a=i==114?vestir(114,HERO14):+i==102||+i==103?vestir(+i,'alt'):ator(+i);a.x=a.ax=x;a.z=a.az=z;a.modo=modo||'';a.some=false;a.vira=null;a.alto=0}
@@ -8791,12 +8791,12 @@ Object.assign(GATILHOS,{
  h6_87(){gesto(29,'cruzar',120);som([50],2)},
  h6_88(){cartazVS('ARQUITETO, EXECUTOR,<br>LUCAS E GABRIEL','LUTA 7','SQUAD DOS CRIA','E ALIADOS')},
  h6_89(){cenaS2(125,'central',{2:[-220,-38],3:[-176,-60],4:[-132,-38],5:[-88,-60],6:[-44,-38],7:[0,-60],102:[-130,-96],103:[-180,-96]},'v','NÚCLEO DA INSTALAÇÃO','A derrota');{const a=vestir(29,'rosto');a.x=a.ax=110;a.z=a.az=-52;a.some=false;a.vira=Math.PI;}{const a=vestir(30,'rosto');a.x=a.ax=150;a.z=a.az=-70;a.some=false;a.vira=Math.PI;}{const a=vestir(0,'saga');a.x=a.ax=70;a.z=a.az=-30;a.some=false;a.vira=Math.PI;}{const a=vestir(1,'saga');a.x=a.ax=190;a.z=a.az=-34;a.some=false;a.vira=Math.PI;}[[48,40,-70],[49,230,-60]].forEach(([i,x,z])=>{const l=vestir(i,'');l.x=l.ax=x;l.z=l.az=z;l.some=false;l.vira=Math.PI});[2,3,4,5,6,7,102,103].forEach(i=>HQ.a[i].modo='ko');som([110,80,55],3)},
- h6_90(){cenaS2(126,'avenida',{0:[-24,-34],1:[24,-50],29:[72,-34],30:[-72,-50]},'v','TERRA DOS HERÓIS','O fim dos heróis');[[48,126,-40],[49,-128,-44]].forEach(([i,x,z])=>{const l=vestir(i,'');l.x=l.ax=x;l.z=l.az=z;l.some=false;l.vira=Math.PI/2});[0,1,29,30].forEach(i=>HQ.a[i].vira=Math.PI/2);HQ.escurece=1;for(let k=0;k<7;k++)depois(k*28,()=>{explosao(-240+k*80,50+k%2*40,-130);golpeSom(true)})},
+ h6_90(){cenaS2(126,'avenida',{0:[-24,-34],1:[24,-50],29:[72,-34],30:[-72,-50]},'v','TERRA DOS HERÓIS','O fim dos heróis');[[48,126,-40],[49,-128,-44]].forEach(([i,x,z])=>{const l=vestir(i,'');l.x=l.ax=x;l.z=l.az=z;l.some=false;l.vira=Math.PI/2});[0,1,29,30].forEach(i=>HQ.a[i].vira=Math.PI/2);for(let k=0;k<7;k++)depois(k*28,()=>{explosao(-240+k*80,50+k%2*40,-130);golpeSom(true)})},
  h6_91(){cenaS2(127,'cativeiro',{14:[-96,-40],114:[-52,-48],102:[44,-40],103:[90,-54]},'d','DEPOIS DA QUEDA');[14,114,102,103].forEach(i=>gesto(i,'pensar',200));encarar(14,114);encarar(114,14)},
  h6_92(){cenaS2(128,'controle',{0:[-36,-36],1:[-80,-54],29:[36,-36],30:[80,-54]},'v','SALA DOS PORTAIS','A próxima conquista');{const a=vestir(29,'rosto');a.x=a.ax=36;a.z=a.az=-36;a.some=false;}{const a=vestir(30,'rosto');a.x=a.ax=80;a.z=a.az=-54;a.some=false;}[0,1,29,30].forEach(i=>HQ.a[i].vira=Math.PI/2);mapaReal_(1);som([45,60],2)},
  h6_93(){cenaS2(129,'bairro',{},'V','TERRA ORIGINAL DO SQUAD','O lugar onde tudo começou');for(let k=0;k<12;k++)depois(k*9,()=>ondaChoque(0,50,-110,['#ffc83d','#7a3fd0'][k%2],60,3.4,false));HQ.treme=60;depois(60,()=>{s2flash('#ffffff');[[0,'supremo',-26,-40],[1,'sombrio',30,-44]].forEach(([i,sk,x,z])=>{const a=vestir(i,sk);a.x=a.ax=x;a.z=a.az=-100;a.some=false;a.vira=-Math.PI/2;mover(i,x,z,60,{pose:'walk'})});som([55,82,110],3)})},
  h6_94(){cartaoHQ('LUCAS E GABRIEL','Os novos imperadores','#ffc83d','equipe');HQ.a[0].vira=-Math.PI/2;HQ.a[1].vira=-Math.PI/2},
- h6_95(){{const a=vestir(29,'rosto');a.x=a.ax=-100;a.z=a.az=-50;a.some=false;}{const a=vestir(30,'rosto');a.x=a.ax=108;a.z=a.az=-52;a.some=false;}[[48,-160,-34],[49,166,-36]].forEach(([i,x,z])=>{const l=vestir(i,'');l.x=l.ax=x;l.z=l.az=z;l.some=false;l.vira=Math.PI/2});[29,30].forEach(i=>HQ.a[i].vira=-Math.PI/2);HQ.escurece=1;for(let k=0;k<6;k++)depois(k*26,()=>{explosao(-220+k*90,60,-170);golpeSom(true)})},
+ h6_95(){{const a=vestir(29,'rosto');a.x=a.ax=-100;a.z=a.az=-50;a.some=false;}{const a=vestir(30,'rosto');a.x=a.ax=108;a.z=a.az=-52;a.some=false;}[[48,-160,-34],[49,166,-36]].forEach(([i,x,z])=>{const l=vestir(i,'');l.x=l.ax=x;l.z=l.az=z;l.some=false;l.vira=Math.PI/2});[29,30].forEach(i=>HQ.a[i].vira=-Math.PI/2);for(let k=0;k<6;k++)depois(k*26,()=>{explosao(-220+k*90,60,-170);golpeSom(true)})},
  h6_96(){cenaS2(130,'controle',{29:[-30,-36]},'v','SALA DOS PORTAIS');{const a=vestir(29,'rosto');a.x=a.ax=-30;a.z=a.az=-36;a.some=false;}{const a=vestir(0,'supremo');a.x=a.ax=30;a.z=a.az=-40;a.some=false;}{const a=vestir(1,'sombrio');a.x=a.ax=76;a.z=a.az=-56;a.some=false;}{const a=vestir(30,'rosto');a.x=a.ax=-76;a.z=a.az=-56;a.some=false;}[0,1,29,30].forEach(i=>HQ.a[i].vira=Math.PI/2);mapaReal_(2);som([45,60],2)},
  h6_97(){[[48,-62,-20],[49,2,-20]].forEach(([i,x,z])=>{const l=vestir(i,'');l.x=l.ax=x;l.z=l.az=z;l.some=false;l.vira=-Math.PI/2});olhosBrilho(-62,-62);olhosBrilho(2,2);som([70,62],2.4)},
  h6_98(){HQ.breu=1;som([55,41],3)}});
@@ -9060,7 +9060,7 @@ const R_s6u=[
 {"go": "h6_89", "n": "O grupo é derrotado. A partir desse momento, Lucas, Gabriel, o Arquiteto e o Executor passam a controlar a situação.", "dur": 230, "v": [-40, 56, -60, 440]},
 {"go": "h6_90", "n": "O Arquiteto e seus aliados dominam a Terra dos Heróis. Os que resistiram são derrotados, e a equipe deixa de existir como força de oposição.", "dur": 240, "v": [0, 90, -120, 520], "para": [0, 56, -60, 300], "tempo": 230},
 {"go": "h6_91", "n": "Nem a união das Emilys, que representava a força de dois mundos, consegue impedir a vitória. David e Samuel alternativos não recuperam os amigos que conheceram.", "dur": 230, "v": [0, 60, -70, 340]},
-{"go": "h6_92", "n": "Lucas, Gabriel, o Arquiteto e o Executor observam um mapa de realidades. A Terra original do Squad aparece na tela.", "dur": 210, "v": [0, 80, -110, 360]},
+{"go": "h6_92", "n": "Lucas, Gabriel, o Arquiteto e o Executor observam um mapa de realidades. A Terra original do Squad aparece na tela.", "dur": 210, "v": [0, 94, -110, 450]},
 ["G", "Então é aqui que tudo começou?", "s", 0, ""],
 ["EX", "Parece que sim.", "n", 0, ""],
 ["L", "Vamos terminar o que começamos.", "n", 0, "lider"],
@@ -9072,7 +9072,7 @@ const R_s6u=[
 ["EX", "Rápido assim? Achei que o mundo de vocês fosse brigar mais.", "n", 0, ""],
 ["G", "Quem brigava por ele tá aqui do seu lado.", "n", 0, "sim"],
 ["AR", "Duas Terras. Nenhuma resistência.", "n", 0, ""],
-{"go": "h6_96", "n": "A Terra original do Squad é conquistada. Depois, o Arquiteto observa outra realidade no mapa: a Terra 2020767.", "dur": 200, "v": [0, 80, -110, 360]},
+{"go": "h6_96", "n": "A Terra original do Squad é conquistada. Depois, o Arquiteto observa outra realidade no mapa: a Terra 2020767.", "dur": 200, "v": [0, 94, -110, 450]},
 ["AR", "Ainda existe um mundo que merece nossa atenção.", "n", 0, "lider"],
 ["L", "E qual será o próximo?", "s", 0, ""],
 ["AR", "Preparem os portais.", "n", 0, "cruzar"],
