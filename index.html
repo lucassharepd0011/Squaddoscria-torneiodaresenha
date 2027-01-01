@@ -685,7 +685,7 @@ P.push(['Lobo Branco','Invocação',34,'#e6eaf4','#e6eaf4',6,0,0,'#e6eaf4','#b9c
  ['Lobo Negro','Invocação',34,'#211e29','#211e29',6,0,0,'#211e29','#121016','#08070b','#ffe100',['Bote:f:Bote','Mordidas:s:Mordidas','Uivo:o:Uivo'],'Ilusão']);
 
 // chefes: aparecem bloqueados e só são liberados ao serem vencidos na Torre. Para um novo boss, acrescente o índice aqui.
-const CHEFES=[8,17,23];let livres_=[];
+const CHEFES=[8,17,23,30];let livres_=[];
 // personagens comprados com Squad Coin e o lado de cada um
 const PRECO={9:1500,11:2000,13:1800,14:2200,15:2500,18:3000,19:2500,25:3000,28:3000};
 // liberados digitando um código na tela de personagens (sem diferenciar maiúsculas, acentos ou vírgulas)
@@ -703,6 +703,9 @@ try{const v=JSON.parse(localStorage.getItem('squad-chefes'));if(Array.isArray(v)
 const VAZIO=24;
 const chefe=i=>CHEFES.includes(i),trancado=i=>i>=NPC||!(TESTE&&(i==8||i==10||i==12||i==16||i==17||i==23||i==24||i>=SAGA2))&&(i==VAZIO||i>=SAGA2||chefe(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i))&&!livres_.includes(i);
 function libertar(i){if(!trancado(i))return false;livres_.push(i);salvar();return true}
+// o nome do Arquiteto só aparece para quem já zerou a Saga dos Heróis (as lutas da história podem trocar o nome por um instante)
+let nomeLuta29=null;Object.defineProperty(P[29],0,{get:()=>{if(nomeLuta29)return nomeLuta29;try{return extra&&extra.saga6?'Arquiteto':'???'}catch(e){return '???'}},set:v=>{nomeLuta29=v=='???'?null:v}});
+function premioArquiteto(){if(livres_.includes(29))return;livres_.push(29);salvar();avisos.push('🐺 Novo personagem: Arquiteto desbloqueado!')}
 // dano de cada Ultimate, por instante da cena
 const ULT=[{105:32},{105:32},{105:32},{80:32},{60:12,90:4,100:4,110:4,125:8},{58:4,70:4,82:4,94:4,128:16},{45:4,60:4,75:4,90:4,105:4,130:12},{56:4,68:4,80:4,92:4,104:4,128:12},{70:6,82:6,94:6,106:6,128:8},{45:4,57:4,69:4,81:4,93:4,128:12},{60:6,82:6,104:6,128:14},{110:8,128:24},{60:5,80:5,100:5,128:17},{40:4,52:4,64:4,76:4,88:4,100:4,128:8},{50:5,70:5,90:5,110:5,130:12},{60:5,76:5,92:5,128:17},{60:5,80:5,100:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:12},{110:8,128:24},{45:4,57:4,69:4,81:4,93:4,128:12},{60:5,78:5,96:5,128:17},{60:4,74:4,88:4,102:4,116:4,128:12},{56:4,68:4,80:4,92:4,104:4,128:12},{58:6,74:5,90:5,128:16},{50:3,62:3,74:3,86:3,98:3,128:17},
  {50:4,60:4,70:4,80:4,90:4,100:4,128:12},{70:6,90:6,128:20},{60:5,80:5,100:5,128:17},{60:5,72:5,84:5,96:5,128:16},{60:5,76:5,92:5,128:17},{50:4,62:4,74:4,86:4,98:4,128:14},{60:6,82:6,104:6,128:14},{110:8,128:24},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12},{90:5,128:12}];
@@ -1445,7 +1448,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='01/01 · 21h10';
+const VERSAO='01/01 · 21h50';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1487,11 +1490,11 @@ const pontoValido=p=>p&&/^[a-z0-9]{2,3}$/.test(p.e)&&/^(pro|l1|lk|c[12345][a-e]|
 const daSaga=e=>/^(s[123456][a-z]|f3)$/.test(e);
 const limpar=d=>({historia2:[d&&d.historia2,d&&d.historia].map(pontoValido).find(x=>x&&daSaga(x.e))||null,extra:limparExtra(d&&d.extra),est:limparEst(d&&d.est),historia:[pontoValido(d&&d.historia)].find(x=>x&&!daSaga(x.e))||null,terras:!!(d&&d.terras),cap4:!!(d&&d.cap4),cap5:!!(d&&d.cap5),cap6:!!(d&&d.cap6),castelo:!!(d&&d.castelo),skins:SKINS.map(k=>k.id).filter(k=>d&&Array.isArray(d.skins)&&d.skins.includes(k)),vestida:Object.fromEntries(SKINS.filter(k=>d&&d.vestida&&d.vestida[k.p]==k.id&&Array.isArray(d.skins)&&d.skins.includes(k.id)).map(k=>[k.p,k.id])),visivel:d&&typeof d.visivel=='string'?d.visivel.slice(0,200):'',senha:d&&typeof d.senha=='string'?d.senha.slice(0,40):'',moedas:Math.max(0,Math.min(1e7,Math.floor(+(d&&d.moedas)||0))),xp:P.map((_,i)=>Math.max(0,Math.min(1e6,+(d&&d.xp&&d.xp[i])||0))),
  coroados:[...new Set(d&&Array.isArray(d.coroados)?d.coroados:[])].filter(i=>Number.isInteger(i)&&P[i]),
- chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>i===VAZIO||CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i)||i>=25&&i<29)});
+ chefes:[...new Set(d&&Array.isArray(d.chefes)?d.chefes:[])].filter(i=>i===VAZIO||CHEFES.includes(i)||!!PRECO[i]||HISTORIA.includes(i)||porCodigo(i)||i>=25&&i<=29)});
 const nomeLimpo=n=>String(n||'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
 function gravar(){try{localStorage.setItem('squad-contas',JSON.stringify({conta,contas}))}catch(e){}}
 function salvar(){if(!conta)return;contas[conta]=limpar({extra,est,xp,coroados,chefes:livres_,moedas,historia:ponto,historia2:ponto2,castelo,terras,cap4,cap5,cap6,skins,vestida,senha:contas[conta]&&contas[conta].senha,visivel:contas[conta]&&contas[conta].visivel});gravar()}
-function carregar(n){conta=n;const d=limpar(contas[n]);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;cap6=d.cap6;ponto=d.historia;ponto2=d.historia2;skins=d.skins;vestida=d.vestida;est=d.est;extra=d.extra;avisos=[];dupla=[];if(livres_.includes(26))ganharTrajes();salvar()}
+function carregar(n){conta=n;const d=limpar(contas[n]);if(d.extra&&d.extra.saga6&&!d.chefes.includes(29))d.chefes.push(29);xp=d.xp;coroados=d.coroados;livres_=d.chefes;moedas=d.moedas;castelo=d.castelo;terras=d.terras;cap4=d.cap4;cap5=d.cap5;cap6=d.cap6;ponto=d.historia;ponto2=d.historia2;skins=d.skins;vestida=d.vestida;est=d.est;extra=d.extra;avisos=[];dupla=[];if(livres_.includes(26))ganharTrajes();salvar()}
 // a senha nunca é guardada em texto: só um resumo embaralhado com um número sorteado
 function resumo(senha,sal){let a=0x811c9dc5,b=0x01000193;const t=sal+'|'+senha;
  for(let r=0;r<400;r++)for(let k=0;k<t.length;k++){a=Math.imul(a^t.charCodeAt(k),16777619);b=Math.imul(b^(a>>>13),2246822507)}
@@ -9145,13 +9148,13 @@ function creditosH6(alt,depois){creditos(depois,{alt,
  titulo:alt?'A CONQUISTA':'O ÚLTIMO SACRIFÍCIO',elenco:ELENCO6,trilha:alt?'v':'a',ritmo:alt?.82:.8,
  fim:alt?['Nenhum portal ficou fechado.','FIM DO FINAL ALTERNATIVO.']:['Em memória do Ditador Supremo.','O RETORNO...']})}
 function fimCanonH6(){
- fecharHQ();extra.saga6=true;extra.fa=true;guardar('s6q');conferirConquistas();mostrarMoedas();creditosH6(false,c6q_)}
+ fecharHQ();extra.saga6=true;extra.fa=true;premioArquiteto();guardar('s6q');conferirConquistas();mostrarMoedas();if(avisos.length)mostrarAvisos();creditosH6(false,c6q_)}
 function fimPosH6(){
  fecharHQ();ponto2=null;salvar();
  tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 6 · O Último Sacrifício</p><h2>FIM</h2>'+(extra.fb?'':'<p class="premio">⚖️ Existe outro destino: volte à escolha final.</p>'));menu.classList.add('epilogo');
  som([262,330,392,523],2);botao('Voltar à escolha final',c6m_);botao('Ver os créditos de novo',()=>creditosH6(false,inicio));botao('Menu principal',inicio);if(avisos.length){salvar();mostrarAvisos()}}
 function fimAltH6(){
- fecharHQ();extra.saga6=true;extra.fb=true;ponto2=null;salvar();conferirConquistas();mostrarMoedas();
+ fecharHQ();extra.saga6=true;extra.fb=true;premioArquiteto();ponto2=null;salvar();conferirConquistas();mostrarMoedas();
  creditosH6(true,()=>{tela('<h1>SAGA DOS HERÓIS</h1><p class="lema">Capítulo 6 · Final alternativo</p><h2>FIM DO FINAL ALTERNATIVO</h2>'+(extra.fa?'':'<p class="premio">⚖️ Existe outro destino: volte à escolha final.</p>'));menu.classList.add('epilogo');
   botao('Voltar à escolha final',c6m_);botao('Ver os créditos de novo',()=>creditosH6(true,inicio));botao('Menu principal',inicio);if(avisos.length){salvar();mostrarAvisos()}})}
 // zerar a história no Difícil = concluir os capítulos 1 a 6 nessa dificuldade
@@ -9178,7 +9181,7 @@ function limparExtra(e){const n=v=>Math.max(0,Math.min(1e7,Math.floor(+v||0))),o
   feitas:Array.isArray(o.feitas)?[...new Set(o.feitas.filter(x=>typeof x=='string'&&/^[a-z0-9]{1,12}$/.test(x)))]:[],
   dia:{d:/^\d{4}-\d\d-\d\d$/.test(d.d)?d.d:'',p:[0,1,2].map(k=>n(d.p&&d.p[k]))},tutorial:!!o.tutorial,saga2:!!o.saga2,saga3:!!o.saga3,saga4:!!o.saga4,saga5:!!o.saga5,saga6:!!o.saga6,fa:!!o.fa,fb:!!o.fb,escolhas:Object.fromEntries(['e1','e2','e3','e4','e5','e6','e7','e8'].map(k=>[k,o.escolhas&&o.escolhas[k]]).filter(x=>x[1]=='A'||x[1]=='B')),dif:Array.isArray(o.dif)?[...new Set(o.dif.filter(c=>[1,2,3,4,5,6].includes(c)))]:[],mapas:Array.isArray(o.mapas)?[...new Set(o.mapas.filter(k=>[0,1,11,12].includes(k)))]:[],
   rec:Object.fromEntries(['sob','pen','cor','pon'].map(k=>[k,n(o.rec&&o.rec[k])])),
-  album:o.album?{ids:Array.isArray(o.album.ids)?[...new Set(o.album.ids.filter(x=>typeof x=='string'&&/^(p([0-9]|1[0-9]|2[0-4])|f[1-6])$/.test(x)))]:[],pac:n(o.album.pac),premio:!!o.album.premio}:{ids:[],pac:2,premio:false}}}
+  album:o.album?{ids:Array.isArray(o.album.ids)?[...new Set(o.album.ids.filter(x=>typeof x=='string'&&/^(p([0-9]|[12][0-9]|3[0-2])|f([1-9]|1[0-9]|20))$/.test(x)))]:[],pac:n(o.album.pac),premio:!!o.album.premio}:{ids:[],pac:2,premio:false}}}
 const soma_=(m,k)=>Object.values(est[m]).reduce((a,l)=>a+l[k],0);
 const vitoriasTotais=()=>soma_('cpu',0)+soma_('torre',0)+soma_('historia',0);
 // [id, ícone, nome, o que fazer, meta, quanto já tem, prêmio]
@@ -9213,8 +9216,8 @@ const itensDaLoja=()=>[...SKINS.filter(k=>!k.historia).map(k=>skins.includes(k.i
  ['po10','⏰','Funcionário pontual','Faça 10 batidas no ponto',10,'pon',100],['po25','🏅','Funcionário do mês','Faça 25 batidas no ponto',25,'pon',300]]
  .forEach(([id,ic,nome,desc,meta,k,premio_])=>CONQUISTAS.push([id,ic,nome,desc,meta,()=>extra.rec[k],premio_]));
 CONQUISTAS.push(['al10','📒','Colecionador','Junte 10 figurinhas no Álbum',10,()=>extra.album.ids.length,100],
- ['alf','📸','Foto de família','Junte todas as fotos do squad',6,()=>extra.album.ids.filter(x=>x[0]=='f').length,300],
- ['alt','🌟','Álbum completo','Complete o Álbum do Squad',31,()=>extra.album.ids.length,500]);
+ ['alf','📸','Foto de família','Junte todas as fotos do squad',20,()=>extra.album.ids.filter(x=>x[0]=='f').length,300],
+ ['alt','🌟','Álbum completo','Complete o Álbum do Squad',53,()=>extra.album.ids.length,500]);
 CONQUISTAS.push(['loja','🛍️','Zerou a loja','Compre todos os itens da Loja',SKINS.filter(k=>!k.historia).length+Object.keys(PRECO).length+Object.keys(PRECO_MAPA).length,()=>itensDaLoja().filter(Boolean).length,500]);
 CONQUISTAS.push(['h7','🦸','De volta ao treino','Conclua o Capítulo 2 da Saga dos Heróis',1,()=>extra.saga2?1:0,200]);
 CONQUISTAS.push(['h8','🗂️','O que ficou para trás','Conclua o Capítulo 3 da Saga dos Heróis',1,()=>extra.saga3?1:0,200]);
@@ -9790,14 +9793,18 @@ function jogarMini(k){
 // ===== Álbum de figurinhas =====
 // fotos em grupo tiradas dentro do jogo: [id, nome, mapa, quem aparece]
 const FOTOS=[['f1','O Squad dos Cria',0,[0,1,2,3,4,5,6,7]],['f2','Resenha no Bar',1,[3,0,1,7]],['f3','Time de futsal',0,[4,1,5,6,3]],
- ['f4','Sala do Gabriel',2,[2,6,0,4]],['f5','As Minas',11,[15,13,14,19,11]],['f6','Os Chefes',5,[17,8,23]]];
-const FIGURAS=()=>[...P.slice(0,SAGA2).map((_,i)=>'p'+i),...FOTOS.map(f=>f[0])];
+ ['f4','Sala do Gabriel',2,[2,6,0,4]],['f5','As Minas',11,[15,13,14,19,11]],['f6','Os Chefes',5,[17,8,23]],
+ ['f7','Bate-bola na Quadra',0,[1,3,5]],['f8','Resenha com a Sarah',2,[19,0,1,6]],['f9','Rolê na Pracinha',11,[6,2,4]],['f10','Aula na Escola do Futuro',12,[7,2,14]],
+ ['f11','Tesouro das Latinhas',4,[12,10,0]],['f12','Rock nas Montanhas',7,[4,6,21]],['f13','Noite de Circo',8,[20,22,5]],['f14','Lição no Templo',10,[18,10,0,1]],
+ ['f15','Vilarejo de Silvia',9,[11,9,16]],['f16','Corte da Rainha',5,[8,12]],['f17','Sombras na Floresta',6,[17,23,9]],['f18','Novos Heróis',1,[25,26,27,28]],
+ ['f19','Os Mascarados',3,[29,30]],['f20','Café da Vó',2,[32,31]]];
+const FIGURAS=()=>[...P.slice(0,NPC).map((_,i)=>'p'+i),...FOTOS.map(f=>f[0])];
 const PRECO_PACOTE=60,PREMIO_ALBUM=1000;
 function figura_(id){if(id[0]=='p')return lutador(+id.slice(1),1,'frente',null);
  const[,,mapa,quem]=FOTOS.find(f=>f[0]==id),c=document.createElement('canvas');c.width=600;c.height=420;const x=c.getContext('2d');
  const grupo=()=>{const n=quem.length,fila=n>5?Math.ceil(n/2):n;
   quem.forEach((i,k)=>{const atras=n>5&&k<n-fila,col=n>5?(atras?k:k-(n-fila)):k,qtd=n>5?(atras?n-fila:fila):n,passo_=Math.min(150,520/qtd),cx=300+(col-(qtd-1)/2)*passo_+(n>5&&n==fila*2?(atras?-32:32):0),h=atras?215:n>5?245:280,pe=atras?282:410;
-   x.fillStyle='#0006';x.beginPath();x.ellipse(cx,pe-12,h*.18,9,0,0,7);x.fill();x.drawImage(lutador(i,1,['festa','frente','frente'][k%3],null),cx-h*.4,pe-h*.94,h*.8,h)});
+   x.fillStyle='#0006';x.beginPath();x.ellipse(cx,pe-12,h*.18,9,0,0,7);x.fill();x.drawImage(lutador(i,1,['festa','frente','guarda'][(k+(+id.slice(1)>6?+id.slice(1):0))%3],null),cx-h*.4,pe-h*.94,h*.8,h)});
   x.strokeStyle='#fff';x.lineWidth=14;x.strokeRect(7,7,586,406)};
  const fundo=new Image();fundo.onload=()=>{const e=Math.max(600/fundo.width,420/fundo.height),w=fundo.width*e,h=fundo.height*e;x.drawImage(fundo,(600-w)/2,(420-h)/2,w,h);grupo()};fundo.src=fotoMapa(mapa);return c}
 const nomeFigura=id=>id[0]=='p'?P[+id.slice(1)][0]:FOTOS.find(f=>f[0]==id)[1];
@@ -9821,7 +9828,7 @@ function telaAlbum(novas){
    if(selo)d.append(Object.assign(document.createElement('small'),{textContent:selo}));$(pai).append(d)};
  (novas||[]).forEach(s=>cartao('#saiu',s.id,true,s.nova?'NOVA!':'repetida +5'));
  FOTOS.forEach(f=>cartao('#fig-f',f[0],a.ids.includes(f[0])));
- P.slice(0,SAGA2).forEach((_,i)=>cartao('#fig-p','p'+i,a.ids.includes('p'+i)));
+ P.slice(0,NPC).forEach((_,i)=>cartao('#fig-p','p'+i,a.ids.includes('p'+i)));
  const botaoP=(s,fn)=>{const b=document.createElement('button');b.className='forte';b.textContent=s;b.onclick=()=>{ligar();clique();fn(b)};$('#pacotes').append(b);return b};
  const abrir=botaoP(a.pac?`🎁 Abrir pacote (${a.pac})`:'Sem pacotes',()=>{const s=abrirPacote();som([523,659,784,1047],.6);telaAlbum(s)});abrir.disabled=!a.pac;
  botaoP(`Comprar pacote · ${PRECO_PACOTE}`,()=>{if(!TESTE&&moedas<PRECO_PACOTE)return void($('#pacotes + p').textContent='Faltam '+(PRECO_PACOTE-moedas)+' Squad Coin.');if(!TESTE)moedas-=PRECO_PACOTE;a.pac++;salvar();telaAlbum()});
@@ -10043,7 +10050,7 @@ function escolher(){
   if(porCodigo(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Desbloqueie com um código';ok.disabled=true}
   if(chefe(i)&&trancado(i)){pg.classList.add('trancado');ok.textContent='🔒 Vença '+p[0]+' na Torre';ok.disabled=true}
   if(i==VAZIO&&trancado(i)){pg.classList.add('trancado');pg.style.setProperty('--cor','#4a3a66');pg.innerHTML='<div class="quem vazio"></div><div class="dados"><h3>???</h3><p class="frase">Somente o vazio.</p></div>';ok.textContent='🔒 Zere a história no Difícil';ok.disabled=true}
-  if(i>=SAGA2&&!PRECO[i]&&trancado(i)){pg.classList.add('trancado');pg.style.setProperty('--cor','#4a3a66');pg.innerHTML='<div class="quem vazio"></div><div class="dados"><h3>???</h3><p class="frase">Saga dos Heróis.</p></div>';ok.textContent=(i<29?'🔒 Conclua o Capítulo 1 da Saga dos Heróis':'🔒 Em breve: Saga dos Heróis');ok.disabled=true}
+  if(i>=SAGA2&&!PRECO[i]&&!chefe(i)&&trancado(i)){pg.classList.add('trancado');pg.style.setProperty('--cor','#4a3a66');pg.innerHTML='<div class="quem vazio"></div><div class="dados"><h3>???</h3><p class="frase">Saga dos Heróis.</p></div>';ok.textContent=(i<29?'🔒 Conclua o Capítulo 1 da Saga dos Heróis':i==29?'🔒 Zere a Saga dos Heróis':'🔒 Em breve: Saga dos Heróis');ok.disabled=true}
   ok.onclick=()=>{sel.push(i);if(sobre)iniciarSobre(i);else if(torneio)iniciarTorneio(i);else if(torre)iniciarTorre(i);else sel.length<2?escolher():versus()};if(PRECO[i]&&trancado(i)){const preco=PRECO[i];ok.className='comprar';pg.classList.add('trancado');
     const rotulo=t=>ok.innerHTML=t+' '+preco+' '+MOEDA_IMG;rotulo('🔒 Comprar por');
     ok.onclick=()=>{clique();if(!TESTE&&moedas<preco){ok.textContent='Faltam '+(preco-moedas)+' Squad Coin';delete ok.dataset.ok;return}
