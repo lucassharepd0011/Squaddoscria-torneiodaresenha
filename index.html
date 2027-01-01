@@ -1445,7 +1445,7 @@ const novo=(i,n)=>({nv:n==0||modo==2?nivelDe(i):0,bonus:coroados.includes(i)&&(n
 let torre=null,coroados=[],sobre=null;
 try{coroados=JSON.parse(localStorage.getItem('squad-coroados'))||[]}catch(e){}
 // mostrada no canto do menu principal: serve para saber se o aparelho está com o jogo atualizado
-const VERSAO='01/01 · 20h15';
+const VERSAO='01/01 · 20h40';
 const BONUS='+15% de dano, leva 10% menos e começa o round com 30% de especial';
 function coroar(i){if(coroados.includes(i))return;coroados.push(i);salvar()}
 // ===== contas: cada jogador tem o próprio progresso, salvo no aparelho =====
@@ -1868,7 +1868,7 @@ function volumeTema(v){if(temaGanho){tema.volume=1;temaGanho.gain.value=VOL_TEMA
 // só o iPhone ignora o volume do elemento; só nele o som passa pelo áudio do jogo
 const SEM_VOLUME=(()=>{const a=new Audio();a.volume=.5;return a.volume!=.5})();
 // Modo História: cada cena tem o seu clima (t tranquila, d drama, s suspense, a ação); a de ação também toca nos créditos
-const TRILHAS={t:'orq-tranquila.mp3',d:'trilha-drama.mp3',s:'trilha-tensao.mp3',l:'trilha-luto.mp3',e:'trilha-despedida.mp3',a:'orq-squad.mp3',
+const TRILHAS={t:'orq-tranquila.mp3',d:'trilha-drama.mp3',s:'trilha-tensao.mp3',l:'trilha-luto.mp3',e:'trilha-despedida.mp3',a:'orq-squad-2.mp3',
  // temas das histórias: heróis, base, Executor, jornada, Imperador Vazio e as duas músicas de batalha
  h:'orq-herois.mp3',b:'orq-base.mp3',x:'trilha-vilao.mp3',j:'orq-jornada.mp3',v:'orq-vazio.mp3',H:'orq-batalha-herois.mp3',V:'orq-batalha-vazio.mp3',
  // lutas por cenário, chefe, treino e tela de vitória
